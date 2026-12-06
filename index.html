@@ -780,6 +780,7 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
       <div class="subnav">
         <button data-sv="journal" onclick="go('journal')"><span class="ic">📜</span><span class="lb">Journal des actions</span></button>
         <button data-sv="stats" onclick="go('stats')"><span class="ic">📈</span><span class="lb">Statistiques</span></button>
+        <button data-sv="import" onclick="go('import')"><span class="ic">📥</span><span class="lb">Import de données</span></button>
         <button data-sv="params" onclick="go('params')"><span class="ic">⚙️</span><span class="lb">Paramètres</span></button>
       </div></div>
     <button id="caissechip" class="cchip" onclick="formCaisse()"><span class="ic">💰</span><span class="lb" id="cclb">Caisse fermée</span></button>
@@ -1095,12 +1096,13 @@ const JMAX = 5000;
 let jT = null;
 const p2 = n => String(n).padStart(2,'0');
 function nowIso(){ const n=new Date(); return iso(n)+'T'+p2(n.getHours())+':'+p2(n.getMinutes())+':'+p2(n.getSeconds()); }
-const JCATS = ['Locations','Caisse','Cautions','Paiements','Ventes','Membres','Comptabilité','Catalogue','Sécurité','Autre'];
-const JCOL = {Locations:'blue',Caisse:'orange',Cautions:'violet',Paiements:'green',Ventes:'violet',Membres:'grey',Comptabilité:'orange',Catalogue:'grey',Sécurité:'red',Autre:'grey'};
+const JCATS = ['Locations','Caisse','Import','Cautions','Paiements','Ventes','Membres','Comptabilité','Catalogue','Sécurité','Autre'];
+const JCOL = {Locations:'blue',Caisse:'orange',Import:'violet',Cautions:'violet',Paiements:'green',Ventes:'violet',Membres:'grey',Comptabilité:'orange',Catalogue:'grey',Sécurité:'red',Autre:'grey'};
 function jCat(txt, fx){
   const t=norm(txt);
   if(/verrou|bonjour|profil|code cree|pin/.test(t)) return 'Sécurité';
   if(/caisse/.test(t)) return 'Caisse';
+  if(/import termin/.test(t)) return 'Import';
   if(/^(location|retour|prolong|\d+ locations)/.test(t)) return 'Locations';
   if(/caution/.test(t)) return 'Cautions';
   if(/locat|retour|prolong/.test(t) || fx==='location' || fx==='retour') return 'Locations';
@@ -1123,7 +1125,7 @@ function logJ(txt, fx){
     clearTimeout(jT); jT=setTimeout(save,80);
   }catch(e){}
 }
-const OUTILS = [['journal','📜','Journal des actions'],['stats','📈','Statistiques'],['params','⚙️','Paramètres']];
+const OUTILS = [['journal','📜','Journal des actions'],['stats','📈','Statistiques'],['import','📥','Import de données'],['params','⚙️','Paramètres']];
 const outilsTabs = () => `<div class="otabs"><span class="muted">🧰 Outils</span>${OUTILS.map(([v,ic,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${ic} ${l}</button>`).join('')}</div>`;
 
 function jRows(){
@@ -1172,6 +1174,302 @@ async function viderJournal(){
     catch(e){ return toast("La copie du journal n'a pas pu être enregistrée : le journal n'a PAS été vidé", true); }
   } else { const n='journal-'+nowIso().replace('T','_').replace(/:/g,'-')+'.csv'; download(n, csv, 'text/csv;charset=utf-8'); ou='dossier Téléchargements, '+n; }
   db.journal=[]; save(); toast('Journal vidé · copie enregistrée : '+ou); render();
+}
+
+/* ================= Import de données (membres, jeux & consoles, locations en cours) ================= */
+/* Fichiers acceptés : CSV (séparateur ; , ou tabulation, UTF-8 ou Windows) et Excel .xlsx. Rien n'est écrit avant la confirmation. */
+const IMP = {
+  membres:{ label:'Membres', ic:'👥', sheet:/membre/, cols:[
+    ['carte','N° de carte',['numerodecarte','ncarte','carte','numerocarte','numero','n'],'un numéro ; vide = attribué automatiquement','12'],
+    ['badge','N° de badge',['numerodebadge','nbadge','badge'],'6 chiffres (peut être complété plus tard)','100245'],
+    ['nom','Nom',['nom','nomdefamille'],'obligatoire','Dupont'],
+    ['prenom','Prénom',['prenom'],'obligatoire','Léa'],
+    ['tel','Téléphone',['telephone','tel','portable','mobile'],'','06 12 34 56 78'],
+    ['email','Email',['email','mail','courriel'],'','lea@exemple.fr'],
+    ['naissance','Date de naissance',['datedenaissance','naissance'],'jj/mm/aaaa','14/03/2009'],
+    ['inscription','Date d\'inscription',['datedinscription','inscription'],'jj/mm/aaaa ; vide = aujourd\'hui','10/09/2026'],
+    ['asso','Cotisation association payée (oui/non)',['cotisationassociationpayee','cotisationassociation','cotisasso','asso','association'],'oui ou non','oui'],
+    ['club','Cotisation club jeux vidéo payée (oui/non)',['cotisationclubjeuxvideopayee','cotisationclubjeuxvideo','cotisclub','clubjv','club'],'oui ou non','non'],
+    ['datepaie','Date de paiement des cotisations',['datedepaiementdescotisations','datedepaiement','datepaiement'],'jj/mm/aaaa ; vide = aujourd\'hui','10/09/2026'],
+    ['mode','Mode de paiement',['modedepaiement','mode','paiement'],'Espèces, Chèque, Carte bancaire, Virement','Espèces'],
+    ['notes','Notes (pseudo, remarques…)',['notespseudoremarques','notes','note','remarques','pseudo'],'','Pseudo : LéaGamer (exemple - à supprimer)']],
+    ex:[['12','100245','Dupont','Léa','06 12 34 56 78','lea@exemple.fr','14/03/2009','10/09/2026','oui','non','10/09/2026','Espèces','Pseudo : LéaGamer (exemple - à supprimer)'],['','','Martin','Hugo','','','','','oui','oui','','Chèque','(exemple - à supprimer)']] },
+  catalogue:{ label:'Jeux & consoles', ic:'🎮', sheet:/jeu|console|catalogue/, cols:[
+    ['type','Type (jeu ou console)',['typejeuouconsole','type'],'jeu ou console','jeu'],
+    ['nom','Nom',['nom','titre','jeu'],'obligatoire','Mario Kart 8 Deluxe'],
+    ['plateforme','Plateforme (jeu) ou modèle (console)',['plateformejeuoumodeleconsole','plateforme','modele','console'],'ex. Switch, PS5, PC… ; pour une console : Sony, Nintendo…','Switch'],
+    ['ref','Référence',['reference','ref','id'],'vide = attribuée automatiquement (ex. Switch 3)',''],
+    ['etat','État',['etat'],'Neuf, Très bon, Bon, Usé, Abîmé, Hors service','Bon'],
+    ['dateachat','Date d\'achat',['datedachat','achatle','dateachat'],'jj/mm/aaaa','05/09/2025'],
+    ['valeur','Valeur (€)',['valeureur','valeur','prixdachat','prix'],'','45'],
+    ['avendre','Jeu à vendre (oui/non)',['jeuavendreouinon','avendre','envente','vente'],'oui = jeu du stock à vendre (pas à louer)','non'],
+    ['prixvente','Prix de vente (€)',['prixdeventeeur','prixdevente','prixvente'],'vide = prix habituel des Paramètres',''],
+    ['notes','Notes',['notes','note','remarques'],'ex. n° de série, accessoires','(exemple - à supprimer)']],
+    ex:[['jeu','Mario Kart 8 Deluxe','Switch','','Bon','05/09/2025','45','non','','(exemple - à supprimer)'],['console','PlayStation 5','Sony','','Bon','','449','non','','2 manettes, câble HDMI (exemple - à supprimer)']] },
+  locations:{ label:'Locations en cours', ic:'🔁', sheet:/location/, cols:[
+    ['carte','N° de carte du membre',['numerodecartedumembre','numerodecarte','ncarte','carte','membre'],'le membre doit déjà être importé','12'],
+    ['article','Référence de l\'article',['referencedelarticle','reference','ref','article'],'ou le nom exact de l\'article (déjà importé)','Switch 1'],
+    ['debut','Date de début',['datedebut','debut','pretele','datedepret'],'jj/mm/aaaa','01/12/2026'],
+    ['fin','Retour prévu',['retourprevu','dateretourprevu','finprevue','retour'],'jj/mm/aaaa ; vide = début + durée habituelle','08/12/2026'],
+    ['montant','Montant de la location (€)',['montantdelalocationeur','montant','prix'],'vide = tarif habituel',''],
+    ['paye','Location payée (oui/non)',['locationpayeeouinon','payee','paye'],'oui ou non','oui'],
+    ['mode','Mode de paiement',['modedepaiement','mode'],'Espèces, Chèque…','Espèces'],
+    ['caution','Caution reçue (oui/non)',['cautionrecueouinon','cautionrecue','caution'],'oui = caution habituelle déjà détenue par le club','oui'],
+    ['notes','Notes',['notes','note'],'','(exemple - à supprimer)']],
+    ex:[['12','Switch 1','01/12/2026','08/12/2026','','oui','Espèces','non','(exemple - à supprimer)']] }
+};
+let IMPST = null;
+const impKey = s => norm(s).replace(/[^a-z0-9]/g,'');
+const csvQ = v => { v=String(v??''); return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+const impTrue = v => /^(o|oui|x|1|vrai|true|yes|y|ok|paye|payee|payé|payée)$/.test(norm(v));
+const impFalse = v => /^(n|non|0|faux|false|no)$/.test(norm(v));
+function parseCsv(text){
+  text=text.replace(/^﻿/,''); const first=text.split(/\r?\n/).find(l=>l.trim())||'';
+  const cnt=c=>(first.match(new RegExp(c==='\t'?'\\t':'\\'+c,'g'))||[]).length; const sep=[';','\t',','].map(c=>[c,cnt(c)]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[]; let row=[], cur='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===sep){ row.push(cur); cur=''; }
+    else if(ch==='\n'||ch==='\r'){ if(ch==='\r'&&text[i+1]==='\n') i++; row.push(cur); cur=''; rows.push(row); row=[]; }
+    else cur+=ch; }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+async function inflateRaw(u8){ const ds=new DecompressionStream('deflate-raw'), w=ds.writable.getWriter(); w.write(u8); w.close(); return new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+async function unzip(buf){
+  const u8=new Uint8Array(buf), dv=new DataView(buf); let e=u8.length-22; while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0) throw new Error('Fichier Excel illisible'); const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const files={};
+  for(let i=0;i<n;i++){ if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true), csz=dv.getUint32(p+20,true), nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    files[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={method,csz,off}; p+=46+nl+el+cl; }
+  return async name=>{ const f=files[name]; if(!f) return null; const nl=dv.getUint16(f.off+26,true), el=dv.getUint16(f.off+28,true), d=u8.subarray(f.off+30+nl+el, f.off+30+nl+el+f.csz); return new TextDecoder().decode(f.method===0?d:await inflateRaw(d)); };
+}
+async function readXlsx(buf, sheetRe){
+  const get=await unzip(buf), dp=new DOMParser(), X=s=>dp.parseFromString(s,'application/xml');
+  const wb=X(await get('xl/workbook.xml')), rl=X(await get('xl/_rels/workbook.xml.rels'));
+  const sheets=[...wb.getElementsByTagName('sheet')].map(s=>{ const rid=s.getAttribute('r:id'); const rel=[...rl.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid); let t=rel?rel.getAttribute('Target'):''; t=t.replace(/^\/?(xl\/)?/,''); return {name:s.getAttribute('name'), path:'xl/'+t}; });
+  let pick=sheets.find(s=>sheetRe.test(norm(s.name))) || sheets.find(s=>!/mode|emploi|lisez|aide/.test(norm(s.name))) || sheets[0];
+  if(!pick) throw new Error('Aucune feuille trouvée');
+  const ssx=await get('xl/sharedStrings.xml'), SS=ssx?[...X(ssx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const sh=X(await get(pick.path)), out=[];
+  [...sh.getElementsByTagName('row')].forEach(r=>{ const arr=[];
+    [...r.getElementsByTagName('c')].forEach(c=>{ const ref=c.getAttribute('r')||'', m=/^([A-Z]+)/.exec(ref); if(!m) return; let ci=0; for(const ch of m[1]) ci=ci*26+ch.charCodeAt(0)-64; ci--;
+      const t=c.getAttribute('t'), v=c.getElementsByTagName('v')[0], is=c.getElementsByTagName('is')[0];
+      arr[ci] = t==='s' ? (SS[Number(v&&v.textContent)]||'') : t==='inlineStr' ? [...(is?is.getElementsByTagName('t'):[])].map(x=>x.textContent).join('') : (v?v.textContent:''); });
+    for(let i=0;i<arr.length;i++) if(arr[i]==null) arr[i]='';
+    if(arr.some(x=>String(x).trim()!=='')) out.push(arr); });
+  return {rows:out, sheet:pick.name};
+}
+async function impReadFile(file, type){
+  const buf=await file.arrayBuffer(), u=new Uint8Array(buf);
+  if(u[0]===0x50 && u[1]===0x4B) return readXlsx(buf, IMP[type].sheet);                         // .xlsx = zip
+  let text; try{ text=new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ text=new TextDecoder('windows-1252').decode(buf); }   // CSV Excel « ANSI »
+  return {rows:parseCsv(text), sheet:null};
+}
+function impDate(v){
+  v=String(v??'').trim(); if(!v) return {v:''};
+  let m;
+  if((m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))) return impYMD(+m[1],+m[2],+m[3]);
+  if((m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/.exec(v))) return impYMD(m[3].length===2?2000+ +m[3]:+m[3],+m[2],+m[1]);
+  if(/^\d{5}(\.\d+)?$/.test(v)){ const d=new Date(Date.UTC(1899,11,30)+Math.floor(+v)*864e5); return impYMD(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()); }   // date Excel
+  return {err:`date illisible « ${v} » (jj/mm/aaaa)`};
+}
+function impYMD(y,m,d){ const t=new Date(y,m-1,d); if(t.getFullYear()!==y||t.getMonth()!==m-1||t.getDate()!==d) return {err:`date invalide ${d}/${m}/${y}`}; return {v:iso(t)}; }
+const impMode = v => { const t=norm(v); if(!t) return ''; return MODES.find(m=>norm(m)===t || (t.startsWith('esp')&&m==='Espèces') || (t.startsWith('ch')&&m==='Chèque') || (t.startsWith('carte')&&m==='Carte bancaire') || (t.startsWith('vir')&&m==='Virement')) || 'Autre'; };
+const impEtat = v => ETATS.find(e=>norm(e)===norm(v)) || '';
+const impIsEx = r => r.some(c=>/\(exemple/i.test(String(c)));
+function impMap(type, hdr){
+  const def=IMP[type], idx={}, unknown=[];
+  hdr.forEach((h,i)=>{ const k=impKey(h); if(!k) return; const c=def.cols.find(c=>c[2].includes(k)||impKey(c[1])===k); if(c && idx[c[0]]==null) idx[c[0]]=i; else unknown.push(String(h).trim()); });
+  return {idx, unknown};
+}
+function impPrepare(type, rows){
+  const S=db.settings, def=IMP[type], {idx,unknown}=impMap(type, rows[0]||[]), out=[], req={membres:['nom','prenom'],catalogue:['nom'],locations:['carte','article']}[type];
+  const miss=req.filter(k=>idx[k]==null).map(k=>def.cols.find(c=>c[0]===k)[1]);
+  const g=(r,k)=>idx[k]==null?'':String(r[idx[k]]??'').trim();
+  const res={type, miss, unknown, rows:out, total:0};
+  if(miss.length) return res;
+  const data=rows.slice(1);
+  const mode=ui.imMode||'ignorer';
+  // état partagé pour détecter les doublons à l'intérieur du fichier
+  const usedC=new Set(db.membres.map(m=>m.id)), usedB=new Set(db.membres.map(m=>m.badge).filter(Boolean)), usedK=new Set(db.membres.map(m=>norm(m.nom)+'|'+norm(m.prenom)));
+  let maxC=0; db.membres.forEach(m=>{ const n=parseInt(m.id,10); if(!isNaN(n)&&n>maxC) maxC=n; });
+  if(type==='membres') data.forEach(r=>{ const n=parseInt(g(r,'carte'),10); if(!isNaN(n)&&n>maxC&&!impIsEx(r)) maxC=n; });
+  const usedI=new Set(db.items.map(i=>norm(i.id))), usedN=new Set(db.items.filter(i=>!i.archive).map(i=>i.type+'|'+norm(i.nom)+'|'+norm(i.plateforme)));
+  const busy=new Set(db.locations.filter(l=>!l.retour).map(l=>l.itemId));
+  data.forEach((r,ix)=>{
+    const line=ix+2; if(!r.some(c=>String(c).trim()!=='')) return;
+    const o={line, status:'ok', msg:'', rec:null, raw:r};
+    if(impIsEx(r)){ o.status='skip'; o.msg='ligne d\'exemple ignorée'; out.push(o); return; }
+    const errs=[]; const D=(k)=>{ const x=impDate(g(r,k)); if(x.err) errs.push(`${IMP[type].cols.find(c=>c[0]===k)[1]} : ${x.err}`); return x.v||''; };
+    if(type==='membres'){
+      const nom=g(r,'nom'), prenom=g(r,'prenom'); if(!nom) errs.push('nom manquant'); if(!prenom) errs.push('prénom manquant');
+      let carte=g(r,'carte'); if(carte){ const n=parseInt(carte.replace(/\D/g,''),10); if(isNaN(n)||n<1) errs.push(`n° de carte invalide « ${carte} »`); else carte=String(n); }
+      let badge=g(r,'badge').replace(/\s/g,''); if(badge && /^\d{1,6}$/.test(badge)) badge=badge.padStart(6,'0'); if(badge && !/^\d{6}$/.test(badge)){ errs.push(`badge invalide « ${badge} » (6 chiffres)`); badge=''; }
+      let tel=g(r,'tel'); if(/^\d{9}$/.test(tel.replace(/\s/g,''))) tel='0'+tel.replace(/\s/g,'');   // zéro initial perdu par Excel
+      const em=g(r,'email'); if(em && !/^\S+@\S+\.\S+$/.test(em)) errs.push(`email invalide « ${em} »`);
+      const nais=D('naissance'), insc=D('inscription'), dp=D('datepaie');
+      const a=g(r,'asso'), c=g(r,'club'); if(a && !impTrue(a) && !impFalse(a)) errs.push('cotisation association : répondre oui ou non'); if(c && !impTrue(c) && !impFalse(c)) errs.push('cotisation club : répondre oui ou non');
+      const rec={nom,prenom,tel,email:em,naissance:nais,inscription:insc,badge,notes:g(r,'notes'),asso:impTrue(a),club:impTrue(c),datepaie:dp,mode:impMode(g(r,'mode'))||'Espèces',carte};
+      o.rec=rec; o.label=`${nom.toUpperCase()} ${prenom}`;
+      if(!errs.length){
+        let ex=null; if(carte && db.membres.find(m=>m.id===carte)) ex=db.membres.find(m=>m.id===carte); else if(!carte) ex=db.membres.find(m=>norm(m.nom)===norm(nom)&&norm(m.prenom)===norm(prenom));
+        const key=norm(nom)+'|'+norm(prenom);
+        if(ex){ o.ex=ex; if(mode==='maj'){ o.status='maj'; o.msg=`mise à jour du membre existant (carte n° ${ex.id})`; } else { o.status='dup'; o.msg=`existe déjà (carte n° ${ex.id}) : ignoré`; } }
+        else if(carte && usedC.has(carte)){ o.status='dup'; o.msg=`n° de carte ${carte} déjà utilisé dans le fichier : ignoré`; }
+        else if(badge && usedB.has(badge)){ o.status='err'; o.msg=`le badge ${badge} est déjà attribué à quelqu'un d'autre`; }
+        else if(usedK.has(key) && !carte){ o.status='dup'; o.msg='même nom et prénom déjà vus : ignoré'; }
+        else { if(!carte){ rec.carte=String(++maxC); o.msg=`carte n° ${rec.carte} attribuée`; } if(rec.carte) usedC.add(rec.carte); if(badge) usedB.add(badge); usedK.add(key); if(!badge) o.msg=(o.msg?o.msg+' · ':'')+'badge à compléter'; }
+      }
+    }
+    if(type==='catalogue'){
+      const nom=g(r,'nom'); if(!nom) errs.push('nom manquant');
+      const t=norm(g(r,'type')); let ty = /^console/.test(t)?'console':/^(jeu|game|jeux)/.test(t)||t===''?'jeu':''; if(!ty) errs.push(`type « ${g(r,'type')} » : écrire jeu ou console`);
+      const plat=g(r,'plateforme'); const et=g(r,'etat'); const etat=impEtat(et)||'Bon'; if(et && !impEtat(et)) o.msg='état « '+et+' » inconnu → Bon';
+      const da=D('dateachat'); const val=g(r,'valeur'); if(val && isNaN(parseFloat(val.replace(',','.')))) errs.push(`valeur invalide « ${val} »`);
+      const av=g(r,'avendre'); const pv=g(r,'prixvente'); if(pv && isNaN(parseFloat(pv.replace(',','.')))) errs.push(`prix de vente invalide « ${pv} »`);
+      const ref=cleanItemId(g(r,'ref'));
+      const rec={type:ty,nom,plateforme:plat,etat,dateAchat:da,valeur:val===''?'':num(val),notes:g(r,'notes'),aVendre:ty==='jeu'&&impTrue(av),prixVente:pv===''?null:num(pv),ref};
+      o.rec=rec; o.label=`${ty==='console'?'🕹️':'💿'} ${nom}${plat?' · '+plat:''}`;
+      if(!errs.length){
+        const k=ty+'|'+norm(nom)+'|'+norm(plat);
+        const ex=db.items.find(i=>(ref&&norm(i.id)===norm(ref)) || (!i.archive&&i.type===ty&&norm(i.nom)===norm(nom)&&norm(i.plateforme)===norm(plat)));
+        if(ex){ o.ex=ex; if(mode==='maj'){ o.status='maj'; o.msg=`mise à jour de l'article existant (réf. ${ex.id})`; } else { o.status='dup'; o.msg=`existe déjà (réf. ${ex.id}) : ignoré`; } }
+        else if(usedN.has(k)){ o.status='dup'; o.msg='même article déjà vu dans le fichier : ignoré'; }
+        else if(ref && usedI.has(norm(ref))){ o.status='err'; o.msg=`la référence « ${ref} » est déjà utilisée`; }
+        else { usedN.add(k); if(ref) usedI.add(norm(ref)); }
+      }
+    }
+    if(type==='locations'){
+      const carte=g(r,'carte').replace(/\D/g,''), art=g(r,'article'); const m=membre(String(parseInt(carte,10)));
+      if(!m) errs.push(`membre n° « ${g(r,'carte')} » introuvable (importez d'abord les membres)`);
+      const it=db.items.find(i=>!i.archive&&!i.vendu&&(norm(i.id)===norm(art))) || db.items.filter(i=>!i.archive&&!i.vendu&&norm(i.nom)===norm(art)).sort((a,b)=>(busy.has(a.id)?1:0)-(busy.has(b.id)?1:0))[0];
+      if(!it) errs.push(`article « ${art} » introuvable (importez d'abord les jeux et consoles)`);
+      const deb=D('debut'); if(!deb && !errs.length) errs.push('date de début manquante'); const fin=D('fin'); if(deb&&fin&&fin<deb) errs.push('le retour prévu est avant le début');
+      const mt=g(r,'montant'); if(mt && isNaN(parseFloat(mt.replace(',','.')))) errs.push(`montant invalide « ${mt} »`);
+      const pa=g(r,'paye'), ca=g(r,'caution'); if(pa && !impTrue(pa)&&!impFalse(pa)) errs.push('payée : répondre oui ou non'); if(ca && !impTrue(ca)&&!impFalse(ca)) errs.push('caution : répondre oui ou non');
+      o.rec={membreId:m?m.id:'',itemId:it?it.id:'',debut:deb,fin,montant:mt,paye:impTrue(pa),mode:impMode(g(r,'mode'))||'Espèces',caution:impTrue(ca),notes:g(r,'notes')};
+      o.label=`${m?nomM(m):g(r,'carte')} ← ${it?it.nom:art}`;
+      if(!errs.length){
+        if(busy.has(it.id)){ o.status='err'; o.msg=`« ${it.nom} » est déjà loué (location en cours)`; }
+        else { busy.add(it.id); if(m && S.exigerAsso && !aJour(m,'asso')) o.msg='⚠ cotisation association non à jour'; }
+      }
+    }
+    if(errs.length){ o.status='err'; o.msg=errs.join(' · '); }
+    out.push(o);
+  });
+  res.total=out.length; return res;
+}
+function impCount(P){ const c={ok:0,maj:0,dup:0,err:0,skip:0}; P.rows.forEach(o=>c[o.status]++); return c; }
+async function impFile(inp){
+  const f=inp.files[0]; if(!f) return; const type=ui.imT||'membres';
+  try{
+    const {rows,sheet}=await impReadFile(f,type);
+    if(!rows.length) return toast('Le fichier est vide', true);
+    IMPST={type, file:f.name, sheet, raw:rows};
+    impRefresh();
+  }catch(e){ IMPST=null; impRefresh(); toast('Lecture impossible : '+(e.message||e), true); }
+  inp.value='';
+}
+function impRefresh(){ const el=$('#imprev'); if(!el) return; if(IMPST) IMPST.P=impPrepare(IMPST.type, IMPST.raw); el.innerHTML=impPreview(); }
+function impPreview(){
+  if(!IMPST) return '';
+  const P=IMPST.P, def=IMP[P.type];
+  if(P.miss.length) return `<div class="panel"><h2>❌ Colonnes manquantes</h2><p>Le fichier « ${esc(IMPST.file)} » ne ressemble pas à un fichier de <b>${esc(def.label)}</b> : il manque la colonne <b>${P.miss.map(esc).join('</b>, <b>')}</b>.</p>
+    <p class="muted">Colonnes lues dans le fichier : ${esc((IMPST.raw[0]||[]).filter(Boolean).join(' · '))}.<br>Utilisez le modèle ci-dessus (la première ligne doit contenir les titres de colonnes), ou changez de type d'import.</p></div>`;
+  const c=impCount(P), mode=ui.imMode||'ignorer', nImp=c.ok+c.maj;
+  const ic={ok:'✅',maj:'🔄',dup:'⏭️',err:'❌',skip:'➖'}, cl={ok:'amt-pos',maj:'',dup:'muted',err:'amt-neg',skip:'muted'};
+  const shown=P.rows.slice(0,300);
+  return `<div class="panel"><h2>👀 Aperçu avant import — ${esc(IMPST.file)}${IMPST.sheet?` <span class="muted">(feuille « ${esc(IMPST.sheet)} »)</span>`:''}</h2>
+    <div class="stats" style="margin-bottom:14px">
+      <div class="stat green"><div class="l">À importer</div><div class="v">${nImp}</div><div class="s">${c.ok} nouveau(x)${c.maj?` · ${c.maj} mis à jour`:''}</div></div>
+      <div class="stat ${c.err?'red':''}"><div class="l">Erreurs</div><div class="v">${c.err}</div><div class="s">${c.err?'à corriger dans le fichier':'aucune'}</div></div>
+      <div class="stat"><div class="l">Ignorées</div><div class="v">${c.dup+c.skip}</div><div class="s">${c.dup} doublon(s) · ${c.skip} exemple(s)</div></div></div>
+    ${P.unknown.length?`<p class="muted">Colonnes non reconnues (ignorées) : ${esc(P.unknown.join(', '))}</p>`:''}
+    <div class="toolbar" style="margin-bottom:10px">
+      ${P.type!=='locations'?`<label class="chk"><input type="radio" name="imm" ${mode==='ignorer'?'checked':''} onchange="ui.imMode='ignorer';impRefresh()"> Ignorer ceux qui existent déjà</label><label class="chk"><input type="radio" name="imm" ${mode==='maj'?'checked':''} onchange="ui.imMode='maj';impRefresh()"> Mettre à jour ceux qui existent déjà</label>`:''}
+      ${P.type!=='catalogue'?`<label class="chk" title="Cotisations, paiements et cautions déjà encaissés AVANT l'appli (sur papier) : ils sont enregistrés mais ne gonflent pas la comptabilité ni la caisse"><input type="checkbox" id="imhc" ${ui.imHC===false?'':'checked'} onchange="ui.imHC=this.checked"> Déjà encaissé avant l'appli : <b>ne pas compter en comptabilité</b></label>`:''}
+    </div>
+    <div style="max-height:420px;overflow:auto"><table><thead><tr><th>Ligne</th><th></th><th>${P.type==='locations'?'Location':'Élément'}</th><th>Détail</th></tr></thead><tbody>${shown.map(o=>`<tr><td class="muted">${o.line}</td><td>${ic[o.status]}</td><td>${o.label?esc(o.label):'<span class="muted">—</span>'}</td><td class="${cl[o.status]}">${esc(o.msg)||(o.status==='ok'?'<span class="muted">nouveau</span>':'')}</td></tr>`).join('')}</tbody></table></div>
+    ${P.rows.length>shown.length?`<p class="muted">… ${P.rows.length-shown.length} autre(s) ligne(s) non affichée(s) (toutes seront traitées).</p>`:''}
+    <div class="actions"><button class="btn" onclick="IMPST=null;impRefresh()">Annuler</button><button class="btn primary" ${nImp?'':'disabled'} onclick="impRun()">Importer ${nImp} ligne(s)</button></div>
+    ${c.err?`<p class="muted" style="margin:8px 0 0">Les lignes en erreur ne seront pas importées : corrigez-les dans le fichier puis rechargez-le, ou importez le reste maintenant.</p>`:''}</div>`;
+}
+function impRun(){
+  if(!IMPST||!IMPST.P) return; const P=IMPST.P, S=db.settings, hc=($('#imhc')?$('#imhc').checked:true), t=P.type; let n=0, m=0;
+  const stamp=today();
+  P.rows.forEach(o=>{
+    if(o.status!=='ok' && o.status!=='maj') return; const r=o.rec;
+    if(t==='membres'){
+      const upd={nom:r.nom,prenom:r.prenom,tel:r.tel,email:r.email,naissance:r.naissance,notes:r.notes,badge:r.badge}; if(r.inscription) upd.inscription=r.inscription;
+      let mb;
+      if(o.status==='maj'){ mb=o.ex; Object.keys(upd).forEach(k=>{ if(upd[k]) mb[k]=upd[k]; }); m++; }
+      else { mb=Object.assign({id:r.carte,cotisations:[],inscription:r.inscription||stamp},upd); db.membres.push(mb); n++; }
+      const dt=r.datepaie||stamp, sai=saisonOf(dt);
+      [['asso',r.asso,S.cotisAsso],['club',r.club,S.cotisClub]].forEach(([ty,on,mt])=>{
+        if(on && !(mb.cotisations||[]).some(c=>c.type===ty&&c.saison===sai)){ const c={type:ty,saison:sai,date:dt,montant:num(mt),mode:r.mode}; if(hc) c.horsCompta=true; (mb.cotisations=mb.cotisations||[]).push(c); } });
+    }
+    if(t==='catalogue'){
+      if(o.status==='maj'){ const it=o.ex; Object.assign(it,{nom:r.nom,plateforme:r.plateforme||it.plateforme,etat:r.etat}); if(r.dateAchat) it.dateAchat=r.dateAchat; if(r.valeur!=='') it.valeur=r.valeur; if(r.notes) it.notes=r.notes; m++; return; }
+      const id=r.ref||suggestItemId(r.type,r.plateforme);
+      const it={id,type:r.type,nom:r.nom,plateforme:r.plateforme,etat:r.etat,dateAchat:r.dateAchat,valeur:r.valeur,notes:r.notes,archive:false}; if(r.aVendre){ it.aVendre=true; if(r.prixVente!=null) it.prixVente=r.prixVente; }
+      db.items.push(it); n++;
+    }
+    if(t==='locations'){
+      const it=item(r.itemId), mb=membre(r.membreId), typ=it.type, jours=Number(S.dureeLocation)||7;
+      const tarif=num(typ==='console'?S.tarifConsole:S.tarifJeu), mt=r.montant!==''?num(r.montant):tarif, fin=r.fin||addDays(r.debut,jours);
+      const sem=Math.max(1,Math.round(diffDays(r.debut,fin)/jours)), lid='L'+String(db.seq.loc++).padStart(5,'0');
+      const nl={id:lid,groupe:lid,membreId:mb.id,itemId:it.id,type:typ,debut:r.debut,finPrevue:fin,semaines:sem,retour:null,montant:mt,verse:0,paye:false,datePaiement:null,mode:null,notes:(r.notes||'').trim(),creeLe:stamp,creePar:operateur()||'Import'};
+      if(r.paye && mt>0){ setVerse(nl, mt, r.debut, r.mode); if(hc) nl.paiements.forEach(p=>p.horsCompta=true); }
+      else if(mt<=0){ nl.paye=true; }
+      if(r.caution){ const cm=cautionDefaut(typ); if(cm>0){ nl.caution={montant:cm,dateVerse:r.debut,modeVerse:r.mode,parVerse:operateur()||'Import'}; if(hc) nl.caution.horsCompta=true; } }
+      db.locations.push(nl); n++;
+    }
+  });
+  const lbl={membres:'membre(s)',catalogue:'article(s)',locations:'location(s) en cours'}[t], skipped=P.rows.length-n-m;
+  save(); IMPST=null;
+  toast(`📥 Import terminé : ${n} ${lbl} ajouté(s)${m?`, ${m} mis à jour`:''}${skipped?` · ${skipped} ligne(s) non importée(s)`:''}`, false, null);
+  render();
+}
+function impModele(type){
+  const def=IMP[type], rows=[def.cols.map(c=>c[1]),...def.ex];
+  download(`modele-import-${type}.csv`, '﻿'+rows.map(r=>r.map(csvQ).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+}
+function impFichePapier(type){
+  const def=IMP[type], S=db.settings, n=type==='locations'?18:22;
+  const html=`<style>@page{size:A4 landscape;margin:10mm}</style><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px"><h1>Fiche à remplir — ${esc(def.label)}</h1><div class="pz-club"><b>${esc(S.nomAsso)}</b><br>à recopier ensuite dans l'application</div></div>
+    <p style="margin:6px 0">${def.cols.map(c=>`<b>${esc(c[1])}</b>${c[3]?` : ${esc(c[3])}`:''}`).join(' · ')}</p>
+    <table style="table-layout:fixed"><thead><tr>${def.cols.map(c=>`<th style="font-size:7.5pt">${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${Array.from({length:n},()=>`<tr style="height:9.5mm">${def.cols.map(()=>'<td></td>').join('')}</tr>`).join('')}</tbody></table>`;
+  let z=$('#printzone'); if(!z){ z=document.createElement('div'); z.id='printzone'; document.body.appendChild(z); }
+  z.innerHTML=html; const old=document.title; document.title='Fiche '+def.label;
+  document.body.classList.add('printing');
+  const done=()=>{ document.body.classList.remove('printing'); z.innerHTML=''; document.title=old; window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done); setTimeout(()=>window.print(),60);
+}
+function vImport(){
+  if(!ui.imT) ui.imT='membres';
+  const t=ui.imT, def=IMP[t], nM=db.membres.length, nI=db.items.length;
+  const etape=(n,tx)=>`<li><b>${n}.</b> ${tx}</li>`;
+  return `${outilsTabs()}<div class="head"><div><h1>Import de données</h1><p class="sub" style="margin:0">Passer du papier à l'application : membres, jeux &amp; consoles, locations en cours</p></div>
+    <div class="head-actions"><button class="btn" onclick="exportJSON()" title="Une copie de toutes les données avant d'importer">💾 Sauvegarder avant d'importer</button></div></div>
+  <div class="panel"><h2>🚀 Méthode conseillée (dans cet ordre)</h2>
+    <ol class="steps" style="list-style:none;padding:0;margin:0;display:grid;gap:6px">
+      ${etape(1,`<a onclick="go('params')">Paramètres</a> : régler les tarifs, la caution (50 € par console), les jours et heures de permanence.`)}
+      ${etape(2,`<b>Membres</b> : télécharger le modèle (ou imprimer la fiche papier), le remplir à partir des fiches papier, puis l'importer.`)}
+      ${etape(3,`<b>Jeux &amp; consoles</b> : même principe pour le catalogue.`)}
+      ${etape(4,`<b>Locations en cours</b> (facultatif) : les prêts qui ne sont pas encore rendus le jour du passage à l'appli.`)}
+      ${etape(5,`<b>Caisse</b> : compter la caisse et ouvrir la caisse avec le vrai fond de départ (bouton « Caisse »).`)}
+    </ol>
+    <p class="muted" style="margin:10px 0 0">Les fichiers acceptés : <b>Excel (.xlsx)</b> ou <b>CSV</b>. Rien n'est enregistré avant l'aperçu et votre confirmation ; les doublons sont repérés ; les lignes en erreur sont signalées avec la raison. Actuellement : ${nM} membre(s), ${nI} article(s) dans l'appli.</p></div>
+  <div class="otabs">${Object.entries(IMP).map(([k,d])=>`<button class="${t===k?'on':''}" onclick="ui.imT='${k}';IMPST=null;render()">${d.ic} ${d.label}</button>`).join('')}</div>
+  <div class="panel"><h2>${def.ic} ${def.label}</h2>
+    <div class="head-actions" style="margin-bottom:12px"><button class="btn" onclick="impModele('${t}')">⬇️ Télécharger le modèle (CSV)</button><button class="btn" onclick="impFichePapier('${t}')">🖨️ Imprimer une fiche papier vierge</button></div>
+    <table><thead><tr><th>Colonne</th><th>Ce qu'il faut mettre</th><th>Exemple</th></tr></thead><tbody>${def.cols.map(c=>`<tr><td><b>${esc(c[1])}</b></td><td class="muted">${esc(c[3]||'facultatif')}</td><td>${esc(c[4])}</td></tr>`).join('')}</tbody></table>
+    <h3>Envoyer le fichier rempli</h3>
+    <input type="file" accept=".csv,.txt,.xlsx" onchange="impFile(this)">
+    <p class="muted" style="margin:6px 0 0">Avec Excel/LibreOffice : remplir le modèle puis l'importer tel quel en .xlsx, ou « Enregistrer sous » → CSV. Les lignes contenant « (exemple » sont ignorées.</p></div>
+  <div id="imprev">${impPreview()}</div>`;
 }
 
 /* ---- Statistiques ---- */
@@ -1261,17 +1559,17 @@ function vStats(){
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
+const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   const vr=estVerrouille(); document.body.classList.toggle('verrou',vr);
   if(vr) view='vitrine'; else if(view==='vitrine') view='dash';
-  document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('active', b.dataset.v===view || (b.dataset.v==='outils' && ['journal','stats','params'].includes(view))));
+  document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('active', b.dataset.v===view || (b.dataset.v==='outils' && ['journal','stats','import','params'].includes(view))));
   document.querySelectorAll('.nav button[data-sv]').forEach(b=>b.classList.toggle('active', b.dataset.sv===view));
   applyLook();
   $('#brand').innerHTML = `${logoHtml()}<span><b>${esc(db.settings.nomAsso)}</b><small>Saison ${saisonCour()}</small></span>`;
   document.title = db.settings.nomAsso+' — Gestion';
-  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, journal:vJournal, stats:vStats, vitrine:vVitrine}[view];
+  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, journal:vJournal, stats:vStats, import:vImport, vitrine:vVitrine}[view];
   $('#main').innerHTML = banner() + fn() + appFoot();
   setStatus(); updateOpChip(); updateCaisseChip();
   updateClock();
@@ -3064,16 +3362,16 @@ function mouvements(){
     const m=membre(l.membreId), it=item(l.itemId);
     if(l.caution && num(l.caution.montant)>0){
       const c=l.caution, lib=`${it?it.nom:'(article supprimé)'} · ${nomM(m)}`;
-      if(c.dateVerse) out.push({date:c.dateVerse, saison:saisonOf(c.dateVerse), sens:'recette', cat:'Cautions reçues', lib:`Caution ${l.id} — ${lib}`, montant:num(c.montant), mode:c.modeVerse||'', par:c.parVerse||'', src:'loc', ref:l.id, caution:true});
+      if(c.dateVerse && !c.horsCompta) out.push({date:c.dateVerse, saison:saisonOf(c.dateVerse), sens:'recette', cat:'Cautions reçues', lib:`Caution ${l.id} — ${lib}`, montant:num(c.montant), mode:c.modeVerse||'', par:c.parVerse||'', src:'loc', ref:l.id, caution:true});
       if(c.dateRendu){
         const ret=r2(num(c.retenue)), rendu=r2(num(c.montant)-ret);
         if(rendu>0) out.push({date:c.dateRendu, saison:saisonOf(c.dateRendu), sens:'depense', cat:'Cautions rendues', lib:`Caution ${l.id} rendue — ${lib}`, montant:rendu, mode:c.modeRendu||'', par:c.parRendu||'', src:'loc', ref:l.id, caution:true});
         if(ret>0) out.push({date:c.dateRendu, saison:saisonOf(c.dateRendu), sens:'recette', cat:'Retenues sur caution', lib:`Retenue sur caution ${l.id} — ${lib}`, montant:ret, mode:'', par:c.parRendu||'', src:'loc', ref:l.id, horsCaisse:true, notes:c.motifRetenue||''});
       }
     }
-    (l.paiements||[]).forEach(p=>out.push({date:p.date, saison:saisonOf(p.date), sens:'recette', cat:'Locations', lib:`Location ${l.id} — ${it?it.nom:'(article supprimé)'} · ${nomM(m)}`, montant:num(p.montant), mode:p.mode||'', par:p.par||'', src:'loc', ref:l.id}));
+    (l.paiements||[]).filter(p=>!p.horsCompta).forEach(p=>out.push({date:p.date, saison:saisonOf(p.date), sens:'recette', cat:'Locations', lib:`Location ${l.id} — ${it?it.nom:'(article supprimé)'} · ${nomM(m)}`, montant:num(p.montant), mode:p.mode||'', par:p.par||'', src:'loc', ref:l.id}));
   });
-  db.membres.forEach(m=>(m.cotisations||[]).forEach(c=>out.push({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id})));
+  db.membres.forEach(m=>(m.cotisations||[]).filter(c=>!c.horsCompta).forEach(c=>out.push({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id})));
   db.ventes.forEach(v=>out.push({date:v.date, saison:saisonOf(v.date), sens:'recette', cat:'Ventes de jeux', lib:`Vente ${v.id} — ${v.itemNom||(item(v.itemId)||{}).nom||''} → ${acheteur(v)}`, montant:num(v.montant), mode:v.mode||'', par:v.par||'', src:'vente', ref:v.id}));
   (db.compta||[]).forEach(c=>out.push({date:c.date, saison:saisonOf(c.date), sens:c.sens, cat:c.cat, lib:c.lib, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'manuel', ref:c.id, notes:c.notes}));
   return out.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date));
@@ -3476,7 +3774,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });

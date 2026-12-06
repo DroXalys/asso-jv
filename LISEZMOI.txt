@@ -292,3 +292,21 @@ CAISSE (ouverture / fermeture)
 - Si une caisse est restee ouverte (oubli), elle est refermee automatiquement a la prochaine ouverture et marquee « Non fermee ».
 - Historique de toutes les sessions : bouton « Caisse » de la page Comptabilite ou clic sur la pastille. Les ecarts de caisse sont un
   controle : ils ne sont pas enregistres en comptabilite. Les actions de caisse apparaissent dans le Journal des actions.
+
+IMPORT DE DONNEES (menu Outils > Import de donnees) - passer du papier a l'appli
+- Trois imports : Membres (avec leurs cotisations de la saison), Jeux & consoles, Locations en cours (prets non rendus le jour du passage).
+- Ordre conseille : 1) Parametres (tarifs, caution, permanence)  2) Membres  3) Jeux & consoles  4) Locations en cours  5) ouvrir la caisse avec
+  le vrai fond de depart.
+- Pour chaque type : « Telecharger le modele (CSV) » ou « Imprimer une fiche papier vierge » (tableau a remplir a la main puis a recopier).
+  Le classeur Excel pret a remplir se trouve dans le dossier modeles\ (Modele-import-club-JV.xlsx : un onglet par type, listes deroulantes,
+  mode d'emploi). On peut l'envoyer tel quel a l'appli (l'onglet correspondant au type choisi est lu) ou l'enregistrer en CSV.
+- Fichiers acceptes : .xlsx, .csv (separateur ; , ou tabulation ; UTF-8 ou Windows/Excel). Dates en jj/mm/aaaa. Colonnes oui/non.
+  Les lignes contenant « (exemple » sont ignorees. Les colonnes sont reconnues par leur titre (peu importe l'ordre).
+- Un APERCU s'affiche avant tout : nouveaux, mises a jour, doublons ignores, erreurs (avec la raison de chaque ligne). Rien n'est
+  enregistre avant le clic sur « Importer ». Les lignes en erreur ne sont pas importees. Doublons : membres (n° de carte ou meme nom + prenom),
+  articles (reference ou meme type + nom + plateforme) ; au choix : ignorer, ou mettre a jour l'existant.
+- Membres sans n° de carte : numero attribue automatiquement. Badge manquant : a completer plus tard. Telephones : le 0 perdu par Excel est retabli.
+- Option « Deja encaisse avant l'appli : ne pas compter en comptabilite » (cochee par defaut) : cotisations, paiements de locations et cautions
+  du papier sont enregistres (statuts « a jour », cautions detenues...) mais ne gonflent ni le bilan ni la caisse. A decocher pour un import
+  de donnees que l'on veut voir apparaitre dans la comptabilite.
+- Bouton « Sauvegarder avant d'importer » : telecharge une copie complete des donnees (conseille). L'import est note dans le Journal des actions.

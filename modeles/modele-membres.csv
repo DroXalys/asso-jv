@@ -1,0 +1,3 @@
+﻿N° de carte;N° de badge;Nom;Prénom;Téléphone;Email;Date de naissance;Date d'inscription;Cotisation association payée (oui/non);Cotisation club jeux vidéo payée (oui/non);Date de paiement des cotisations;Mode de paiement;Notes (pseudo, remarques…)
+12;100245;Dupont;Léa;06 12 34 56 78;lea@exemple.fr;14/03/2009;10/09/2026;oui;non;10/09/2026;Espèces;Pseudo : LéaGamer (exemple - à supprimer)
+;;Martin;Hugo;;;;;oui;oui;;Chèque;(exemple - à supprimer)
