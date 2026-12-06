@@ -248,3 +248,20 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
 - Les paiements de locations enregistrés avant cette mise à jour sont repris dans la comptabilité avec leur
   dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
   et signé séparément.
+
+CAUTIONS
+- Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
+- Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait avec le montant (modifiable) et la case
+  « Caution recue » (cochee par defaut) + le mode (especes, cheque...). Une caution est creee par console louee.
+  La location est REFUSEE tant que la caution n'est pas encaissee (case decochee). Pour dispenser un membre, mettre le montant a 0.
+  Un jeu n'exige de caution que si « Caution par jeu » est superieure a 0 dans les Parametres.
+- Retour d'une location : un bloc « Caution » propose de la rendre en totalite, d'en retenir une partie (somme + motif, ex. manette
+  cassee) ou de la garder pour l'instant.
+- Bouton « 🛡️ Caution » sur chaque ligne de location : encaisser une caution a verser, la rendre ou en retenir une partie, ajouter une
+  caution a une location qui n'en a pas, supprimer une caution, ou annuler une restitution faite par erreur.
+- Une etiquette sur chaque location indique l'etat : a verser / detenue / a rendre (article rendu mais caution pas encore rendue) / rendue.
+- Tableau de bord : tuile « Cautions detenues » et bloc « Cautions a traiter » (cautions a rendre et cautions jamais versees).
+- Comptabilite : une caution n'est PAS une recette. Les cautions recues et rendues apparaissent dans le journal et dans la caisse
+  (especes en caisse, cloture de caisse) mais pas dans le bilan, ni dans la tresorerie. Seule la somme retenue pour dommages est
+  comptee en recette (« Retenues sur caution »). La tuile « Cautions detenues » affiche ce que le club doit encore rendre.
+- Export locations (.csv) : colonnes caution (montant, etat, dates, retenue).
