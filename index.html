@@ -703,6 +703,44 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
   .nav button .ic,body.nav-top .nav button[data-tip]::after,body.nav-top .nav button[data-tip]::before{transition:none!important}
   .nav button:hover .ic{transform:none}
 }
+/* ===== Jaquette 3D ===== */
+.fi-grid{display:grid;grid-template-columns:330px 1fr;gap:22px;align-items:start;margin-bottom:6px}
+.fi-main{min-width:0}
+.cv3d-stage{position:relative;height:350px;perspective:1100px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden;
+  border-radius:calc(var(--radius) + 2px);border:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 68%),linear-gradient(180deg,var(--panel2),var(--panel))}
+.cv3d-stage.grab{cursor:grabbing}
+.cv3d-float{transform-style:preserve-3d;animation:cvfloat 4.2s ease-in-out infinite}
+@keyframes cvfloat{0%,100%{transform:translateY(-7px)}50%{transform:translateY(9px)}}
+.cv3d{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:scale(var(--z,1)) rotateX(var(--rx,-8deg)) rotateY(var(--ry,-28deg))}
+.cv3d .cf{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cv3d .front{inset:0;transform:translateZ(calc(var(--d)/2));background-size:cover;background-position:center;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 2px 0 4px rgba(255,255,255,.18),inset -2px 0 5px rgba(0,0,0,.28)}
+.cv3d .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;
+  background:linear-gradient(115deg,transparent calc(var(--sx,50%) - 22%),rgba(255,255,255,.30) var(--sx,50%),transparent calc(var(--sx,50%) + 22%))}
+.cv3d .back{inset:0;transform:rotateY(180deg) translateZ(calc(var(--d)/2));border-radius:3px;overflow:hidden;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 62%,#000),color-mix(in srgb,var(--c) 28%,#000))}
+.cv3d .bk{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:16px;text-align:center;color:#fff;transform:scaleX(1)}
+.cv3d .bk b{font-size:17px;line-height:1.15}.cv3d .bk span{font-size:12px;opacity:.85}.cv3d .bk small{position:absolute;bottom:10px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.6}
+.cv3d .bk-ic{font-size:30px!important;opacity:1!important}
+.cv3d .left,.cv3d .right{width:var(--d);height:100%;left:calc(50% - var(--d)/2);top:0}
+.cv3d .left{transform:rotateY(-90deg) translateZ(calc(var(--w)/2));display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#000),color-mix(in srgb,var(--c) 80%,#111))}
+.cv3d .left span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:12px;color:#fff;opacity:.92;white-space:nowrap;max-height:92%;overflow:hidden;text-overflow:ellipsis;letter-spacing:.04em}
+.cv3d .right{transform:rotateY(90deg) translateZ(calc(var(--w)/2));background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,#000),color-mix(in srgb,var(--c) 30%,#000))}
+.cv3d .top,.cv3d .bottom{width:100%;height:var(--d);left:0;top:calc(50% - var(--d)/2)}
+.cv3d .top{transform:rotateX(90deg) translateZ(calc(var(--h)/2));background:color-mix(in srgb,var(--c) 70%,#fff)}
+.cv3d .bottom{transform:rotateX(-90deg) translateZ(calc(var(--h)/2));background:color-mix(in srgb,var(--c) 35%,#000)}
+.cv3d-shadow{position:absolute;bottom:20px;left:50%;width:58%;height:18px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,0,0,.42),transparent 70%);filter:blur(5px);animation:cvshadow 4.2s ease-in-out infinite}
+@keyframes cvshadow{0%,100%{transform:translateX(-50%) scaleX(.82);opacity:.55}50%{transform:translateX(-50%) scaleX(1);opacity:1}}
+.cv3d-ctrl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.cv3d-hint{font-size:12px;text-align:center;margin:8px 0 0}
+@media (max-width:860px){.fi-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.cv3d-float,.cv3d-shadow{animation:none}}
+.cv-edit{display:flex;gap:14px;align-items:center;margin:10px 0;padding:10px;border:1px dashed var(--line);border-radius:var(--radius)}
+.cv-edit.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cv-prev{width:64px;height:84px;flex:none;border-radius:6px;background:var(--panel2) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;font-size:26px}
+.cv-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:13px}
 </style>
 </head>
 <body>
@@ -1379,9 +1417,20 @@ function formItem(id, type, dest0){
       <label>Date d'acquisition<input type="date" name="dateAchat" value="${esc(it?.dateAchat)}"></label>
       <label>Valeur (€)<input type="number" step="0.01" min="0" name="valeur" value="${esc(it?.valeur)}"></label>
     </div>
+    <div class="cv-edit" id="cvdrop"><div class="cv-prev" id="cvprev"></div><div class="cv-btns"><b>Jaquette / photo</b><span class="muted">Affichée en 3D sur la fiche. Choisissez un fichier, glissez-le ici, ou collez une image copiée (Ctrl+V).</span><div><button type="button" class="btn sm" onclick="$('#cvfile').click()">📷 Choisir une image…</button> <button type="button" class="btn sm" id="cvx">Retirer</button></div><input type="file" id="cvfile" accept="image/*" style="display:none"></div></div>
     <label><span id="lnotes">${type==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'}</span><textarea name="notes" rows="2">${esc(it?.notes)}</textarea></label>
     <datalist id="plats">${PLATEFORMES.map(p=>`<option value="${p}">`).join('')}</datalist>
     <div class="actions">${cancelBtn}<button class="btn primary">Enregistrer</button></div></form>`);
+  let cov = it && it.cover ? {cover:it.cover, coverAR:it.coverAR, coverColor:it.coverColor} : null;
+  const showCov = () => { const pv=$('#cvprev'); pv.style.backgroundImage = cov ? `url('${cov.cover}')` : ''; pv.textContent = cov ? '' : icon(type); $('#cvx').style.display = cov ? '' : 'none'; };
+  const setCov = f => readCover(f, c => { cov=c; showCov(); });
+  $('#cvfile').onchange = e => setCov(e.target.files[0]);
+  $('#cvx').onclick = () => { cov=null; showCov(); };
+  $('#f').addEventListener('paste', e => { const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type)); if(f){ e.preventDefault(); setCov(f); } });
+  const dz=$('#cvdrop'); ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('over'); })); ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', e => setCov(e.dataTransfer.files[0]));
+  document.querySelectorAll('#f input[name=type]').forEach(r=>r.addEventListener('change',showCov));
+  showCov();
   const sugg = () => { if(!it && !idTouched) $('#iid').value = suggestItemId(type, $('#iplat').value); };
   const setType = t => { type=t; if($('#destbox')) $('#destbox').style.display = t==='console'?'none':''; $('#lnom').textContent=t==='console'?'Nom de la console':'Titre du jeu'; $('#lplat').textContent=t==='console'?'Modèle / fabricant':'Plateforme (console du jeu)'; $('#lnotes').textContent=t==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'; sugg(); };
   document.querySelectorAll('#f input[name=type]').forEach(r=>r.onchange=()=>setType(r.value));
@@ -1398,11 +1447,12 @@ function formItem(id, type, dest0){
     if(it){
       if(vente && locActive(it.id)) return toast('Ce jeu est actuellement loué : attendez son retour avant de le mettre en vente', true);
       Object.assign(it, fields);
+      if(cov) Object.assign(it, cov); else { delete it.cover; delete it.coverAR; delete it.coverColor; }
       if(canDest && type==='jeu'){ it.aVendre = vente; if(pv!=null) it.prixVente=pv; else delete it.prixVente; }
       save(); toast('Article modifié'); return finish(); }
     const nid=cleanItemId(d.id); if(!nid) return toast('Référence invalide', true);
     if(db.items.some(x=>norm(x.id)===norm(nid))) return toast(`La référence « ${nid} » est déjà utilisée`, true);
-    const ni=Object.assign({id:nid, type, archive:false}, fields); if(vente){ ni.aVendre=true; if(pv!=null) ni.prixVente=pv; }
+    const ni=Object.assign({id:nid, type, archive:false}, fields); if(cov) Object.assign(ni, cov); if(vente){ ni.aVendre=true; if(pv!=null) ni.prixVente=pv; }
     db.items.push(ni); save(); toast(`${typeLabel(type)} ajouté(e) ${vente?'à la vente':'à la location'} : ${fields.nom} (${nid})`,false,'item');
     finish();
   };
@@ -1414,6 +1464,7 @@ function ficheItem(id){
   const l=locActive(id);
   const total=locs.reduce((a,x)=>a+verse(x),0);
   openModal(`${icon(it.type)} ${esc(it.nom)} <span class="muted">· ${esc(it.id)}</span>`, `
+    <div class="fi-grid"><div class="fi-3d">${viewer3d(it)}</div><div class="fi-main">
     <div class="fiche">
       <div><span>Type</span>${typeLabel(it.type)}</div><div><span>Disponibilité</span>${it.vendu?badge('Vendu le '+fd((vente(it.vendu)||{}).date)+' · '+acheteur(vente(it.vendu)||{}),'violet'):it.archive?badge('Retiré du catalogue','grey'):it.aVendre?badge('À vendre · '+eur(prixVente(it)),'violet'):l?badge('Loué à '+nomM(membre(l.membreId))+' jusqu\'au '+fd(l.finPrevue), statutLoc(l)==='retard'?'red':'orange'):badge('Disponible','green')}</div>
       <div><span>${it.type==='console'?'Modèle':'Plateforme'}</span>${esc(it.plateforme)||'—'}</div><div><span>État</span>${esc(it.etat)||'—'}</div>
@@ -1430,12 +1481,101 @@ function ficheItem(id){
       ${it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${esc(id)}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${esc(id)}',true)">Retirer du catalogue</button>`}
       ${!locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${esc(id)}')">Supprimer</button>`:''}
     </div>
+    </div></div>
     ${it.vendu&&vente(it.vendu)?`<h3>Vente</h3>${tableVentes([vente(it.vendu)],'',{})}`:''}
     <h3>Historique des locations (${locs.length})</h3>${tableLocs(locs,'Jamais loué.',true)}
   `, true);
-  currentFiche=null;
+  currentFiche=null; init3d();
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheItem(id); },true));
 }
+/* ================= Jaquette 3D (fiche d'un jeu / d'une console) ================= */
+const b64 = str => btoa(unescape(encodeURIComponent(str)));
+function platColor(plat){
+  const p=norm(plat||'');
+  const known=[['switch','#d01c2b'],['playstation','#1b4cb5'],['ps','#1b4cb5'],['xbox','#0e7a0d'],['wii','#2aa5d6'],['3ds','#c8102e'],['ds','#c8102e'],['pc','#374151'],['retro','#7c3aed']];
+  for(const [k,c] of known) if(p.startsWith(k)||p.includes(k)) return c;
+  let h=0; for(const ch of p) h=(h*31+ch.charCodeAt(0))>>>0;
+  return `hsl(${h%360} 52% 38%)`;
+}
+function coverSvg(it, ar){
+  const isC=it.type==='console', W=300, H=Math.round(W/ar), col=platColor(it.plateforme);
+  const words=String(it.nom||'').split(/\s+/).filter(Boolean), max=isC?18:12, lines=[]; let cur='';
+  words.forEach(w=>{ if((cur+' '+w).trim().length>max && cur){ lines.push(cur); cur=w; } else cur=(cur+' '+w).trim(); }); if(cur) lines.push(cur);
+  const ls=lines.slice(0,4), fs=ls.length>3?24:ls.length>2?28:34, y0=H*0.5-(ls.length-1)*fs*0.55;
+  const x=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}"/><stop offset="1" stop-color="#0b0f1a"/></linearGradient>
+  <pattern id="p" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff" fill-opacity=".06"/><rect x="6" y="6" width="6" height="6" fill="#fff" fill-opacity=".06"/></pattern></defs>
+  <rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#p)"/>
+  <rect x="0" y="0" width="${W}" height="${isC?34:40}" fill="#000" fill-opacity=".38"/>
+  <text x="14" y="${isC?23:27}" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="${isC?15:17}" fill="#fff" letter-spacing="1.5">${x(String(it.plateforme||(isC?'CONSOLE':'JEU')).toUpperCase())}</text>
+  <text x="${W/2}" y="${H*0.27}" text-anchor="middle" font-size="${isC?46:54}">${isC?'🕹️':'🎮'}</text>
+  ${ls.map((l,i)=>`<text x="${W/2}" y="${y0+i*fs*1.12+(isC?16:26)}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="${fs}" fill="#fff" stroke="#000" stroke-opacity=".35" stroke-width="3" paint-order="stroke">${x(l)}</text>`).join('')}
+  <rect x="0" y="${H-30}" width="${W}" height="30" fill="#000" fill-opacity=".4"/>
+  <text x="${W/2}" y="${H-10}" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="13" fill="#fff" fill-opacity=".85" letter-spacing="2">${x(String(db.settings.nomAsso||'CLUB').toUpperCase())}</text>
+  </svg>`;
+  return 'data:image/svg+xml;base64,'+b64(svg);
+}
+function viewer3d(it){
+  const isC=it.type==='console', ar=it.cover?(it.coverAR||0.75):(isC?1.35:0.76);
+  const maxW=isC?290:220, maxH=isC?230:300;
+  let h=maxH, w=maxH*ar; if(w>maxW){ w=maxW; h=maxW/ar; }
+  w=Math.round(w); h=Math.round(h);
+  const d=isC?56:30, col=it.coverColor||platColor(it.plateforme), img=it.cover||coverSvg(it,ar);
+  return `<div class="cv3d-stage" id="cvs" title="Glissez pour tourner">
+    <div class="cv3d-float"><div class="cv3d" id="cv3d" style="--w:${w}px;--h:${h}px;--d:${d}px;--c:${esc(col)}">
+      <div class="cf front" style="background-image:url('${img}')"><i class="shine"></i></div>
+      <div class="cf back"><div class="bk"><span class="bk-ic">${icon(it.type)}</span><b>${esc(it.nom)}</b><span>${esc(it.plateforme||'')}</span><span>État : ${esc(it.etat||'—')}</span><small>${esc(db.settings.nomAsso)}</small></div></div>
+      <div class="cf left"><span>${esc(it.nom)}</span></div><div class="cf right"></div><div class="cf top"></div><div class="cf bottom"></div>
+    </div></div><div class="cv3d-shadow"></div></div>
+    <div class="cv3d-ctrl" id="cvc"><button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="cvspin">▶ Rotation auto</button></div>
+    <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${it.cover?'':'<br>Jaquette générique : ajoutez une image avec « Modifier »'}</p>`;
+}
+function init3d(){
+  const st=$('#cvs'), el=$('#cv3d'); if(!st||!el) return;
+  const S={rx:-8, ry:-28, vy:0, z:1, drag:false, spin:false, lx:0, ly:0}; let target=null;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const apply=()=>{ el.style.setProperty('--rx',S.rx+'deg'); el.style.setProperty('--ry',S.ry+'deg'); el.style.setProperty('--z',S.z);
+    el.style.setProperty('--sx', (50+Math.sin(S.ry*Math.PI/180)*70+S.rx*0.9)+'%'); };
+  const setSpin=v=>{ S.spin=v; const b=$('#cvspin'); if(b) b.textContent=v?'⏸ Arrêter':'▶ Rotation auto'; };
+  const loop=()=>{
+    if(!document.body.contains(el) || $('#modal').classList.contains('hidden')) return;
+    if(!S.drag){
+      if(target!=null){ const dl=target-S.ry; S.ry+=dl*0.14; if(Math.abs(dl)<0.25){ S.ry=target; target=null; } }
+      else if(S.spin){ S.ry+=0.9; }
+      else if(S.vy){ S.ry+=S.vy; S.vy*=0.94; if(Math.abs(S.vy)<0.02) S.vy=0; }
+    }
+    apply(); requestAnimationFrame(loop);
+  };
+  st.addEventListener('pointerdown',e=>{ S.drag=true; target=null; S.vy=0; setSpin(false); S.lx=e.clientX; S.ly=e.clientY; try{ st.setPointerCapture(e.pointerId); }catch(_){} st.classList.add('grab'); });
+  st.addEventListener('pointermove',e=>{ if(!S.drag) return; const dx=e.clientX-S.lx, dy=e.clientY-S.ly; S.lx=e.clientX; S.ly=e.clientY; S.ry+=dx*0.6; S.vy=dx*0.6; S.rx=clamp(S.rx-dy*0.4,-60,60); });
+  const up=()=>{ S.drag=false; st.classList.remove('grab'); };
+  st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
+  st.addEventListener('wheel',e=>{ e.preventDefault(); S.z=clamp(S.z*(e.deltaY<0?1.08:0.92),0.6,1.6); },{passive:false});
+  st.addEventListener('dblclick',()=>{ setSpin(false); S.vy=0; S.rx=-8; S.z=1; target=-28+360*Math.round((S.ry+28)/360); });
+  $('#cvc').onclick=e=>{ const a=e.target.closest('button'); if(!a) return; const k=a.dataset.a; S.vy=0;
+    if(k==='spin') return setSpin(!S.spin);
+    setSpin(false); S.rx=-8;
+    if(k==='l') target=Math.round(S.ry/90)*90-90; else if(k==='r') target=Math.round(S.ry/90)*90+90; else if(k==='flip') target=Math.round(S.ry/180)*180+180; };
+  window.__cv3d=S;  // utile pour les tests
+  apply(); requestAnimationFrame(loop);
+}
+/* Lecture d'une image de jaquette : réduite (≈440 px), couleur dominante calculée pour les tranches */
+function readCover(file, cb){
+  if(!file) return;
+  if(!/^image\//.test(file.type)) return toast('Ce fichier n\'est pas une image', true);
+  const fr=new FileReader();
+  fr.onload=()=>{ const im=new Image(); im.onload=()=>{
+      const k=Math.min(1,440/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*k)), h=Math.max(1,Math.round(im.height*k));
+      const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
+      const t=document.createElement('canvas'); t.width=t.height=16; const tx=t.getContext('2d'); tx.drawImage(c,0,0,16,16);
+      const px=tx.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;
+      for(let i=0;i<px.length;i+=4){ const m=(px[i]+px[i+1]+px[i+2])/3; if(m>235||m<20) continue; r+=px[i]; g+=px[i+1]; b+=px[i+2]; n++; }
+      cb({cover:c.toDataURL('image/jpeg',0.8), coverAR:+(w/h).toFixed(4), coverColor:n?`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`:'#4b5563'});
+    }; im.onerror=()=>toast('Image illisible', true); im.src=fr.result; };
+  fr.readAsDataURL(file);
+}
+
 function archiver(id, v){
   const it=item(id);
   if(it.vendu) return toast('Cet article a été vendu : annulez la vente depuis la section Ventes', true);

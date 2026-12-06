@@ -248,3 +248,14 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
 - Les paiements de locations enregistrés avant cette mise à jour sont repris dans la comptabilité avec leur
   dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
   et signé séparément.
+
+JAQUETTE 3D (Jeux & consoles)
+- Cliquer sur un jeu ou une console ouvre sa fiche, avec sa jaquette (ou la photo de la console) qui flotte en 3D.
+- Glisser avec la souris (ou le doigt) pour la faire tourner sur elle-même ; molette pour zoomer ; double-clic pour la recentrer.
+  Boutons : ⟲ ⟳ (quart de tour), 🔄 Retourner (face / dos), ▶ Rotation auto.
+- Le dos affiche le nom, la plateforme, l'état et le nom du club ; la tranche porte le titre, dans la couleur dominante de l'image.
+- Ajouter l'image : Modifier (ou Ajouter un jeu / une console) > « Jaquette / photo » : choisir un fichier, le glisser dans la zone,
+  ou coller une image copiée (clic droit > Copier l'image, puis Ctrl+V dans la fenêtre). « Retirer » supprime l'image.
+- Sans image, l'appli dessine une jaquette générique aux couleurs de la plateforme (aucune image n'est téléchargée sur internet).
+- Les images sont réduites (440 px max) et enregistrées dans la base : compter environ 20 à 40 Ko par article. Pensez à surveiller
+  la taille du dossier « donnees » (les copies quotidiennes en contiennent chacune une version).
