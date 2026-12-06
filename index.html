@@ -658,17 +658,58 @@ details.panel>summary::before{content:"▸ ";color:var(--accent);font-weight:700
 #opchip.warn .lb{color:var(--orange);font-weight:700}
 body.nav-top .nav #opchip{margin:0 0 0 6px;border-top:0;border-left:1px dashed var(--line);border-radius:var(--radius)}
 body.nav-top .nav button#opchip .lb{display:flex!important;white-space:nowrap}
+body.verrou .nav button:not(#opchip):not([data-v=vitrine]){display:none!important}
+body:not(.verrou) .nav button[data-v=vitrine]{display:none!important}
+body.verrou.nav-top .nav button[data-v=vitrine] .lb{display:flex!important}
 .amt-pos{color:var(--green);font-weight:700}.amt-neg{color:var(--red);font-weight:700}
 .compta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:22px}
 .compta-grid .panel{margin:0}
 td.r,th.r{text-align:right;white-space:nowrap}
 .head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.banner.lock{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--panel))}
+/* ===== Barre du haut : tout sur une seule ligne ===== */
+body.nav-top .side{flex-wrap:nowrap;gap:8px}
+body.nav-top .side>*{flex:0 0 auto}
+body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
+#oplb{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:2100px){
+  body.nav-top .nav button:not(.active) .lb{display:none}
+  body.nav-top .nav button{padding:8px 10px}
+}
+@media (max-width:1500px){ body.nav-top .brand{padding-right:10px} }
+@media (max-width:1380px){ body.nav-top .brand b{display:none} body.nav-top .side .clock{padding:5px 9px} }
+@media (max-width:1180px){ body.nav-top .clock-st{display:none} #oplb{max-width:110px} }
+@media (max-width:980px){ body.nav-top .nav button#opchip .lb{display:none!important} body.nav-top .nav button{padding:8px 8px} }
+/* ===== Survol de la navigation : icône qui rebondit + info-bulle animée ===== */
+.nav button .ic{display:inline-block;transition:transform .38s cubic-bezier(.34,1.8,.5,1),filter .25s ease}
+.nav button:hover .ic{transform:translateY(-3px) scale(1.28) rotate(-9deg);filter:drop-shadow(0 5px 6px color-mix(in srgb,var(--accent) 55%,transparent))}
+@media (max-width:2100px){
+  body.nav-top .nav button[data-tip]{position:relative}
+  body.nav-top .nav button[data-tip]:not(.active)::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 13px);z-index:60;
+    transform:translate(-50%,-8px) scale(.82);transform-origin:50% 0;opacity:0;pointer-events:none;white-space:nowrap;
+    padding:8px 15px;border-radius:999px;font-size:13px;font-weight:700;line-height:1;letter-spacing:.01em;text-transform:none;
+    color:var(--on-accent,#fff);background:linear-gradient(135deg,var(--accent),var(--accent2,var(--accent)));
+    box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 38%,transparent),0 2px 6px rgba(0,0,0,.2);
+    transition:opacity .16s ease,transform .16s ease}
+  body.nav-top .nav button[data-tip]:not(.active)::before{content:"";position:absolute;left:50%;top:calc(100% + 8px);z-index:61;width:11px;height:11px;border-radius:3px;pointer-events:none;
+    background:color-mix(in srgb,var(--accent),var(--accent2,var(--accent)));transform:translateX(-50%) rotate(45deg) scale(0);opacity:0;
+    transition:opacity .16s ease,transform .16s ease}
+  body.nav-top .nav button[data-tip]:not(.active):hover::after{opacity:1;transform:translate(-50%,0) scale(1);
+    transition:opacity .2s ease .07s,transform .42s cubic-bezier(.34,1.56,.64,1) .07s}
+  body.nav-top .nav button[data-tip]:not(.active):hover::before{opacity:1;transform:translateX(-50%) rotate(45deg) scale(1);
+    transition:opacity .2s ease .07s,transform .42s cubic-bezier(.34,1.56,.64,1) .07s}
+}
+@media (prefers-reduced-motion:reduce){
+  .nav button .ic,body.nav-top .nav button[data-tip]::after,body.nav-top .nav button[data-tip]::before{transition:none!important}
+  .nav button:hover .ic{transform:none}
+}
 </style>
 </head>
 <body>
 <aside class="side">
   <div class="brand" id="brand"></div>
   <nav class="nav">
+    <button data-v="vitrine" title="Jeux disponibles" onclick="go('vitrine')"><span class="ic">🎮</span><span class="lb">Jeux disponibles</span></button>
     <button data-v="dash" title="Tableau de bord" onclick="go('dash')"><span class="ic">📊</span><span class="lb">Tableau de bord</span></button>
     <button data-v="membres" title="Membres" onclick="go('membres')"><span class="ic">👥</span><span class="lb">Membres</span></button>
     <button data-v="locations" title="Locations" onclick="go('locations')"><span class="ic">🔁</span><span class="lb">Locations</span></button>
@@ -706,7 +747,7 @@ const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','Xbox S
 function defaultDb(){
   return {version:2,
     settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
-      exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
+      exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
     membres:[],items:[],locations:[],ventes:[],compta:[],seq:{loc:1,vente:1,compta:1},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
@@ -959,14 +1000,16 @@ const cancelBtn = `<button type="button" class="btn" onclick="finish()">Annuler<
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:''};
+const ui = {mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
+  const vr=estVerrouille(); document.body.classList.toggle('verrou',vr);
+  if(vr) view='vitrine'; else if(view==='vitrine') view='dash';
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.v===view));
   applyLook();
   $('#brand').innerHTML = `${logoHtml()}<span><b>${esc(db.settings.nomAsso)}</b><small>Saison ${saisonCour()}</small></span>`;
   document.title = db.settings.nomAsso+' — Gestion';
-  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams}[view];
+  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, vitrine:vVitrine}[view];
   $('#main').innerHTML = banner() + fn() + appFoot();
   setStatus(); updateOpChip();
   updateClock();
@@ -987,10 +1030,9 @@ async function init(){
   }
   if(migratedFlag){ migratedFlag = false; save(); }
   render();
-  if(opListe().length && !opCourant()) formOperateur();
 }
-function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes(), compta:listCompta}[view]; if(f) $('#list').innerHTML=f(); }
-function banner(){ return maintBanner()+bannerBase(); }
+function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes(), compta:listCompta, vitrine:listVitrine}[view]; if(f) $('#list').innerHTML=f(); }
+function banner(){ return estVerrouille() ? lockBanner() : maintBanner()+lockBanner()+bannerBase(); }
 function bannerBase(){
   const hasData = db.membres.length||db.items.length||db.locations.length;
   const last = db.settings.lastExport;
@@ -1192,7 +1234,7 @@ function ficheMembre(id){
   currentFiche = null;
   $('#ctype').onchange = e => { $('#cmont').value = e.target.value==='asso'?S.cotisAsso:S.cotisClub; };
   $('#fc').onsubmit = e => {
-    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    e.preventDefault(); if(estVerrouille()) return lockMsg(); const d=Object.fromEntries(new FormData(e.target));
     if(m.cotisations.some(c=>c.type===d.type && c.saison===d.saison)) return toast(`Cotisation ${d.type==='asso'?'association':'club JV'} ${d.saison} déjà enregistrée`, true);
     m.cotisations.push({type:d.type, saison:d.saison, date:d.date||today(), montant:num(d.montant), mode:d.mode, par:operateur()});
     save(); toast('Cotisation enregistrée',false,'paiement'); render(); ficheMembre(id);
@@ -2353,7 +2395,7 @@ function logoPanel(){
       ${S.logoImg?`<button class="logo-opt ${on('custom')}" onclick="setLogo('custom')"><img src="${S.logoImg}" alt="">Mon image</button>`:''}
     </div>
     <div class="actions-left"><button class="btn primary" onclick="$('#logoup').click()">⬆ Choisir une image…</button>
-      ${S.logoImg?`<button class="btn danger" onclick="db.settings.logoImg='';if(db.settings.logoMode==='custom')db.settings.logoMode='auto';save();render()">Retirer mon image</button>`:''}
+      ${S.logoImg?`<button class="btn danger" onclick="if(estVerrouille())return lockMsg();db.settings.logoImg='';if(db.settings.logoMode==='custom')db.settings.logoMode='auto';save();render()">Retirer mon image</button>`:''}
       <input type="file" id="logoup" accept="image/*" style="display:none" onchange="uploadLogo(this)"></div></div>`;
 }
 
@@ -2418,6 +2460,7 @@ function formBureau(id){
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     const f={role:d.role.trim(), membreId:d.membreId||'', nom:d.membreId?'':d.nom.trim(), photo};
+    if(b && (b.membreId!==f.membreId || (!f.membreId && b.nom!==f.nom))) delete b.pin;
     if(b) Object.assign(b,f); else db.bureau.push(Object.assign({id:'B'+Date.now()},f));
     save(); toast('Bureau mis à jour'); finish();
   };
@@ -2489,15 +2532,6 @@ function setOperateur(id){
   try{ if(id) sessionStorage.setItem(OPKEY,id); else sessionStorage.removeItem(OPKEY); }catch(e){}
   updateOpChip();
 }
-function formOperateur(){
-  const L=opListe(), cur=opCourant();
-  openModal('👤 Qui utilise l\'appli ?', `<p class="muted">Choisissez votre nom parmi les membres du bureau. Il sera noté sur les paiements, prolongations, retours et opérations de caisse que vous saisissez, et mémorisé jusqu'à la fermeture du navigateur.</p>
-    ${L.length?`<div class="op-list">${L.map(b=>`<button type="button" class="btn op-pick ${cur&&cur.id===b.id?'primary':''}" onclick="pickOp('${esc(b.id)}')"><b>${esc(opNom(b))}</b><small>${esc(b.role)}</small></button>`).join('')}</div>`
-      :`<p class="empty">Aucun membre n'est encore renseigné dans « Le bureau ».<br>Associez-y des membres à leurs postes, puis revenez ici.</p>`}
-    <div class="actions" style="justify-content:space-between;margin-top:16px"><button type="button" class="btn" onclick="closeAll();go('bureau')">🏛️ Ouvrir « Le bureau »</button><div style="display:flex;gap:10px">${cur?'<button type="button" class="btn" onclick="pickOp(\'\')">Personne</button>':''}${cancelBtn}</div></div>`);
-}
-function pickOp(id){ setOperateur(id); closeAll(); }
-
 /* ================= Prolongation d'une location ================= */
 function prolongerLoc(id){
   const l=db.locations.find(x=>x.id===id); if(!l||l.retour) return;
@@ -2720,6 +2754,7 @@ function vParams(){
     <label class="chk"><input type="checkbox" ${S.mascots!==false?'checked':''} onchange="setMascots(this.checked)"> Compagnons 8-bit dans le menu (petits personnages qui se promènent)</label>
     <label style="max-width:320px">Personnages affichés<select onchange="setMascotPerso(this.value)">${opts([['tous','Tous (au hasard)'],...Object.entries(MASCOTS)],S.mascotPerso||'tous')}</select></label>
   </div>
+  ${pinPanel()}
   ${logoPanel()}
   <div class="panel"><h2>⚙️ Réglages</h2><form id="fs">
     <div class="grid3">
@@ -2770,7 +2805,7 @@ function vParams(){
   </div>`;
 }
 document.addEventListener('submit', e=>{
-  if(e.target.id!=='fs') return; e.preventDefault();
+  if(e.target.id!=='fs') return; e.preventDefault(); if(estVerrouille()) return lockMsg();
   const d=Object.fromEntries(new FormData(e.target)), S=db.settings;
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
@@ -2846,6 +2881,136 @@ function demo(){
   save(); toast('Données de démonstration chargées'); go('dash');
 }
 
+/* ================= Vitrine (accessible sans profil) ================= */
+function vVitrine(){
+  const S=db.settings, plats=[...new Set(db.items.filter(i=>louable(i)||vendable(i)).map(i=>i.plateforme).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const per = Number(S.dureeLocation)===7 ? 'semaine' : `${S.dureeLocation} jours`;
+  return `<div class="head"><div><h1>Jeux disponibles</h1><p class="sub" style="margin:0">Location : jeu ${eur(S.tarifJeu)} · console ${eur(S.tarifConsole)} par ${per} · ${esc(S.nomAsso)}</p></div></div>
+  <div class="toolbar">
+    <select onchange="ui.vtP=this.value;refreshList()">${opts([['tous','Toutes les plateformes'],...plats],ui.vtP)}</select>
+    <input type="search" placeholder="Rechercher un jeu ou une console…" value="${esc(ui.vtQ)}" oninput="ui.vtQ=this.value;refreshList()">
+  </div><div id="list">${listVitrine()}</div>`;
+}
+function listVitrine(){
+  const S=db.settings, q=ui.vtQ, p=ui.vtP, ok=i=>(p==='tous'||i.plateforme===p) && match(q,i.nom,i.plateforme);
+  const loc=db.items.filter(i=>louable(i)&&ok(i)).sort(byNomItem), vte=db.items.filter(i=>vendable(i)&&ok(i)).sort(byNomItem);
+  const tb=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="empty">${empty}</p>`;
+  return `<h2>🔁 À louer (${loc.length})</h2>`+tb(['Article','Plateforme','État','Tarif'], loc.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td>${eur(i.type==='console'?S.tarifConsole:S.tarifJeu)}</td></tr>`), 'Aucun article disponible à la location pour le moment.')
+   +`<h2>🏷️ À vendre (${vte.length})</h2>`+tb(['Jeu','Plateforme','État','Prix'], vte.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td><b>${eur(prixVente(i))}</b></td></tr>`), 'Aucun jeu à vendre pour le moment.');
+}
+
+/* ================= Verrouillage : profils du bureau + code PIN ================= */
+const PIN_RE = /^\d{4,8}$/;
+function c53(str){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0;i<str.length;i++){ const ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return (4294967296*(2097151&h2)+(h1>>>0)).toString(16); }
+const subtleOK = () => !!(window.crypto && crypto.subtle);
+async function hashWith(algo,pin,salt){
+  const data=salt+':'+pin;
+  if(algo==='s256'){ const b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+  return c53(data);
+}
+async function makePin(pin){ const salt=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join(''), algo=subtleOK()?'s256':'c53'; return {salt, algo, h:await hashWith(algo,pin,salt)}; }
+async function pinOk(b,pin){ const p=b.pin; if(!p) return false; if(p.algo==='s256' && !subtleOK()) return null; return (await hashWith(p.algo,pin,p.salt))===p.h; }
+const pinFails = {};
+const bureauById = id => (db.bureau||[]).find(x=>x.id===id);
+const estVerrouille = () => opListe().length>0 && !opCourant();
+function lockMsg(){ toast('🔒 Accès réservé : connectez-vous avec votre profil (bouton 👤)', true); }
+function lockBanner(){
+  if(estVerrouille()) return `<div class="banner lock"><span>🔒 <b>Espace réservé au bureau</b> — seuls les jeux disponibles sont visibles. Membres, locations, ventes et comptabilité s'affichent après connexion.</span><button class="btn sm primary" onclick="formOperateur()">Me connecter</button></div>`;
+  if(!opListe().length && view!=='bureau') return `<div class="banner"><span>🔓 <b>Application non protégée</b> : aucun profil n'est défini. Associez des membres à des postes dans « Le bureau » pour activer les profils et les codes PIN.</span><button class="btn sm" onclick="go('bureau')">Ouvrir « Le bureau »</button></div>`;
+  return '';
+}
+function formOperateur(){
+  const L=opListe(), cur=opCourant();
+  openModal('👤 Qui utilise l\'appli ?', `<p class="muted">Choisissez votre profil parmi les membres du bureau, puis saisissez votre code PIN. Il sera mémorisé jusqu'à la fermeture du navigateur ou 
+${Number(db.settings.verrouMinutes)>0?`jusqu'à ${db.settings.verrouMinutes} min d'inactivité`:'jusqu\'à ce que vous vous verrouilliez'}. Votre nom sera noté sur les opérations que vous saisissez.</p>
+    ${L.length?`<div class="op-list">${L.map(b=>`<button type="button" class="btn op-pick ${cur&&cur.id===b.id?'primary':''}" onclick="pickOp('${esc(b.id)}')"><b>${esc(opNom(b))}</b><small>${esc(b.role)}${b.pin?'':' · code à créer'}</small></button>`).join('')}</div>`
+      :`<p class="empty">Aucun membre n'est encore renseigné dans « Le bureau ».<br>Associez-y des membres à leurs postes, puis revenez ici.</p>`}
+    <div class="actions" style="justify-content:space-between;margin-top:16px"><button type="button" class="btn" onclick="closeAll();go('bureau')">🏛️ Ouvrir « Le bureau »</button><div style="display:flex;gap:10px">${cur?'<button type="button" class="btn" onclick="formPinChange()">🔑 Changer mon code</button><button type="button" class="btn" onclick="verrouiller()">🔒 Me verrouiller</button>':''}${cancelBtn}</div></div>`);
+}
+function pickOp(id){
+  const b=bureauById(id); if(!b) return;
+  const c=opCourant(); if(c && c.id===id) return closeAll();
+  if(b.pin) formPinAsk(id); else formPinCreate(id);
+}
+function formPinAsk(id){
+  const b=bureauById(id); if(!b) return;
+  openModal('🔑 Code PIN', `<form id="f"><p><b>${esc(opNom(b))}</b><br><span class="muted">${esc(b.role)}</span></p>
+    <label>Votre code PIN<input type="password" name="pin" inputmode="numeric" autocomplete="off" maxlength="8" required></label>
+    <p class="muted" style="font-size:12px">Code oublié ? Demandez à un autre membre du bureau de le réinitialiser (Paramètres › Profils et codes PIN).</p>
+    <div class="actions"><button type="button" class="btn" onclick="formOperateur()">← Retour</button><button class="btn primary">Valider</button></div></form>`);
+  $('#f').onsubmit=async e=>{
+    e.preventDefault();
+    const f=pinFails[id]||(pinFails[id]={n:0,until:0});
+    if(Date.now()<f.until) return toast(`Trop d'essais : réessayez dans ${Math.ceil((f.until-Date.now())/1000)} s`, true);
+    const ok=await pinOk(b, String(new FormData(e.target).get('pin')).trim());
+    if(ok===null) return toast("Ce code ne peut pas être vérifié dans ce navigateur : demandez sa réinitialisation à un autre membre du bureau", true);
+    if(!ok){ f.n++; if(f.n>=5){ f.n=0; f.until=Date.now()+60000; return toast('Code incorrect. Trop d\'essais : attendez 1 minute', true); } return toast(`Code incorrect (${5-f.n} essai(s) restant(s))`, true); }
+    delete pinFails[id]; setOperateur(id); lastAct=Date.now(); closeAll(); toast(`Bonjour ${opNom(b)} — profil ${b.role} activé`);
+  };
+}
+function formPinCreate(id){
+  const b=bureauById(id); if(!b) return;
+  openModal('🔑 Créer votre code PIN', `<form id="f"><p><b>${esc(opNom(b))}</b> — <span class="muted">${esc(b.role)}</span></p>
+    <p class="muted">Première connexion : choisissez un code de 4 à 8 chiffres. Vous le saisirez à chaque connexion.</p>
+    <div class="grid2"><label>Nouveau code<input type="password" name="p1" inputmode="numeric" autocomplete="off" maxlength="8" required></label>
+    <label>Confirmer le code<input type="password" name="p2" inputmode="numeric" autocomplete="off" maxlength="8" required></label></div>
+    <div class="actions"><button type="button" class="btn" onclick="formOperateur()">← Retour</button><button class="btn primary">Créer et me connecter</button></div></form>`);
+  $('#f').onsubmit=async e=>{
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)); const p1=d.p1.trim(), p2=d.p2.trim();
+    if(!PIN_RE.test(p1)) return toast('Le code doit contenir 4 à 8 chiffres', true);
+    if(p1!==p2) return toast('Les deux codes ne sont pas identiques', true);
+    if(b.pin) return toast('Un code existe déjà pour ce profil', true);
+    b.pin=await makePin(p1); save(); setOperateur(id); lastAct=Date.now(); closeAll(); toast(`Code créé. Bonjour ${opNom(b)} — profil ${b.role} activé`);
+  };
+}
+function formPinChange(){
+  const c=opCourant(); if(!c) return lockMsg();
+  openModal('🔑 Changer mon code PIN', `<form id="f"><p><b>${esc(opNom(c))}</b> — <span class="muted">${esc(c.role)}</span></p>
+    <label>Code actuel<input type="password" name="old" inputmode="numeric" autocomplete="off" maxlength="8" required></label>
+    <div class="grid2"><label>Nouveau code (4 à 8 chiffres)<input type="password" name="p1" inputmode="numeric" autocomplete="off" maxlength="8" required></label>
+    <label>Confirmer le nouveau code<input type="password" name="p2" inputmode="numeric" autocomplete="off" maxlength="8" required></label></div>
+    <div class="actions">${cancelBtn}<button class="btn primary">Changer le code</button></div></form>`);
+  $('#f').onsubmit=async e=>{
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    if(!c.pin || (await pinOk(c,d.old.trim()))!==true) return toast('Code actuel incorrect', true);
+    const p1=d.p1.trim(); if(!PIN_RE.test(p1)) return toast('Le nouveau code doit contenir 4 à 8 chiffres', true);
+    if(p1!==d.p2.trim()) return toast('Les deux nouveaux codes ne sont pas identiques', true);
+    c.pin=await makePin(p1); save(); closeAll(); toast('Code PIN modifié');
+  };
+}
+function resetPin(id){
+  const c=opCourant(), b=bureauById(id); if(!c) return lockMsg(); if(!b||!b.pin) return;
+  if(!confirm(`Réinitialiser le code de ${opNom(b)} (${b.role}) ?\nIl devra en créer un nouveau à sa prochaine connexion.`)) return;
+  delete b.pin; save(); toast(`Code de ${opNom(b)} réinitialisé`); render();
+}
+function setVerrou(v){ if(estVerrouille()) return lockMsg(); db.settings.verrouMinutes=Math.max(0,Math.min(240,parseInt(v,10)||0)); save(); toast('Délai de verrouillage enregistré'); render(); }
+function verrouiller(auto){
+  setOperateur('');
+  if(!$('#modal').classList.contains('hidden')){ currentFiche=null; $('#modal').classList.add('hidden'); }
+  render(); toast(auto?'🔒 Session verrouillée après inactivité':'🔒 Session verrouillée');
+}
+let lastAct = Date.now();
+['mousedown','keydown','touchstart','wheel'].forEach(ev=>document.addEventListener(ev,()=>{ lastAct=Date.now(); },true));
+setInterval(()=>{ const m=Number(db.settings.verrouMinutes)||0; if(m>0 && opCourant() && Date.now()-lastAct>m*60000) verrouiller(true); }, 10000);
+function pinPanel(){
+  const S=db.settings, cur=opCourant(), L=opListe();
+  return `<div class="panel"><h2>🔐 Profils et codes PIN</h2>
+    <p class="muted" style="margin-top:0">Sans profil choisi, l'appli est en lecture seule. Chaque membre du bureau a son code PIN (4 à 8 chiffres), créé à sa première connexion. Les profils viennent de la page « Le bureau ».</p>
+    ${L.length?`<table><thead><tr><th>Profil</th><th>Poste</th><th>Code</th><th></th></tr></thead><tbody>${L.map(b=>`<tr><td>${esc(opNom(b))}</td><td>${esc(b.role)}</td><td>${b.pin?badge('Défini','green'):badge('À créer','orange')}</td><td class="act">${cur&&cur.id!==b.id&&b.pin?`<button class="btn sm" onclick="resetPin('${esc(b.id)}')">Réinitialiser</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucun membre du bureau : associez des membres à des postes dans « Le bureau ».</p>'}
+    <div class="grid3" style="margin-top:12px"><label>Verrouillage automatique après (minutes d'inactivité · 0 = jamais)<input type="number" min="0" max="240" value="${Number(S.verrouMinutes)||0}" onchange="setVerrou(this.value)"></label></div>
+    ${cur?`<div class="actions-left"><button class="btn" onclick="formPinChange()">🔑 Changer mon code</button><button class="btn" onclick="verrouiller()">🔒 Me verrouiller</button></div>`:''}
+  </div>`;
+}
+
+/* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
+['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','exportCSV','exportJSON','openMouv'].forEach(n=>{
+  const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
+  window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
+});
+
+/* libellés des info-bulles de navigation (pris sur le texte des boutons) */
+document.querySelectorAll('.nav button[data-v]').forEach(b=>{ const l=b.querySelector('.lb'); if(l){ b.dataset.tip=l.textContent.trim(); b.removeAttribute('title'); } });
 init();
 </script>
 </body>

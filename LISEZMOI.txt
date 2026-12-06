@@ -214,13 +214,29 @@ COMPTABILITÉ (menu 💶)
 - Export tableur : bouton de la page Comptabilité ou Paramètres > Comptabilité (.csv).
 - Le tableau de bord affiche aussi les dépenses et le résultat de la saison.
 
-QUI UTILISE L'APPLI ? (bouton 👤 dans la barre de navigation)
-- Plusieurs personnes se partagent l'ordinateur : chacune choisit son nom avec le bouton 👤, à la suite des sections du menu.
-  La liste vient de la page « Le bureau » : seuls les membres associés à un poste y apparaissent, avec leur poste.
-  Pour ajouter quelqu'un à la liste : Le bureau > choisir le poste > associer un membre.
-- Le choix est mémorisé jusqu'à la fermeture du navigateur, et redemandé à l'ouverture suivante.
+PROFILS, CODE PIN ET VITRINE (bouton 👤 dans la barre de navigation)
+- Tant qu'aucun profil n'est connecté, l'appli n'affiche que la « vitrine » : les jeux et consoles disponibles à la location
+  (avec le tarif) et les jeux à vendre (avec le prix). Rien d'autre : ni membres, ni locations en cours, ni ventes réalisées,
+  ni comptabilité, ni tableau de bord, ni paramètres. Un bandeau rouge invite à se connecter.
+- Après connexion d'un profil, tout le reste apparaît ; au verrouillage (manuel ou par inactivité) on revient à la vitrine.
+- Les profils sont les membres associés à un poste dans la page « Le bureau » (nom + poste).
+  Pour ajouter quelqu'un : Le bureau > choisir le poste > associer un membre.
+- Première connexion d'un profil : on crée son code PIN (4 à 8 chiffres). Ensuite il faut le saisir à chaque connexion.
+  5 codes faux de suite bloquent ce profil pendant 1 minute.
+- Le profil reste actif jusqu'à la fermeture du navigateur, à un clic sur « 🔒 Me verrouiller », ou après
+  10 minutes sans activité (réglable dans Paramètres > Profils et codes PIN ; 0 = jamais).
+- Changer son code : bouton 👤 > « Changer mon code » (ou Paramètres > Profils et codes PIN).
+- Code oublié : un AUTRE membre du bureau se connecte, puis Paramètres > Profils et codes PIN > « Réinitialiser » ;
+  la personne recrée alors son code à sa prochaine connexion. Changer la personne associée à un poste réinitialise aussi le code.
+- Si plus personne ne peut se connecter : fermez l'appli (fenêtre noire), ouvrez donnees\base.json avec le Bloc-notes,
+  supprimez les blocs "pin": {...} des postes du bureau, enregistrez et relancez l'appli (faire d'abord une copie du fichier).
+- Tant qu'aucun poste du bureau n'a de membre associé, l'appli n'est pas protégée (tout est visible) (un bandeau l'indique) : cela permet
+  de la configurer au départ.
 - Le nom et le poste (ex. « Lucas Martin (Président) ») sont notés sur les paiements, prolongations, retours,
   cotisations saisies, ventes et lignes de comptabilité (colonne « Saisi par » de la page Comptabilité).
+- Limite : c'est un verrou d'usage, pas un coffre-fort. Il empêche les erreurs et les modifications par une personne
+  non identifiée devant l'écran, mais quelqu'un qui ouvre directement le dossier « donnees » de l'ordinateur (ou les outils de développement du
+  navigateur) peut lire ou modifier base.json. Les codes y sont stockés chiffrés (jamais en clair).
 
 REMARQUE SUR LES PAIEMENTS ANCIENS
 - Les paiements de locations enregistrés avant cette mise à jour sont repris dans la comptabilité avec leur
