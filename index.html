@@ -653,6 +653,14 @@ details.panel>summary::before{content:"▸ ";color:var(--accent);font-weight:700
   #printzone .pz-foot{margin-top:18px;font-size:8.5pt;border-top:1px solid #777;padding-top:4px}
   #printzone .r{text-align:right;white-space:nowrap}
 }
+.op-list{display:flex;flex-wrap:wrap;gap:8px}.op-item{display:inline-flex;gap:2px;align-items:center}
+#opchip{width:100%;margin-bottom:8px;justify-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#opchip.warn{border-color:var(--orange);color:var(--orange)}
+.amt-pos{color:var(--green);font-weight:700}.amt-neg{color:var(--red);font-weight:700}
+.compta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:22px}
+.compta-grid .panel{margin:0}
+td.r,th.r{text-align:right;white-space:nowrap}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -663,6 +671,7 @@ details.panel>summary::before{content:"▸ ";color:var(--accent);font-weight:700
     <button data-v="membres" title="Membres" onclick="go('membres')"><span class="ic">👥</span><span class="lb">Membres</span></button>
     <button data-v="locations" title="Locations" onclick="go('locations')"><span class="ic">🔁</span><span class="lb">Locations</span></button>
     <button data-v="ventes" title="Ventes" onclick="go('ventes')"><span class="ic">🏷️</span><span class="lb">Ventes</span></button>
+    <button data-v="compta" title="Comptabilité" onclick="go('compta')"><span class="ic">💶</span><span class="lb">Comptabilité</span></button>
     <button data-v="catalogue" title="Jeux &amp; consoles" onclick="go('catalogue')"><span class="ic">🎮</span><span class="lb">Jeux &amp; consoles</span></button>
     <button data-v="bureau" title="Le bureau" onclick="go('bureau')"><span class="ic">🏛️</span><span class="lb">Le bureau</span></button>
     <button data-v="params" title="Paramètres" onclick="go('params')"><span class="ic">⚙️</span><span class="lb">Paramètres</span></button>
@@ -670,6 +679,7 @@ details.panel>summary::before{content:"▸ ";color:var(--accent);font-weight:700
   <div class="clock" id="clock" onclick="go('dash')" title="Heure et ouverture du club"></div>
   <div class="scene" id="scene" title="Les compagnons 8-bit du club"></div>
   <div class="foot">
+    <button class="btn" id="opchip" onclick="formOperateur()">👤</button>
     <div class="status" id="status"><i></i><span>…</span></div>
     <div class="toggles">
       <button class="btn" onclick="cycleTheme()" title="Changer de thème">🎨<span class="tl"> Thème</span></button>
@@ -687,13 +697,15 @@ details.panel>summary::before{content:"▸ ";color:var(--accent);font-weight:700
 const KEY = 'assojv_db_v1';
 const MODES = ['Espèces','Chèque','Carte bancaire','Virement','Autre'];
 const ETATS = ['Neuf','Très bon','Bon','Usé','Abîmé','Hors service'];
+const CATS_DEP = ['Achat de jeux / consoles','Matériel & accessoires','Abonnements & licences','Fournitures','Événements & tournois','Frais bancaires & assurance','Remboursement','Autre dépense'];
+const CATS_REC = ['Don','Subvention','Événement / buvette','Autre recette'];
 const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','Xbox Series','Xbox One','Xbox 360','PC','3DS','DS','Rétro'];
 
 function defaultDb(){
   return {version:2,
     settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
-      exigerAsso:true,exigerClub:true,maxLocations:0,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
-    membres:[],items:[],locations:[],ventes:[],seq:{loc:1,vente:1},bureau:defaultBureau()};
+      exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
+    membres:[],items:[],locations:[],ventes:[],compta:[],seq:{loc:1,vente:1,compta:1},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
 function loadLocal(){
@@ -710,7 +722,10 @@ function normalizeDb(d){
   d.membres = d.membres||[]; d.items = d.items||[]; d.locations = d.locations||[];
   d.ventes = d.ventes||[]; d.seq = Object.assign({}, def.seq, d.seq||{});
   d.membres.forEach(m=>{ m.cotisations = m.cotisations||[]; });
-  d.locations.forEach(l=>{ if(l.verse==null) l.verse = l.paye ? (Number(l.montant)||0) : 0; if(!l.semaines) l.semaines=1; });
+  d.locations.forEach(l=>{ if(l.verse==null) l.verse = l.paye ? (Number(l.montant)||0) : 0; if(!l.semaines) l.semaines=1;
+    if(!Array.isArray(l.paiements)){ const v=Number(l.verse)||0; l.paiements = v>0 ? [{date:l.datePaiement||l.debut, montant:v, mode:l.mode||'', par:''}] : []; }
+    if(!Array.isArray(l.prolongations)) l.prolongations=[]; });
+  d.compta = d.compta||[]; if(!Array.isArray(d.settings.benevoles)) d.settings.benevoles=[];
   if(!Array.isArray(d.bureau)) d.bureau = defaultBureau();
   if((d.version||1) < 2){
     migratedFlag = true;
@@ -915,7 +930,8 @@ function badgeLoc(l){
 }
 const verse = l => l.verse==null ? (l.paye?num(l.montant):0) : num(l.verse);
 const reste = l => Math.max(0, Math.round((num(l.montant)-verse(l))*100)/100);
-function setVerse(l,v,date,mode){ l.verse=Math.round(v*100)/100; l.paye=reste(l)<=0; if(date){ l.datePaiement=date; if(mode) l.mode=mode; } }
+function setVerse(l,v,date,mode){ const old=verse(l); l.verse=Math.round(v*100)/100; l.paye=reste(l)<=0; if(date){ l.datePaiement=date; if(mode) l.mode=mode; }
+  const dl=Math.round((l.verse-old)*100)/100; if(dl!==0) (l.paiements=l.paiements||[]).push({date:date||today(), montant:dl, mode:mode||l.mode||'', par:operateur()}); }
 const badgePay = l => l.paye ? badge('Payé','green') : verse(l)>0 ? badge('Acompte '+eur(verse(l)),'orange') : badge('Non payé','orange');
 const badgeCotis = (m,type) => aJour(m,type) ? badge('✓ '+saisonCour(),'green') : badge('Non à jour', type==='asso'?'red':'grey');
 
@@ -941,16 +957,16 @@ const cancelBtn = `<button type="button" class="btn" onclick="finish()">Annuler<
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous'};
+const ui = {mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.v===view));
   applyLook();
   $('#brand').innerHTML = `${logoHtml()}<span><b>${esc(db.settings.nomAsso)}</b><small>Saison ${saisonCour()}</small></span>`;
   document.title = db.settings.nomAsso+' — Gestion';
-  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, bureau:vBureau, params:vParams}[view];
+  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams}[view];
   $('#main').innerHTML = banner() + fn() + appFoot();
-  setStatus();
+  setStatus(); updateOpChip();
   updateClock();
   if(view==='bureau') initBureau(); else stopBureau();
   if(!scene.timer && !scene.started){ scene.started=true; setTimeout(initScene,0); }
@@ -969,8 +985,9 @@ async function init(){
   }
   if(migratedFlag){ migratedFlag = false; save(); }
   render();
+  if((db.settings.benevoles||[]).length && !operateur()) formOperateur();
 }
-function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes()}[view]; if(f) $('#list').innerHTML=f(); }
+function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes(), compta:listCompta}[view]; if(f) $('#list').innerHTML=f(); }
 function banner(){ return maintBanner()+bannerBase(); }
 function bannerBase(){
   const hasData = db.membres.length||db.items.length||db.locations.length;
@@ -996,7 +1013,8 @@ function vDash(){
   const dispo = list => list.filter(i=>!locActive(i.id)).length;
   const bientot=actives.filter(l=>statutLoc(l)==='cours' && diffDays(today(),l.finPrevue)<=2).sort((a,b)=>a.finPrevue.localeCompare(b.finPrevue));
   let encCotis=0; M.forEach(m=>m.cotisations.forEach(c=>{ if(c.saison===s) encCotis+=num(c.montant); }));
-  const encLoc=db.locations.filter(l=>l.datePaiement && saisonOf(l.datePaiement)===s).reduce((a,l)=>a+verse(l),0);
+  const encLoc=db.locations.reduce((a,l)=>a+(l.paiements||[]).filter(p=>saisonOf(p.date)===s).reduce((x,p)=>x+num(p.montant),0),0);
+  const depS=(db.compta||[]).filter(c=>c.sens==='depense'&&saisonOf(c.date)===s).reduce((a,c)=>a+num(c.montant),0), recoS=(db.compta||[]).filter(c=>c.sens==='recette'&&saisonOf(c.date)===s).reduce((a,c)=>a+num(c.montant),0);
   const ventesS=db.ventes.filter(v=>saisonOf(v.date)===s), encV=ventesS.reduce((a,v)=>a+num(v.montant),0);
   const stat=(l,v,sub,c='')=>`<div class="stat ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
   const empty = !M.length && !db.items.length;
@@ -1033,7 +1051,8 @@ function vDash(){
       ${stat('Consoles disponibles', `${dispo(cons)}/${cons.length}`, `${cons.length-dispo(cons)} louée(s)`)}
     </div></section>
     <section class="dsec c-fin"><h2 class="dsec-t"><i>💰</i> Recettes de la saison</h2><div class="stats">
-      ${stat('Encaissé au total', eur(encCotis+encLoc+encV), `cotis. ${eur(encCotis)} · loc. ${eur(encLoc)} · ventes ${eur(encV)}`)}
+      ${stat('Encaissé au total', eur(encCotis+encLoc+encV+recoS), `cotis. ${eur(encCotis)} · loc. ${eur(encLoc)} · ventes ${eur(encV)}${recoS?` · autres ${eur(recoS)}`:''}`)}
+      ${stat('Dépenses', eur(depS), `résultat ${eur(encCotis+encLoc+encV+recoS-depS)} · <a onclick="go('compta')">comptabilité</a>`, depS>0?'orange':'')}
       ${stat('Ventes de jeux', ventesS.length, `${eur(encV)} cette saison`)}
     </div></section>
   </div>
@@ -1053,9 +1072,9 @@ function tableLocs(list, emptyMsg, total){
       <td class="muted">${esc(l.id)}</td>
       <td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
-      <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td>
+      <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
       <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
-      <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
+      <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
   }).join('');
   const foot = total ? `<tfoot><tr><td colspan="6">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
@@ -1123,8 +1142,8 @@ function formMembre(id){
     if(membre(nid)) return toast(`Le n° de carte ${nid} est déjà utilisé`, true);
     const nm = Object.assign({id:nid, cotisations:[]}, fields);
     const s = saisonCour();
-    if(d.cAsso) nm.cotisations.push({type:'asso', saison:s, date:today(), montant:num(d.mAsso), mode:d.mode});
-    if(d.cClub) nm.cotisations.push({type:'club', saison:s, date:today(), montant:num(d.mClub), mode:d.mode});
+    if(d.cAsso) nm.cotisations.push({type:'asso', saison:s, date:today(), montant:num(d.mAsso), mode:d.mode, par:operateur()});
+    if(d.cClub) nm.cotisations.push({type:'club', saison:s, date:today(), montant:num(d.mClub), mode:d.mode, par:operateur()});
     db.membres.push(nm); save(); toast(`Membre n° ${nid} créé`,false,'membre');
     currentFiche = ()=>ficheMembre(nid); finish();
   };
@@ -1173,7 +1192,7 @@ function ficheMembre(id){
   $('#fc').onsubmit = e => {
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(m.cotisations.some(c=>c.type===d.type && c.saison===d.saison)) return toast(`Cotisation ${d.type==='asso'?'association':'club JV'} ${d.saison} déjà enregistrée`, true);
-    m.cotisations.push({type:d.type, saison:d.saison, date:d.date||today(), montant:num(d.montant), mode:d.mode});
+    m.cotisations.push({type:d.type, saison:d.saison, date:d.date||today(), montant:num(d.montant), mode:d.mode, par:operateur()});
     save(); toast('Cotisation enregistrée',false,'paiement'); render(); ficheMembre(id);
   };
   // Les boutons d'action dans les tableaux de la fiche reviennent à la fiche
@@ -1512,7 +1531,7 @@ function formLocation(id, preM, preI){
       const it=item(k), lid='L'+String(db.seq.loc++).padStart(5,'0'); grp = grp||lid; tot+=prix;
       const part=Math.min(aPayer,prix); aPayer=Math.round((aPayer-part)*100)/100;
       const nl={id:lid, groupe:grp, membreId:m.id, itemId:k, type:it.type, debut:d.debut, finPrevue:fin, semaines:weeks, retour:null,
-        montant:prix, verse:0, paye:false, datePaiement:null, mode:null, notes:(d.notes||'').trim(), creeLe:today()};
+        montant:prix, verse:0, paye:false, datePaiement:null, mode:null, notes:(d.notes||'').trim(), creeLe:today(), creePar:operateur()};
       setVerse(nl, part, part>0?today():null, d.mode); db.locations.push(nl);
     }
     save();
@@ -1545,8 +1564,9 @@ function formLocationEdit(id){
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(d.finPrevue<d.debut) return toast('Le retour prévu doit être après le début', true);
     if(!d.retour && l.retour){ const other=locActive(l.itemId); if(other && other!==l) return toast('Impossible de rouvrir : l\'article est actuellement loué par quelqu\'un d\'autre', true); }
-    const v=num(d.verse); Object.assign(l,{debut:d.debut, finPrevue:d.finPrevue, montant:num(d.montant), verse:v, paye:false, datePaiement:v>0?(d.datePaiement||today()):null, mode:v>0?d.mode:null, retour:d.retour||null, notes:d.notes.trim()});
-    l.paye=reste(l)<=0; save(); toast('Location modifiée'); finish();
+    const v=num(d.verse), oldV=verse(l); Object.assign(l,{debut:d.debut, finPrevue:d.finPrevue, montant:num(d.montant), verse:v, paye:false, datePaiement:v>0?(d.datePaiement||today()):null, mode:v>0?d.mode:null, retour:d.retour||null, notes:d.notes.trim()});
+    l.paye=reste(l)<=0; { const dl=Math.round((v-oldV)*100)/100; if(dl!==0) (l.paiements=l.paiements||[]).push({date:d.datePaiement||today(), montant:dl, mode:d.mode||'', par:operateur()}); }
+    save(); toast('Location modifiée'); finish();
   };
 }
 
@@ -1580,7 +1600,7 @@ function retourLoc(id){
     <div class="actions">${cancelBtn}<button class="btn primary">Valider le retour</button></div></form>`);
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(d.retour<l.debut) return toast('La date de retour est avant le début de la location', true);
-    l.retour=d.retour; if(it) it.etat=d.etat;
+    l.retour=d.retour; l.retourPar=operateur(); if(it) it.etat=d.etat;
     if(d.rq.trim()) l.notes=(l.notes?l.notes+' | ':'')+'Retour : '+d.rq.trim();
     if(d.paye){ setVerse(l,num(l.montant),today(),d.mode); }
     save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible`,false,'retour'); finish(); };
@@ -1683,7 +1703,7 @@ function formVente(id, preM, preI){
     let m=null; if(who==='membre'){ m=membre(msel.value); if(!m) return toast('Choisissez le membre acheteur', true); }
     if(!d.date) return toast('Date de vente manquante', true);
     const v={id:'V'+String(db.seq.vente++).padStart(5,'0'), itemId:it.id, itemNom:it.nom, plateforme:it.plateforme||'',
-      membreId:m?m.id:null, acheteurNom:m?nomM(m):$('#enom').value.trim(), date:d.date, montant:num(d.montant), mode:d.mode, notes:d.notes.trim()};
+      membreId:m?m.id:null, acheteurNom:m?nomM(m):$('#enom').value.trim(), date:d.date, montant:num(d.montant), mode:d.mode, notes:d.notes.trim(), par:operateur()};
     it.archive=true; it.vendu=v.id; it.aVendre=false; db.ventes.push(v); save();
     toast(`Vente enregistrée : ${it.nom} → ${m?nomM(m):(v.acheteurNom||'acheteur extérieur')} (${eur(v.montant)})`,false,'vente');
     finish();
@@ -1931,7 +1951,7 @@ function formPicker(kind){
       `<table><thead><tr><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead><tbody>${rows.map(l=>{
         const m=membre(l.membreId), it=item(l.itemId);
         return `<tr class="picker-row ${statutLoc(l)==='retard'?'row-red':''}"><td><b>${esc(nomM(m))}</b><br><span class="muted">carte n° ${esc(l.membreId)}</span></td><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td><td>${retour?eur(l.montant):`<b>${eur(reste(l))}</b><br><span class="muted">sur ${eur(l.montant)}</span>`}</td>
-        <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button></td></tr>`; }).join('')}</tbody></table>`;
+        <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button>${retour?`<button class="btn sm" onclick="currentFiche=()=>formPicker('retour');prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}</td></tr>`; }).join('')}</tbody></table>`;
   };
   $('#pq').oninput=draw; draw(); $('#pq').focus();
 }
@@ -2451,6 +2471,235 @@ function appFoot(){
   return `<footer class="app-foot">App réalisée par Corentin FAUCHART · avec la collaboration de Claude (IA d'Anthropic)</footer>`;
 }
 
+/* ================= Opérateur (qui utilise l'appli) ================= */
+const OPKEY='assojv_op';
+function operateur(){ try{ return sessionStorage.getItem(OPKEY)||''; }catch(e){ return ''; } }
+function updateOpChip(){
+  const b=$('#opchip'); if(!b) return; const o=operateur();
+  b.innerHTML='👤 '+(o?esc(o):'Qui êtes-vous ?');
+  b.title=o?('Connecté en tant que '+o+' — cliquer pour changer'):'Indiquez votre nom : il sera noté sur les paiements et opérations que vous saisissez';
+  b.classList.toggle('warn',!o);
+}
+function setOperateur(n){
+  n=(n||'').trim().slice(0,40);
+  try{ if(n) sessionStorage.setItem(OPKEY,n); else sessionStorage.removeItem(OPKEY); }catch(e){}
+  const B=db.settings.benevoles=db.settings.benevoles||[];
+  if(n && !B.includes(n)){ B.push(n); save(); }
+  updateOpChip();
+}
+function formOperateur(){
+  const B=db.settings.benevoles||[], cur=operateur();
+  openModal('👤 Qui utilise l\'appli ?', `<p class="muted">Votre nom sera noté sur les paiements, prolongations, retours et opérations de caisse que vous saisissez. Il est mémorisé jusqu'à la fermeture du navigateur.</p>
+    ${B.length?`<div class="op-list">${B.map((n,i)=>`<span class="op-item"><button type="button" class="btn ${n===cur?'primary':''}" onclick="pickOp(${i})">${esc(n)}</button><button type="button" class="btn sm ghost" title="Retirer ce nom de la liste" onclick="delOp(${i})">×</button></span>`).join('')}</div>`:''}
+    <form id="f" style="margin-top:14px"><label>${B.length?'Ou ajouter un nouveau nom':'Votre nom ou prénom'}<input name="n" maxlength="40" placeholder="Ex. Camille" autocomplete="off"></label>
+    <div class="actions">${cancelBtn}<button class="btn primary">Valider</button></div></form>`);
+  $('#f').onsubmit=e=>{ e.preventDefault(); const n=String(new FormData(e.target).get('n')||'').trim(); if(!n) return toast('Saisissez un nom', true); setOperateur(n); closeAll(); };
+}
+function pickOp(i){ setOperateur((db.settings.benevoles||[])[i]||''); closeAll(); }
+function delOp(i){ const B=db.settings.benevoles||[]; const n=B[i]; B.splice(i,1); if(operateur()===n) setOperateur(''); save(); formOperateur(); }
+
+/* ================= Prolongation d'une location ================= */
+function prolongerLoc(id){
+  const l=db.locations.find(x=>x.id===id); if(!l||l.retour) return;
+  const S=db.settings, m=membre(l.membreId), it=item(l.itemId), jours=Number(S.dureeLocation)||7;
+  const typ=t=>t.type||(item(t.itemId)||{}).type;
+  const tarif=t=>Number(typ(t)==='console'?S.tarifConsole:S.tarifJeu)||0;
+  const autres=l.groupe?db.locations.filter(o=>o!==l&&o.groupe===l.groupe&&o.membreId===l.membreId&&!o.retour):[];
+  const retard=statutLoc(l)==='retard';
+  const warn=[];
+  if(m){ if(S.exigerAsso&&!aJour(m,'asso')) warn.push(`cotisation association ${saisonCour()} non payée`); if(S.exigerClub&&!aJour(m,'club')) warn.push(`cotisation club JV ${saisonCour()} non payée`); }
+  const unit=jours===7?'semaine(s)':`période(s) de ${jours} j`;
+  openModal('⏩ Prolonger une location', `<form id="f">
+    <div class="fiche" style="margin-bottom:12px"><div><span>Membre</span>${esc(nomM(m))} (${esc(l.membreId)})</div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div><div><span>Retour prévu</span>${fd(l.finPrevue)} ${badgeLoc(l)}</div></div>
+    ${warn.length?`<p style="color:var(--orange);font-weight:600">⚠️ Attention : ${warn.join(' · ')}.</p>`:''}
+    ${(l.prolongations||[]).length?`<p class="muted">Déjà prolongée ${l.prolongations.length} fois (retour initial : ${fd(l.prolongations[0].ancienneFin)}).</p>`:''}
+    ${retard?`<fieldset><legend>Location en retard : compter la durée…</legend><div class="seg"><label><input type="radio" name="base" value="today" checked> à partir d'aujourd'hui (${fd(today())})</label><label><input type="radio" name="base" value="fin"> à partir du retour prévu (${fd(l.finPrevue)})</label></div></fieldset>`:''}
+    <div class="grid3">
+      <label>Durée en plus (${unit})<input type="number" id="pw" name="weeks" min="1" max="52" value="1" required></label>
+      <label>Nouvelle date de retour<input id="pfin" readonly></label>
+      <label>Supplément total (€)<input type="number" step="0.01" min="0" id="psup" name="sup"></label>
+    </div>
+    ${autres.length?`<fieldset><legend>Autres articles du même lot encore en cours</legend>${autres.map(o=>{ const oi=item(o.itemId); return `<label class="chk"><input type="checkbox" name="oth" value="${esc(o.id)}"> Prolonger aussi ${oi?icon(oi.type)+' '+esc(oi.nom):esc(o.itemId)} (retour prévu ${fd(o.finPrevue)})</label>`; }).join('')}</fieldset>`:''}
+    <fieldset><legend>Paiement du supplément</legend><div class="grid3">
+      <label>Encaissé maintenant (€)<input type="number" step="0.01" min="0" id="ppay" name="pay"></label>
+      <label>Mode<select name="mode">${opts(MODES)}</select></label>
+      <div id="prest" class="muted" style="align-self:end;padding-bottom:10px"></div></div></fieldset>
+    <label>Remarque (ajoutée aux notes)<textarea name="rq" rows="2"></textarea></label>
+    <div class="actions">${cancelBtn}<button class="btn primary">Valider la prolongation</button></div></form>`);
+  let supTouched=false, payTouched=false;
+  const W=()=>Math.min(52,Math.max(1,Math.round(num($('#pw').value))||1));
+  const baseMode=()=>{ const r=document.querySelector('#f input[name=base]:checked'); return r?r.value:'fin'; };
+  const cibles=()=>[l,...autres.filter(o=>{ const c=document.querySelector(`#f input[name=oth][value="${o.id}"]`); return c&&c.checked; })];
+  const nouvelleFin=t=>addDays(baseMode()==='today'?today():t.finPrevue, jours*W());
+  const calc=()=>{
+    const raw=Math.round(cibles().reduce((a,t)=>a+tarif(t)*W(),0)*100)/100;
+    $('#pfin').value=fd(nouvelleFin(l));
+    if(!supTouched) $('#psup').value=raw;
+    const sup=num($('#psup').value);
+    if(!payTouched) $('#ppay').value=sup;
+    const pay=num($('#ppay').value);
+    $('#prest').innerHTML = pay>sup+0.004 ? `<span style="color:var(--red)">⚠ Dépasse le supplément</span>` : (sup-pay>0.004 ? `Reste à payer : <b style="color:var(--orange)">${eur(sup-pay)}</b>` : (sup>0?`<span style="color:var(--green)">✓ Supplément entièrement payé</span>`:'Aucun supplément'));
+  };
+  $('#pw').oninput=calc; $('#pw').onfocus=()=>$('#pw').select();
+  $('#psup').oninput=()=>{ supTouched=true; calc(); };
+  $('#ppay').oninput=()=>{ payTouched=true; calc(); };
+  document.querySelectorAll('#f input[name=base],#f input[name=oth]').forEach(c=>c.onchange=calc);
+  calc();
+  $('#f').onsubmit=e=>{
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    const cs=cibles(), w=W(), sup=Math.round(num($('#psup').value)*100)/100; let pay=num($('#ppay').value);
+    if(pay>sup+0.004) return toast(`La somme encaissée (${eur(pay)}) dépasse le supplément (${eur(sup)})`, true);
+    const raws=cs.map(t=>tarif(t)*w), tr=raws.reduce((a,b)=>a+b,0);
+    let rest=sup;
+    const parts=cs.map((t,i)=>{ if(i===cs.length-1) return rest; const p=Math.round((tr>0?sup*raws[i]/tr:sup/cs.length)*100)/100; rest=Math.round((rest-p)*100)/100; return p; });
+    cs.forEach((t,i)=>{
+      const ancienne=t.finPrevue, nouvelle=nouvelleFin(t), p=parts[i];
+      t.finPrevue=nouvelle; t.semaines=(t.semaines||1)+w; t.montant=Math.round((num(t.montant)+p)*100)/100;
+      (t.prolongations=t.prolongations||[]).push({date:today(), semaines:w, ancienneFin:ancienne, nouvelleFin:nouvelle, montant:p, par:operateur()});
+      const part=Math.min(pay,p); pay=Math.round((pay-part)*100)/100;
+      setVerse(t, verse(t)+part, part>0?today():null, d.mode);
+      if(d.rq.trim()) t.notes=(t.notes?t.notes+' | ':'')+'Prolongation : '+d.rq.trim();
+    });
+    save();
+    toast(`Location prolongée jusqu'au ${fd(l.finPrevue)}${cs.length>1?` (${cs.length} articles)`:''}${sup>0?` · supplément ${eur(sup)}`:''}`, false, 'location');
+    finish();
+  };
+}
+
+/* ================= Comptabilité ================= */
+const sg = x => x.sens==='depense' ? -x.montant : x.montant;
+const sumM = (a,sens) => a.filter(x=>x.sens===sens).reduce((s,x)=>s+x.montant,0);
+const r2 = n => Math.round(n*100)/100;
+function mouvements(){
+  const out=[];
+  db.locations.forEach(l=>{
+    const m=membre(l.membreId), it=item(l.itemId);
+    (l.paiements||[]).forEach(p=>out.push({date:p.date, saison:saisonOf(p.date), sens:'recette', cat:'Locations', lib:`Location ${l.id} — ${it?it.nom:'(article supprimé)'} · ${nomM(m)}`, montant:num(p.montant), mode:p.mode||'', par:p.par||'', src:'loc', ref:l.id}));
+  });
+  db.membres.forEach(m=>(m.cotisations||[]).forEach(c=>out.push({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id})));
+  db.ventes.forEach(v=>out.push({date:v.date, saison:saisonOf(v.date), sens:'recette', cat:'Ventes de jeux', lib:`Vente ${v.id} — ${v.itemNom||(item(v.itemId)||{}).nom||''} → ${acheteur(v)}`, montant:num(v.montant), mode:v.mode||'', par:v.par||'', src:'vente', ref:v.id}));
+  (db.compta||[]).forEach(c=>out.push({date:c.date, saison:saisonOf(c.date), sens:c.sens, cat:c.cat, lib:c.lib, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'manuel', ref:c.id, notes:c.notes}));
+  return out.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date));
+}
+function comptaSaisons(all){ const s=new Set(saisonsList()); all.forEach(x=>s.add(x.saison)); return [...s].sort().reverse(); }
+function comptaRows(full){
+  const s=ui.cpS||saisonCour();
+  return mouvements().filter(x=>(s==='toutes'||x.saison===s) && (full || ((ui.cpT==='tout'||x.sens===ui.cpT) && (ui.cpM==='tous'||x.mode===ui.cpM) && match(ui.cpQ,x.lib,x.cat,x.par,x.mode,x.notes))));
+}
+function groupSum(list, keyf){ const g={}; list.forEach(x=>{ const k=keyf(x); g[k]=(g[k]||0)+x.montant; }); return Object.entries(g).sort((a,b)=>b[1]-a[1]); }
+function vCompta(){
+  if(!ui.cpS) ui.cpS=saisonCour();
+  const S=db.settings, all=mouvements(), s=ui.cpS, ins=all.filter(x=>s==='toutes'||x.saison===s);
+  const rec=sumM(ins,'recette'), dep=sumM(ins,'depense'), res=r2(rec-dep);
+  const treso=r2(num(S.soldeInitial)+all.reduce((a,x)=>a+sg(x),0));
+  const stat=(l,v,sub,c='')=>`<div class="stat ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  const lbl=s==='toutes'?'toutes saisons':'saison '+s;
+  const catTbl=(sens)=>{ const g=groupSum(ins.filter(x=>x.sens===sens),x=>x.cat); return g.length?`<table><tbody>${g.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Aucune ${sens==='recette'?'recette':'dépense'}.</p>`; };
+  const modes=[...new Set([...MODES,...ins.map(x=>x.mode).filter(Boolean)])];
+  const modeRows=modes.map(md=>{ const l=ins.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
+  return `<div class="head"><div><h1>Comptabilité</h1><p class="sub" style="margin:0">Recettes (locations, cotisations, ventes) reprises automatiquement · dépenses et autres recettes saisies ici</p></div>
+    <div class="head-actions"><button class="btn primary" onclick="formCompta(null,'depense')">＋ Dépense</button><button class="btn" onclick="formCompta(null,'recette')">＋ Autre recette</button><button class="btn" onclick="formCloture()">🧾 Clôture de caisse</button></div></div>
+  <div class="toolbar"><label style="margin:0">Période <select onchange="ui.cpS=this.value;render()">${opts([...comptaSaisons(all).map(x=>[x,'Saison '+x]),['toutes','Toutes les saisons']],s)}</select></label>
+    <button class="btn" onclick="printCompta()">🖨️ Imprimer le bilan</button><button class="btn" onclick="exportCSV('compta')">⬇ Export tableur (.csv)</button></div>
+  <div class="stats">
+    ${stat('Recettes', eur(rec), lbl, 'green')}
+    ${stat('Dépenses', eur(dep), lbl, dep>0?'orange':'')}
+    ${stat('Résultat', (res>0?'+':'')+eur(res), 'recettes − dépenses', res<0?'red':'green')}
+    ${stat('Trésorerie totale', eur(treso), `départ ${eur(S.soldeInitial)} · <a onclick="formTreso()">modifier</a>`)}
+  </div>
+  <div class="compta-grid">
+    <div class="panel"><h2>⬆ Recettes par catégorie</h2>${catTbl('recette')}</div>
+    <div class="panel"><h2>⬇ Dépenses par catégorie</h2>${catTbl('depense')}</div>
+    <div class="panel"><h2>💳 Par mode de paiement</h2>${modeRows?`<table><thead><tr><th></th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${modeRows}</tbody></table><p class="muted">Espèces : somme qui doit se trouver dans la caisse (hors trésorerie de départ). Chèques : à remettre en banque.</p>`:'<p class="muted">Aucun mouvement.</p>'}</div>
+  </div>
+  <h2>Journal des mouvements</h2>
+  <div class="toolbar">
+    <div class="tabs">${[['tout','Tout'],['recette','Recettes'],['depense','Dépenses']].map(([v,t])=>`<button class="${ui.cpT===v?'on':''}" onclick="ui.cpT='${v}';render()">${t}</button>`).join('')}</div>
+    <select onchange="ui.cpM=this.value;refreshList()">${opts([['tous','Tous les modes'],...modes],ui.cpM)}</select>
+    <input type="search" placeholder="Rechercher : libellé, catégorie, mode, saisi par…" value="${esc(ui.cpQ)}" oninput="ui.cpQ=this.value;refreshList()">
+  </div><div id="list">${listCompta()}</div>`;
+}
+function openMouv(src,ref){ if(src==='loc') formLocation(ref); else if(src==='mem') ficheMembre(ref); else if(src==='vente') formVente(ref); else if(src==='manuel'){ const c=db.compta.find(x=>x.id===ref); if(c) formCompta(ref,c.sens); } }
+function listCompta(){
+  const rows=comptaRows(false);
+  if(!rows.length) return '<p class="empty">Aucun mouvement pour ces critères.</p>';
+  const rec=sumM(rows,'recette'), dep=sumM(rows,'depense');
+  return `<table><thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Recette</th><th class="r">Dépense</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
+    <td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}${x.notes?`<br><span class="muted">${esc(x.notes)}</span>`:''}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td>
+    <td class="r">${x.sens==='recette'?`<span class="${x.montant<0?'amt-neg':'amt-pos'}">${eur(x.montant)}</span>`:''}</td><td class="r">${x.sens==='depense'?`<span class="amt-neg">${eur(x.montant)}</span>`:''}</td>
+    <td class="act"><button class="btn sm ghost" title="${x.src==='manuel'?'Modifier':'Ouvrir la fiche liée'}" onclick="openMouv('${x.src}','${esc(x.ref)}')">${x.src==='manuel'?'✎':'↗'}</button></td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">${rows.length} mouvement(s) · solde ${eur(r2(rec-dep))}</td><td class="r">${eur(rec)}</td><td class="r">${eur(dep)}</td><td></td></tr></tfoot></table>`;
+}
+function formCompta(id, sens0){
+  const c=id?db.compta.find(x=>x.id===id):null; const sens=c?c.sens:sens0;
+  const cats=sens==='depense'?CATS_DEP:CATS_REC;
+  openModal(sens==='depense'?'⬇ Dépense':'⬆ Autre recette', `<form id="f">
+    <div class="grid3"><label>Date<input type="date" name="date" value="${esc(c?c.date:today())}" required></label>
+      <label>Montant (€)<input type="number" step="0.01" min="0.01" name="montant" value="${c?c.montant:''}" required></label>
+      <label>Mode<select name="mode">${opts(MODES,c?c.mode:'Espèces')}</select></label></div>
+    <div class="grid2"><label>Catégorie<select name="cat">${opts(cats,c?c.cat:cats[0])}</select></label>
+      <label>Libellé<input name="lib" value="${esc(c?c.lib:'')}" placeholder="${sens==='depense'?'Ex. Achat manettes Switch':'Ex. Don de l\'association X'}" required></label></div>
+    <label>Notes (n° de facture, remarque…)<textarea name="notes" rows="2">${esc(c?c.notes:'')}</textarea></label>
+    ${c?`<p class="muted">Saisi par ${esc(c.par||'—')}${c.modifPar?' · modifié par '+esc(c.modifPar):''}</p>`:''}
+    <div class="actions" style="justify-content:${c?'space-between':'flex-end'}">${c?'<button type="button" class="btn danger" id="del">Supprimer</button>':''}<div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Enregistrer</button></div></div></form>`);
+  if(c) $('#del').onclick=()=>{ if(!confirm('Supprimer définitivement cette ligne de comptabilité ?')) return; db.compta=db.compta.filter(x=>x!==c); save(); toast('Ligne supprimée'); finish(); };
+  $('#f').onsubmit=e=>{
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)); const mt=num(d.montant);
+    if(mt<=0) return toast('Indiquez un montant positif', true);
+    if(c){ Object.assign(c,{date:d.date, montant:mt, mode:d.mode, cat:d.cat, lib:d.lib.trim(), notes:d.notes.trim(), modifPar:operateur()}); }
+    else { db.seq.compta=db.seq.compta||1; db.compta.push({id:'C'+String(db.seq.compta++).padStart(5,'0'), sens, date:d.date, montant:mt, mode:d.mode, cat:d.cat, lib:d.lib.trim(), notes:d.notes.trim(), par:operateur()}); }
+    save(); toast(sens==='depense'?`Dépense de ${eur(mt)} enregistrée`:`Recette de ${eur(mt)} enregistrée`); finish();
+  };
+}
+function formTreso(){
+  openModal('Trésorerie de départ', `<form id="f"><p class="muted">Somme dont dispose l'association (caisse + compte) avant le premier mouvement enregistré dans l'appli. Elle sert uniquement au calcul de la trésorerie totale.</p>
+    <label>Montant (€)<input type="number" step="0.01" name="v" value="${num(db.settings.soldeInitial)}"></label>
+    <div class="actions">${cancelBtn}<button class="btn primary">Enregistrer</button></div></form>`);
+  $('#f').onsubmit=e=>{ e.preventDefault(); db.settings.soldeInitial=num(new FormData(e.target).get('v')); save(); toast('Trésorerie de départ enregistrée'); finish(); };
+}
+function formCloture(){
+  openModal('🧾 Clôture de caisse', `<div class="grid3">
+    <label>Journée<input type="date" id="cd" value="${today()}"></label>
+    <label>Fond de caisse au départ (€)<input type="number" step="0.01" min="0" id="cf" value="0"></label>
+    <label>Espèces comptées (€)<input type="number" step="0.01" min="0" id="cc" placeholder="À saisir après comptage"></label></div>
+    <div id="cl"></div><div class="actions">${cancelBtn}</div>`, true);
+  const draw=()=>{
+    const date=$('#cd').value||today(), lst=mouvements().filter(x=>x.date===date);
+    const modes=[...new Set([...MODES,...lst.map(x=>x.mode).filter(Boolean)])];
+    const rows=modes.map(md=>{ const l=lst.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
+    const esp=lst.filter(x=>x.mode==='Espèces'), net=r2(sumM(esp,'recette')-sumM(esp,'depense')), fond=num($('#cf').value), theo=r2(fond+net);
+    const cv=$('#cc').value.trim(), compte=num(cv), ecart=r2(compte-theo);
+    $('#cl').innerHTML = !lst.length ? `<p class="empty">Aucun mouvement le ${fd(date)}.</p>` : `
+      <table><thead><tr><th>Mode</th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${rows}</tbody></table>
+      <table style="margin:14px 0"><tbody>
+        <tr><td>Espèces théoriques en caisse <span class="muted">(fond ${eur(fond)} + net ${eur(net)})</span></td><td class="r"><b>${eur(theo)}</b></td></tr>
+        <tr><td>Espèces comptées</td><td class="r">${cv===''?'—':eur(compte)}</td></tr>
+        <tr><td>Écart</td><td class="r">${cv===''?'—':`<b class="${Math.abs(ecart)<0.005?'amt-pos':'amt-neg'}">${Math.abs(ecart)<0.005?'Caisse juste ✓':(ecart>0?'+':'')+eur(ecart)}</b>`}</td></tr></tbody></table>
+      <table><thead><tr><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Montant</th></tr></thead><tbody>${lst.map(x=>`<tr><td>${esc(x.cat)}</td><td>${esc(x.lib)}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td><td class="r"><span class="${x.sens==='depense'||x.montant<0?'amt-neg':'amt-pos'}">${x.sens==='depense'?'−':''}${eur(Math.abs(x.montant))}</span></td></tr>`).join('')}</tbody></table>
+      <p class="muted">Cette clôture est un calcul de contrôle : rien n'est enregistré.</p>`;
+  };
+  ['cd','cf','cc'].forEach(k=>$('#'+k).oninput=draw); draw();
+}
+function printCompta(){
+  const S=db.settings, s=ui.cpS||saisonCour(), ins=comptaRows(true);
+  const rec=sumM(ins,'recette'), dep=sumM(ins,'depense');
+  const lbl=s==='toutes'?'toutes les saisons':'saison '+s;
+  const tb=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="pz-empty">${empty}</p>`;
+  const cat=sens=>tb(['Catégorie','Montant'],groupSum(ins.filter(x=>x.sens===sens),x=>x.cat).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`),'Aucune.');
+  const html=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px"><h1>Bilan financier — ${lbl}</h1><div class="pz-club"><b>${esc(S.nomAsso)}</b><br>édité le ${fd(today())}</div></div>
+    <h2>Synthèse</h2><div class="pz-grid"><div><b>Recettes</b> ${eur(rec)}</div><div><b>Dépenses</b> ${eur(dep)}</div><div><b>Résultat</b> ${eur(r2(rec-dep))}</div></div>
+    <h2>Recettes par catégorie</h2>${cat('recette')}<h2>Dépenses par catégorie</h2>${cat('depense')}
+    <h2>Journal des mouvements</h2>${tb(['Date','Catégorie','Libellé','Mode','Recette','Dépense'],ins.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}</td><td>${esc(x.mode)}</td><td class="r">${x.sens==='recette'?eur(x.montant):''}</td><td class="r">${x.sens==='depense'?eur(x.montant):''}</td></tr>`),'Aucun mouvement.')}
+    <div class="pz-foot">Document généré par la gestion du club « ${esc(S.nomAsso)} » le ${fd(today())}.</div>`;
+  let z=$('#printzone'); if(!z){ z=document.createElement('div'); z.id='printzone'; document.body.appendChild(z); }
+  z.innerHTML=html;
+  const oldTitle=document.title; document.title=`Bilan ${s==='toutes'?'toutes saisons':s} - ${S.nomAsso}`;
+  document.body.classList.add('printing');
+  const done=()=>{ document.body.classList.remove('printing'); z.innerHTML=''; document.title=oldTitle; window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),60);
+}
+
 /* ================= Paramètres & sauvegarde ================= */
 function vParams(){
   const S=db.settings, mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -2511,6 +2760,7 @@ function vParams(){
       <button class="btn" onclick="exportCSV('catalogue')">Jeux &amp; consoles (.csv)</button>
       <button class="btn" onclick="exportCSV('locations')">Locations (.csv)</button>
       <button class="btn" onclick="exportCSV('ventes')">Ventes (.csv)</button>
+      <button class="btn" onclick="exportCSV('compta')">Comptabilité (.csv)</button>
     </div>
   </div>
   ${maintPanel()}
@@ -2567,7 +2817,9 @@ function exportCSV(kind){
     db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,l.membreId,nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes]); }); }
   if(kind==='ventes'){ rows=[['N°','Date','Jeu','Plateforme','Réf.','Acheteur','Type acheteur','N° carte','Montant','Mode','Notes']];
     db.ventes.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).forEach(v=>{ const it=item(v.itemId); rows.push([v.id,fd(v.date),it?it.nom:v.itemNom,it?it.plateforme:v.plateforme,v.itemId,acheteur(v),v.membreId?'Membre':'Extérieur',v.membreId||'',n(v.montant),v.mode||'',v.notes]); }); }
-  download(`${kind}-${today()}.csv`, '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  if(kind==='compta'){ rows=[['Date','Saison','Sens','Catégorie','Libellé','Mode','Recette','Dépense','Saisi par','Notes']];
+    comptaRows(true).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([fd(x.date),x.saison,x.sens==='recette'?'Recette':'Dépense',x.cat,x.lib,x.mode,x.sens==='recette'?n(x.montant):'',x.sens==='depense'?n(x.montant):'',x.par,x.notes||''])); }
+  download(`${kind==='compta'?'comptabilite-'+(ui.cpS||saisonCour()):kind}-${today()}.csv`, '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 function resetAll(){
   if(!confirm('Effacer TOUTES les données (membres, catalogue, locations, réglages) ?')) return;
