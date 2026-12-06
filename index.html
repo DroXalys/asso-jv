@@ -230,6 +230,12 @@ tr.row-red td{box-shadow:inset 3px 0 0 var(--red)}
 tr.row-red td~td{box-shadow:none}
 td.act{white-space:nowrap;text-align:right}
 td.act .btn{margin-left:4px}
+.tscroll{overflow-x:auto;max-width:100%;border-radius:var(--radius)}
+#mbody td.act{white-space:normal;min-width:118px}
+#mbody td.act .btn{margin:2px 0 2px 4px}
+#mbody .tscroll td:first-child{white-space:nowrap}
+#mbody .tscroll th,#mbody .tscroll td{padding:8px 7px}
+#mbody .tscroll .badge{white-space:normal;line-height:1.3;text-align:left}
 tfoot td{font-weight:700;background:var(--panel2);border-top:1px solid var(--cell);border-bottom:0}
 .empty{color:var(--muted);padding:22px;text-align:center;background:var(--panel);border-radius:var(--radius);border:var(--bw) dashed var(--line)}
 
@@ -1151,7 +1157,7 @@ function tableLocs(list, emptyMsg, total){
     </tr>`;
   }).join('');
   const foot = total ? `<tfoot><tr><td colspan="6">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
-  return `<table><thead><tr><th>N°</th><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>Montant</th><th>Paiement</th><th></th></tr></thead><tbody>${rows}</tbody>${foot}</table>`;
+  return `<div class="tscroll"><table><thead><tr><th>N°</th><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>Montant</th><th>Paiement</th><th></th></tr></thead><tbody>${rows}</tbody>${foot}</table></div>`;
 }
 
 /* ================= Membres ================= */
