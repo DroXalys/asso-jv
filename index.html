@@ -515,7 +515,8 @@ body.nav-top .side .foot{margin:0}
 .dash-stats+.dsec{margin-top:20px}
 .dsub{border-left:4px solid var(--sec2,var(--line));border-radius:6px;padding:2px 0 2px 14px;margin:0 0 20px}
 .dsub:last-child{margin-bottom:0}
-.dsub.red{--sec2:var(--red)} .dsub.blue{--sec2:var(--blue)} .dsub.orange{--sec2:var(--orange)}
+.dsub.red{--sec2:var(--red)} .dsub.blue{--sec2:var(--blue)} .dsub.violet{--sec2:var(--accent)}
+.dsub.orange{--sec2:var(--orange)}
 .dsub h3{margin:4px 0 10px;display:flex;align-items:center;gap:10px;border:0;padding:0;font-size:16px;color:var(--txt);text-transform:none;letter-spacing:0}
 .dsub .cnt{background:var(--sec2);color:#fff;border-radius:20px;padding:0 10px;font-size:13px;min-width:24px;text-align:center}
 @media (max-width:1100px){.dash-2col,.dash-stats{grid-template-columns:1fr}.clockw{min-width:0;width:100%}}
@@ -746,7 +747,7 @@ const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','Xbox S
 
 function defaultDb(){
   return {version:2,
-    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
+    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
     membres:[],items:[],locations:[],ventes:[],compta:[],seq:{loc:1,vente:1,compta:1},bureau:defaultBureau()};
 }
@@ -990,6 +991,17 @@ const reste = l => Math.max(0, Math.round((num(l.montant)-verse(l))*100)/100);
 function setVerse(l,v,date,mode){ const old=verse(l); l.verse=Math.round(v*100)/100; l.paye=reste(l)<=0; if(date){ l.datePaiement=date; if(mode) l.mode=mode; }
   const dl=Math.round((l.verse-old)*100)/100; if(dl!==0) (l.paiements=l.paiements||[]).push({date:date||today(), montant:dl, mode:mode||l.mode||'', par:operateur()}); }
 const badgePay = l => l.paye ? badge('Payé','green') : verse(l)>0 ? badge('Acompte '+eur(verse(l)),'orange') : badge('Non payé','orange');
+/* ---- Cautions : somme détenue pendant la location puis rendue (ou en partie retenue pour dégâts). Pas une recette. ---- */
+const cautionDefaut = type => num(type==='console' ? db.settings.cautionConsole : db.settings.cautionJeu);
+function cautionEtat(l){ const c=l.caution; if(!c || num(c.montant)<=0) return 'aucune'; if(c.dateRendu) return 'rendue'; return c.dateVerse ? 'detenue' : 'attendue'; }
+const cautionsDetenues = () => db.locations.filter(l=>cautionEtat(l)==='detenue');
+const totalCautions = () => Math.round(cautionsDetenues().reduce((a,l)=>a+num(l.caution.montant),0)*100)/100;
+function badgeCaution(l){
+  const e=cautionEtat(l), c=l.caution||{}; if(e==='aucune') return '';
+  if(e==='attendue') return badge('Caution '+eur(c.montant)+' à verser','orange');
+  if(e==='detenue') return l.retour ? badge('Caution '+eur(c.montant)+' à rendre','red') : badge('Caution '+eur(c.montant)+' détenue','violet');
+  return num(c.retenue)>0 ? badge('Caution rendue · '+eur(c.retenue)+' retenus','orange') : badge('Caution rendue','grey');
+}
 const badgeCotis = (m,type) => aJour(m,type) ? badge('✓ '+saisonCour(),'green') : badge('Non à jour', type==='asso'?'red':'grey');
 
 /* ================= Modale & toast ================= */
@@ -1066,6 +1078,7 @@ function vDash(){
   const retards=actives.filter(l=>statutLoc(l)==='retard');
   const impayes=db.locations.filter(l=>!l.paye);
   const sumImp=impayes.reduce((a,l)=>a+reste(l),0);
+  const cautARendre=db.locations.filter(l=>cautionEtat(l)==='detenue'&&l.retour), cautAVerser=db.locations.filter(l=>cautionEtat(l)==='attendue'&&!l.retour), cautEnCours=cautionsDetenues();
   const items=db.items.filter(i=>!i.archive && !i.aVendre), nVente=db.items.filter(i=>vendable(i)).length;
   const jeux=items.filter(i=>i.type==='jeu'), cons=items.filter(i=>i.type==='console');
   const dispo = list => list.filter(i=>!locActive(i.id)).length;
@@ -1103,6 +1116,7 @@ function vDash(){
     <section class="dsec c-loc"><h2 class="dsec-t"><i>🔁</i> Locations</h2><div class="stats">
       ${stat('En cours', actives.length, `dont ${retards.length} en retard`, retards.length?'red':'')}
       ${stat('Impayés', eur(sumImp), `${impayes.length} location(s)`, impayes.length?'orange':'')}
+      ${stat('Cautions détenues', eur(totalCautions()), `${cautEnCours.length} caution(s)${cautARendre.length?` dont ${cautARendre.length} à rendre`:''}`, cautARendre.length?'red':(cautEnCours.length?'orange':''))}
     </div></section>
     <section class="dsec c-parc"><h2 class="dsec-t"><i>🎮</i> Parc du club</h2><div class="stats">
       ${stat('Jeux disponibles', `${dispo(jeux)}/${jeux.length}`, `${jeux.length-dispo(jeux)} loué(s)`)}
@@ -1117,6 +1131,7 @@ function vDash(){
   <section class="dsec c-watch"><h2 class="dsec-t"><i>🔔</i> À surveiller</h2>
     <div class="dsub red"><h3>🚨 Locations en retard <span class="cnt">${retards.length}</span></h3>${tbl(retards.sort((a,b)=>a.finPrevue.localeCompare(b.finPrevue)),'Aucun retard 👍')}</div>
     <div class="dsub blue"><h3>📅 Retours prévus dans les 2 jours <span class="cnt">${bientot.length}</span></h3>${tbl(bientot,'Aucun retour prévu prochainement.')}</div>
+    ${cautARendre.length||cautAVerser.length?`<div class="dsub violet"><h3>🛡️ Cautions à traiter <span class="cnt">${cautARendre.length+cautAVerser.length}</span></h3>${cautARendre.length?`<p class="muted" style="margin:4px 0">À rendre (article déjà rendu)</p>${tbl(cautARendre,'')}`:''}${cautAVerser.length?`<p class="muted" style="margin:8px 0 4px">À encaisser (caution jamais versée)</p>${tbl(cautAVerser,'')}`:''}</div>`:''}
     <div class="dsub orange"><h3>💶 Locations non payées <span class="cnt">${impayes.length}</span></h3>${tbl(impayes.sort((a,b)=>a.debut.localeCompare(b.debut)),'Tout est payé 👍')}</div>
   </section>`;
 }
@@ -1131,8 +1146,8 @@ function tableLocs(list, emptyMsg, total){
       <td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
       <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
-      <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
-      <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
+      <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'?'<br>'+badgeCaution(l):''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
+      <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
   }).join('');
   const foot = total ? `<tfoot><tr><td colspan="6">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
@@ -1502,6 +1517,13 @@ function formLocation(id, preM, preI){
         <div class="payinfo"><div>Total : <b id="ptot">0,00 €</b></div><div id="preste"></div>
           <div style="margin-top:6px"><button type="button" class="btn sm" id="pall">Tout payer</button> <button type="button" class="btn sm" id="pnone">Rien</button></div></div>
       </div></fieldset>
+    <fieldset class="payfs" id="cautfs" style="display:none"><legend>⑤ Caution</legend>
+      <div class="grid3">
+        <label id="lcc">Caution par console (€)<input type="number" step="0.01" min="0" id="cc" name="cc" value="${num(S.cautionConsole)}"></label>
+        <label id="lcj">Caution par jeu (€)<input type="number" step="0.01" min="0" id="cj" name="cj" value="${num(S.cautionJeu)}"></label>
+        <div class="payinfo"><div id="cinfo"></div><label class="chk" style="margin-top:6px"><input type="checkbox" name="cautRecue" id="crec" checked> Caution reçue maintenant</label>
+          <label style="margin-top:6px">Mode<select name="cmode" id="cmode">${opts(MODES)}</select></label></div>
+      </div><p class="muted" style="margin:6px 0 0">Somme gardée par le club pendant la location, rendue au retour (sauf dégâts). Elle n'est pas comptée comme une recette.</p></fieldset>
     <label>Notes (état au départ, accessoires prêtés…)<input name="notes"></label>
     <div class="actions">${cancelBtn}<button class="btn primary" id="okbtn">Enregistrer la location</button></div></form>`, true);
   const msel=$('#msel');
@@ -1550,7 +1572,7 @@ function formLocation(id, preM, preI){
       <div class="b-total"><span>Total à payer${weeks>1?` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}`:''}</span><b id="btot">${eur(total())}</b></div>`;
     document.querySelectorAll('#basket .b-x').forEach(b=>b.onclick=()=>{ sel.delete(b.dataset.id); fillI(); fillTabs(); fillBasket(); checkWarn(); });
     document.querySelectorAll('#basket input[data-id]').forEach(inp=>inp.oninput=()=>{ sel.set(inp.dataset.id,num(inp.value)); $('#btot').textContent=eur(total()); syncPay(); });
-    syncPay();
+    syncPay(); syncCaut();
     $('#okbtn').textContent = ks.length>1 ? `Enregistrer les ${ks.length} locations` : 'Enregistrer la location';
   };
   const syncPay=()=>{
@@ -1558,6 +1580,15 @@ function formLocation(id, preM, preI){
     const p=num($('#pay').value);
     $('#ptot').textContent=eur(t);
     $('#preste').innerHTML = p>t+0.004 ? `<span style="color:var(--red)">⚠ Dépasse le total</span>` : (t-p>0.004 ? `Reste à payer : <b style="color:var(--orange)">${eur(t-p)}</b>` : `<span style="color:var(--green)">✓ Entièrement payé</span>`);
+  };
+  const cUnit = t => num(t==='console' ? $('#cc').value : $('#cj').value);
+  const cTotal = () => [...sel.keys()].reduce((a,k)=>a+cUnit(item(k).type),0);
+  const syncCaut=()=>{
+    const ks=[...sel.keys()].map(k=>item(k)), nc=ks.filter(i=>i.type==='console').length, nj=ks.filter(i=>i.type==='jeu').length;
+    $('#lcc').style.display = nc ? '' : 'none'; $('#lcj').style.display = (nj && num(S.cautionJeu)>0) || (nj && num($('#cj').value)>0) ? '' : 'none';
+    const t=cTotal();
+    $('#cautfs').style.display = (nc || (nj && t>0)) ? '' : 'none';
+    $('#cinfo').innerHTML = t>0 ? `Caution totale : <b>${eur(t)}</b>${nc?`<br><span class="muted">${nc} console(s) × ${eur(cUnit('console'))}</span>`:''}` : 'Aucune caution';
   };
   const upd=()=>{ const d=$('#deb').value; $('#fin').value = d?fd(addDays(d,(Number(S.dureeLocation)||7)*weeks)):''; };
   const setWeeks=v=>{ const n=Math.min(52,Math.max(1,Math.round(Number(v))||1)); if(n===weeks) return; weeks=n; for(const k of sel.keys()) sel.set(k,tarif(item(k).type)*weeks); upd(); fillBasket(); };
@@ -1567,6 +1598,7 @@ function formLocation(id, preM, preI){
   $('#sm').onclick=()=>{ setWeeks(weeks-1); $('#sem').value=weeks; };
   $('#sp').onclick=()=>{ setWeeks(weeks+1); $('#sem').value=weeks; };
   $('#pay').oninput=()=>{ payTouched=true; syncPay(); };
+  $('#cc').oninput=syncCaut; $('#cj').oninput=syncCaut;
   $('#pall').onclick=()=>{ payTouched=false; syncPay(); };
   $('#pnone').onclick=()=>{ payTouched=true; $('#pay').value=0; syncPay(); };
   $('#mq').oninput=fillM; $('#iq').oninput=fillI; $('#ip').onchange=fillI; msel.onchange=checkWarn; $('#deb').oninput=upd;
@@ -1583,6 +1615,7 @@ function formLocation(id, preM, preI){
     for(const k of sel.keys()){ if(locActive(k)) return toast(`« ${item(k).nom} » est déjà loué`, true); }
     if(!d.debut) return toast('Date de début manquante', true);
     const fin=addDays(d.debut,(Number(S.dureeLocation)||7)*weeks); let grp=null, tot=0;
+    const cautTot=[...sel.keys()].reduce((a,k)=>a+num(item(k).type==='console'?d.cc:d.cj),0);
     const totalDu=[...sel.values()].reduce((a,b)=>a+b,0); let aPayer=num(d.pay);
     if(aPayer>totalDu+0.004) return toast(`La somme encaissée (${eur(aPayer)}) dépasse le total (${eur(totalDu)})`, true);
     for(const [k,prix] of sel){
@@ -1590,11 +1623,12 @@ function formLocation(id, preM, preI){
       const part=Math.min(aPayer,prix); aPayer=Math.round((aPayer-part)*100)/100;
       const nl={id:lid, groupe:grp, membreId:m.id, itemId:k, type:it.type, debut:d.debut, finPrevue:fin, semaines:weeks, retour:null,
         montant:prix, verse:0, paye:false, datePaiement:null, mode:null, notes:(d.notes||'').trim(), creeLe:today(), creePar:operateur()};
+      { const cm=num(it.type==='console'?d.cc:d.cj); if(cm>0) nl.caution={montant:cm, dateVerse:d.cautRecue?today():null, modeVerse:d.cautRecue?(d.cmode||'Espèces'):'', parVerse:d.cautRecue?operateur():''}; }
       setVerse(nl, part, part>0?today():null, d.mode); db.locations.push(nl);
     }
     save();
     const n=sel.size, it0=item([...sel.keys()][0]);
-    const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = totalDu-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-num(d.pay))} à payer` : '';
+    const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = (totalDu-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-num(d.pay))} à payer` : '') + (cautTot>0 ? ` · caution ${eur(cautTot)} ${d.cautRecue?'encaissée':'à verser'}` : '');
     toast(n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`,false,'location');
 
     finish();
@@ -1646,6 +1680,53 @@ function payerLoc(id){
     if(d.lot) autres.forEach(o=>{ const r=reste(o); setVerse(o, verse(o)+r, d.date||today(), d.mode); tot+=r; });
     save(); toast(`Paiement de ${eur(tot)} enregistré${reste(l)>0?` — reste ${eur(reste(l))} à payer`:''}`,false,'paiement'); finish(); };
 }
+function cautionRendre(l, date, retenue, motif, mode){
+  const c=l.caution; retenue=Math.max(0,Math.min(num(retenue),num(c.montant)));
+  Object.assign(c,{dateRendu:date||today(), retenue:retenue, motifRetenue:motif||'', modeRendu:mode||'Espèces', parRendu:operateur()});
+}
+function formCaution(id){
+  const l=db.locations.find(x=>x.id===id); if(!l) return;
+  const it=item(l.itemId), m=membre(l.membreId), e=cautionEtat(l), c=l.caution||{};
+  const head=`<p><b>${esc(nomM(m))}</b> — ${it?icon(it.type)+' '+esc(it.nom):''} <span class="muted">· location ${esc(l.id)}${l.retour?' · rendue le '+fd(l.retour):''}</span></p>`;
+  const back=()=>{ currentFiche=null; };
+  let body='';
+  if(e==='aucune'){
+    body=`${head}<p class="muted">Aucune caution n'est enregistrée pour cette location.</p>
+      <div class="grid3"><label>Montant de la caution (€)<input type="number" step="0.01" min="0.01" name="montant" value="${cautionDefaut(it?it.type:'jeu')||50}" required></label>
+      <label>Date<input type="date" name="date" value="${today()}"></label><label>Mode<select name="mode">${opts(MODES)}</select></label></div>
+      <label class="chk"><input type="checkbox" name="recue" checked> Caution reçue maintenant</label>
+      <div class="actions">${cancelBtn}<button class="btn primary">Enregistrer la caution</button></div>`;
+  } else if(e==='attendue'){
+    body=`${head}<div class="fiche" style="margin-bottom:12px"><div><span>Caution</span><b>${eur(c.montant)}</b></div><div><span>État</span>${badgeCaution(l)}</div></div>
+      <div class="grid3"><label>Date de réception<input type="date" name="date" value="${today()}"></label><label>Mode<select name="mode">${opts(MODES)}</select></label><span></span></div>
+      <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="cdel">Supprimer la caution</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn green">Encaisser la caution</button></div></div>`;
+  } else if(e==='detenue'){
+    body=`${head}<div class="fiche" style="margin-bottom:12px"><div><span>Caution</span><b>${eur(c.montant)}</b></div><div><span>Reçue le</span>${fd(c.dateVerse)}${c.modeVerse?' · '+esc(c.modeVerse):''}</div></div>
+      <div class="grid3"><label>Que faire ?<select name="cact" id="cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie (dégâts…)</option></select></label>
+      <label id="lret" style="display:none">Somme retenue (€)<input type="number" step="0.01" min="0" max="${num(c.montant)}" name="cret" value="0"></label>
+      <label>Date<input type="date" name="date" value="${today()}"></label></div>
+      <div class="grid2"><label>Remboursement : mode<select name="mode">${opts(MODES)}</select></label><label id="lmot" style="display:none">Motif de la retenue<input name="motif" placeholder="Ex. manette cassée"></label></div>
+      ${l.retour?'':'<p class="muted">La location n\'est pas encore terminée : la caution peut tout de même être rendue maintenant.</p>'}
+      <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="cdel">Supprimer la caution</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Valider</button></div></div>`;
+  } else {
+    body=`${head}<div class="fiche" style="margin-bottom:12px"><div><span>Caution</span>${eur(c.montant)}</div><div><span>Reçue le</span>${fd(c.dateVerse)}</div>
+      <div><span>Rendue le</span>${fd(c.dateRendu)}</div><div><span>Somme rendue</span><b>${eur(num(c.montant)-num(c.retenue))}</b>${c.modeRendu?' · '+esc(c.modeRendu):''}</div>
+      ${num(c.retenue)>0?`<div style="grid-column:1/-1"><span>Retenue</span><b>${eur(c.retenue)}</b>${c.motifRetenue?' — '+esc(c.motifRetenue):''}</div>`:''}</div>
+      <p class="muted">Rendue par ${esc(c.parRendu||'—')}. En cas d'erreur, vous pouvez annuler cette restitution.</p>
+      <div class="actions">${cancelBtn}<button type="button" class="btn" id="cundo">Annuler la restitution</button></div>`;
+  }
+  openModal('🛡️ Caution', `<form id="f">${body}</form>`);
+  if($('#cact')){ const sync=()=>{ const v=$('#cact').value==='retenir'; $('#lret').style.display=v?'':'none'; $('#lmot').style.display=v?'':'none'; }; $('#cact').onchange=sync; sync(); }
+  if($('#cdel')) $('#cdel').onclick=()=>{ if(!confirm('Supprimer la caution de cette location ?'+(e==='detenue'?'\nLa somme reçue ne sera plus suivie : pensez à la rendre au membre.':''))) return; delete l.caution; save(); toast('Caution supprimée'); finish(); };
+  if($('#cundo')) $('#cundo').onclick=()=>{ ['dateRendu','retenue','motifRetenue','modeRendu','parRendu'].forEach(k=>delete c[k]); save(); toast('Restitution annulée : la caution est de nouveau détenue'); finish(); };
+  $('#f').onsubmit=ev=>{ ev.preventDefault(); const d=Object.fromEntries(new FormData(ev.target));
+    if(e==='aucune'){ const mt=num(d.montant); if(mt<=0) return toast('Indiquez un montant', true);
+      l.caution={montant:mt, dateVerse:d.recue?(d.date||today()):null, modeVerse:d.recue?d.mode:'', parVerse:d.recue?operateur():''}; save(); toast(`Caution de ${eur(mt)} ${d.recue?'encaissée':'enregistrée (à verser)'}`); }
+    else if(e==='attendue'){ Object.assign(c,{dateVerse:d.date||today(), modeVerse:d.mode, parVerse:operateur()}); save(); toast(`Caution de ${eur(c.montant)} encaissée`); }
+    else if(e==='detenue'){ const ret=d.cact==='retenir'?Math.min(num(d.cret),num(c.montant)):0; if(d.cact==='retenir' && ret<=0) return toast('Indiquez la somme retenue', true);
+      cautionRendre(l,d.date,ret,(d.motif||'').trim(),d.mode); save(); toast(ret>0?`Caution : ${eur(num(c.montant)-ret)} rendus, ${eur(ret)} retenus`:`Caution de ${eur(c.montant)} rendue`); }
+    finish(); };
+}
 function retourLoc(id){
   const l=db.locations.find(x=>x.id===id), it=item(l.itemId);
   const late = diffDays(l.finPrevue,today());
@@ -1654,14 +1735,27 @@ function retourLoc(id){
     <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()}" required></label>
     <label>État de l'article au retour<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label></div>
     ${!l.paye?`<fieldset><legend>⚠️ Cette location n'est pas encore payée (reste ${eur(reste(l))})</legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
+    ${cautionEtat(l)==='detenue'?`<fieldset><legend>💶 Caution : ${eur(l.caution.montant)} détenue</legend>
+      <div class="grid3"><label>Que faire de la caution ?<select name="cact" id="cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie (dégâts…)</option><option value="garder">La garder pour l'instant</option></select></label>
+      <label id="lret" style="display:none">Somme retenue (€)<input type="number" step="0.01" min="0" max="${num(l.caution.montant)}" name="cret" value="0"></label>
+      <label id="lcm">Remboursement : mode<select name="cmode">${opts(MODES)}</select></label></div>
+      <label id="lmot" style="display:none">Motif de la retenue<input name="cmotif" placeholder="Ex. manette cassée"></label></fieldset>`:cautionEtat(l)==='attendue'?`<p class="warn orange">⚠️ La caution de ${eur(l.caution.montant)} n'a jamais été versée pour cette location (voir « Caution » dans la liste).</p>`:''}
     <label>Remarque (ajoutée aux notes)<textarea name="rq" rows="2"></textarea></label>
     <div class="actions">${cancelBtn}<button class="btn primary">Valider le retour</button></div></form>`);
+  if($('#cact')){ const sync=()=>{ const v=$('#cact').value; $('#lret').style.display=v==='retenir'?'':'none'; $('#lmot').style.display=v==='retenir'?'':'none'; $('#lcm').style.display=v==='garder'?'none':''; }; $('#cact').onchange=sync; sync(); }
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(d.retour<l.debut) return toast('La date de retour est avant le début de la location', true);
     l.retour=d.retour; l.retourPar=operateur(); if(it) it.etat=d.etat;
     if(d.rq.trim()) l.notes=(l.notes?l.notes+' | ':'')+'Retour : '+d.rq.trim();
     if(d.paye){ setVerse(l,num(l.montant),today(),d.mode); }
-    save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible`,false,'retour'); finish(); };
+    let cmsg='';
+    if(cautionEtat(l)==='detenue' && d.cact && d.cact!=='garder'){
+      const ret = d.cact==='retenir' ? Math.min(num(d.cret),num(l.caution.montant)) : 0;
+      if(d.cact==='retenir' && ret<=0) return toast('Indiquez la somme retenue (ou choisissez « La rendre en totalité »)', true);
+      cautionRendre(l, d.retour, ret, (d.cmotif||'').trim(), d.cmode);
+      cmsg = ret>0 ? ` · caution : ${eur(num(l.caution.montant)-ret)} rendus, ${eur(ret)} retenus` : ` · caution de ${eur(l.caution.montant)} rendue`;
+    } else if(cautionEtat(l)==='detenue') cmsg=` · caution de ${eur(l.caution.montant)} toujours détenue`;
+    save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible${cmsg}`,false,'retour'); finish(); };
 }
 
 /* ================= Ventes ================= */
@@ -2622,6 +2716,15 @@ function mouvements(){
   const out=[];
   db.locations.forEach(l=>{
     const m=membre(l.membreId), it=item(l.itemId);
+    if(l.caution && num(l.caution.montant)>0){
+      const c=l.caution, lib=`${it?it.nom:'(article supprimé)'} · ${nomM(m)}`;
+      if(c.dateVerse) out.push({date:c.dateVerse, saison:saisonOf(c.dateVerse), sens:'recette', cat:'Cautions reçues', lib:`Caution ${l.id} — ${lib}`, montant:num(c.montant), mode:c.modeVerse||'', par:c.parVerse||'', src:'loc', ref:l.id, caution:true});
+      if(c.dateRendu){
+        const ret=r2(num(c.retenue)), rendu=r2(num(c.montant)-ret);
+        if(rendu>0) out.push({date:c.dateRendu, saison:saisonOf(c.dateRendu), sens:'depense', cat:'Cautions rendues', lib:`Caution ${l.id} rendue — ${lib}`, montant:rendu, mode:c.modeRendu||'', par:c.parRendu||'', src:'loc', ref:l.id, caution:true});
+        if(ret>0) out.push({date:c.dateRendu, saison:saisonOf(c.dateRendu), sens:'recette', cat:'Retenues sur caution', lib:`Retenue sur caution ${l.id} — ${lib}`, montant:ret, mode:'', par:c.parRendu||'', src:'loc', ref:l.id, horsCaisse:true, notes:c.motifRetenue||''});
+      }
+    }
     (l.paiements||[]).forEach(p=>out.push({date:p.date, saison:saisonOf(p.date), sens:'recette', cat:'Locations', lib:`Location ${l.id} — ${it?it.nom:'(article supprimé)'} · ${nomM(m)}`, montant:num(p.montant), mode:p.mode||'', par:p.par||'', src:'loc', ref:l.id}));
   });
   db.membres.forEach(m=>(m.cotisations||[]).forEach(c=>out.push({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id})));
@@ -2638,13 +2741,14 @@ function groupSum(list, keyf){ const g={}; list.forEach(x=>{ const k=keyf(x); g[
 function vCompta(){
   if(!ui.cpS) ui.cpS=saisonCour();
   const S=db.settings, all=mouvements(), s=ui.cpS, ins=all.filter(x=>s==='toutes'||x.saison===s);
-  const rec=sumM(ins,'recette'), dep=sumM(ins,'depense'), res=r2(rec-dep);
-  const treso=r2(num(S.soldeInitial)+all.reduce((a,x)=>a+sg(x),0));
+  const insB=ins.filter(x=>!x.caution), insC=ins.filter(x=>!x.horsCaisse);       // bilan : sans les cautions ; caisse : sans les retenues (déjà gardées sur la caution)
+  const rec=sumM(insB,'recette'), dep=sumM(insB,'depense'), res=r2(rec-dep);
+  const treso=r2(num(S.soldeInitial)+all.filter(x=>!x.caution).reduce((a,x)=>a+sg(x),0));
   const stat=(l,v,sub,c='')=>`<div class="stat ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
   const lbl=s==='toutes'?'toutes saisons':'saison '+s;
-  const catTbl=(sens)=>{ const g=groupSum(ins.filter(x=>x.sens===sens),x=>x.cat); return g.length?`<table><tbody>${g.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Aucune ${sens==='recette'?'recette':'dépense'}.</p>`; };
-  const modes=[...new Set([...MODES,...ins.map(x=>x.mode).filter(Boolean)])];
-  const modeRows=modes.map(md=>{ const l=ins.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
+  const catTbl=(sens)=>{ const g=groupSum(insB.filter(x=>x.sens===sens),x=>x.cat); return g.length?`<table><tbody>${g.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`).join('')}</tbody></table>`:`<p class="muted">Aucune ${sens==='recette'?'recette':'dépense'}.</p>`; };
+  const modes=[...new Set([...MODES,...insC.map(x=>x.mode).filter(Boolean)])];
+  const modeRows=modes.map(md=>{ const l=insC.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
   return `<div class="head"><div><h1>Comptabilité</h1><p class="sub" style="margin:0">Recettes (locations, cotisations, ventes) reprises automatiquement · dépenses et autres recettes saisies ici</p></div>
     <div class="head-actions"><button class="btn primary" onclick="formCompta(null,'depense')">＋ Dépense</button><button class="btn" onclick="formCompta(null,'recette')">＋ Autre recette</button><button class="btn" onclick="formCloture()">🧾 Clôture de caisse</button></div></div>
   <div class="toolbar"><label style="margin:0">Période <select onchange="ui.cpS=this.value;render()">${opts([...comptaSaisons(all).map(x=>[x,'Saison '+x]),['toutes','Toutes les saisons']],s)}</select></label>
@@ -2654,11 +2758,12 @@ function vCompta(){
     ${stat('Dépenses', eur(dep), lbl, dep>0?'orange':'')}
     ${stat('Résultat', (res>0?'+':'')+eur(res), 'recettes − dépenses', res<0?'red':'green')}
     ${stat('Trésorerie totale', eur(treso), `départ ${eur(S.soldeInitial)} · <a onclick="formTreso()">modifier</a>`)}
+    ${stat('Cautions détenues', eur(totalCautions()), `${cautionsDetenues().length} caution(s) à rendre · hors bilan`, cautionsDetenues().length?'orange':'')}
   </div>
   <div class="compta-grid">
     <div class="panel"><h2>⬆ Recettes par catégorie</h2>${catTbl('recette')}</div>
     <div class="panel"><h2>⬇ Dépenses par catégorie</h2>${catTbl('depense')}</div>
-    <div class="panel"><h2>💳 Par mode de paiement</h2>${modeRows?`<table><thead><tr><th></th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${modeRows}</tbody></table><p class="muted">Espèces : somme qui doit se trouver dans la caisse (hors trésorerie de départ). Chèques : à remettre en banque.</p>`:'<p class="muted">Aucun mouvement.</p>'}</div>
+    <div class="panel"><h2>💳 Par mode de paiement</h2>${modeRows?`<table><thead><tr><th></th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${modeRows}</tbody></table><p class="muted">Espèces : somme qui doit se trouver dans la caisse (hors trésorerie de départ), cautions reçues et rendues comprises. Chèques : à remettre en banque.</p>`:'<p class="muted">Aucun mouvement.</p>'}</div>
   </div>
   <h2>Journal des mouvements</h2>
   <div class="toolbar">
@@ -2671,12 +2776,12 @@ function openMouv(src,ref){ if(src==='loc') formLocation(ref); else if(src==='me
 function listCompta(){
   const rows=comptaRows(false);
   if(!rows.length) return '<p class="empty">Aucun mouvement pour ces critères.</p>';
-  const rec=sumM(rows,'recette'), dep=sumM(rows,'depense');
+  const rb=rows.filter(x=>!x.caution), rec=sumM(rb,'recette'), dep=sumM(rb,'depense');
   return `<table><thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Recette</th><th class="r">Dépense</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
     <td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}${x.notes?`<br><span class="muted">${esc(x.notes)}</span>`:''}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td>
     <td class="r">${x.sens==='recette'?`<span class="${x.montant<0?'amt-neg':'amt-pos'}">${eur(x.montant)}</span>`:''}</td><td class="r">${x.sens==='depense'?`<span class="amt-neg">${eur(x.montant)}</span>`:''}</td>
     <td class="act"><button class="btn sm ghost" title="${x.src==='manuel'?'Modifier':'Ouvrir la fiche liée'}" onclick="openMouv('${x.src}','${esc(x.ref)}')">${x.src==='manuel'?'✎':'↗'}</button></td></tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="5">${rows.length} mouvement(s) · solde ${eur(r2(rec-dep))}</td><td class="r">${eur(rec)}</td><td class="r">${eur(dep)}</td><td></td></tr></tfoot></table>`;
+    <tfoot><tr><td colspan="5">${rows.length} mouvement(s) · solde ${eur(r2(rec-dep))}${rows.some(x=>x.caution)?' <span class="muted">(cautions non comptées)</span>':''}</td><td class="r">${eur(rec)}</td><td class="r">${eur(dep)}</td><td></td></tr></tfoot></table>`;
 }
 function formCompta(id, sens0){
   const c=id?db.compta.find(x=>x.id===id):null; const sens=c?c.sens:sens0;
@@ -2712,15 +2817,16 @@ function formCloture(){
     <label>Espèces comptées (€)<input type="number" step="0.01" min="0" id="cc" placeholder="À saisir après comptage"></label></div>
     <div id="cl"></div><div class="actions">${cancelBtn}</div>`, true);
   const draw=()=>{
-    const date=$('#cd').value||today(), lst=mouvements().filter(x=>x.date===date);
-    const modes=[...new Set([...MODES,...lst.map(x=>x.mode).filter(Boolean)])];
-    const rows=modes.map(md=>{ const l=lst.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
-    const esp=lst.filter(x=>x.mode==='Espèces'), net=r2(sumM(esp,'recette')-sumM(esp,'depense')), fond=num($('#cf').value), theo=r2(fond+net);
+    const date=$('#cd').value||today(), lst=mouvements().filter(x=>x.date===date), lstC=lst.filter(x=>!x.horsCaisse);
+    const modes=[...new Set([...MODES,...lstC.map(x=>x.mode).filter(Boolean)])];
+    const rows=modes.map(md=>{ const l=lstC.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
+    const esp=lstC.filter(x=>x.mode==='Espèces'), net=r2(sumM(esp,'recette')-sumM(esp,'depense')), fond=num($('#cf').value), theo=r2(fond+net);
+    const espC=esp.filter(x=>x.caution), netC=r2(sumM(espC,'recette')-sumM(espC,'depense'));
     const cv=$('#cc').value.trim(), compte=num(cv), ecart=r2(compte-theo);
     $('#cl').innerHTML = !lst.length ? `<p class="empty">Aucun mouvement le ${fd(date)}.</p>` : `
       <table><thead><tr><th>Mode</th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${rows}</tbody></table>
       <table style="margin:14px 0"><tbody>
-        <tr><td>Espèces théoriques en caisse <span class="muted">(fond ${eur(fond)} + net ${eur(net)})</span></td><td class="r"><b>${eur(theo)}</b></td></tr>
+        <tr><td>Espèces théoriques en caisse <span class="muted">(fond ${eur(fond)} + net ${eur(net)}${netC?` dont cautions ${eur(netC)}`:''})</span></td><td class="r"><b>${eur(theo)}</b></td></tr>
         <tr><td>Espèces comptées</td><td class="r">${cv===''?'—':eur(compte)}</td></tr>
         <tr><td>Écart</td><td class="r">${cv===''?'—':`<b class="${Math.abs(ecart)<0.005?'amt-pos':'amt-neg'}">${Math.abs(ecart)<0.005?'Caisse juste ✓':(ecart>0?'+':'')+eur(ecart)}</b>`}</td></tr></tbody></table>
       <table><thead><tr><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Montant</th></tr></thead><tbody>${lst.map(x=>`<tr><td>${esc(x.cat)}</td><td>${esc(x.lib)}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td><td class="r"><span class="${x.sens==='depense'||x.montant<0?'amt-neg':'amt-pos'}">${x.sens==='depense'?'−':''}${eur(Math.abs(x.montant))}</span></td></tr>`).join('')}</tbody></table>
@@ -2729,13 +2835,13 @@ function formCloture(){
   ['cd','cf','cc'].forEach(k=>$('#'+k).oninput=draw); draw();
 }
 function printCompta(){
-  const S=db.settings, s=ui.cpS||saisonCour(), ins=comptaRows(true);
-  const rec=sumM(ins,'recette'), dep=sumM(ins,'depense');
+  const S=db.settings, s=ui.cpS||saisonCour(), ins=comptaRows(true), insB=ins.filter(x=>!x.caution);
+  const rec=sumM(insB,'recette'), dep=sumM(insB,'depense');
   const lbl=s==='toutes'?'toutes les saisons':'saison '+s;
   const tb=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="pz-empty">${empty}</p>`;
-  const cat=sens=>tb(['Catégorie','Montant'],groupSum(ins.filter(x=>x.sens===sens),x=>x.cat).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`),'Aucune.');
+  const cat=sens=>tb(['Catégorie','Montant'],groupSum(insB.filter(x=>x.sens===sens),x=>x.cat).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`),'Aucune.');
   const html=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px"><h1>Bilan financier — ${lbl}</h1><div class="pz-club"><b>${esc(S.nomAsso)}</b><br>édité le ${fd(today())}</div></div>
-    <h2>Synthèse</h2><div class="pz-grid"><div><b>Recettes</b> ${eur(rec)}</div><div><b>Dépenses</b> ${eur(dep)}</div><div><b>Résultat</b> ${eur(r2(rec-dep))}</div></div>
+    <h2>Synthèse</h2><div class="pz-grid"><div><b>Recettes</b> ${eur(rec)}</div><div><b>Dépenses</b> ${eur(dep)}</div><div><b>Résultat</b> ${eur(r2(rec-dep))}</div></div>${ins.some(x=>x.caution)?`<p class="pz-empty">Les cautions reçues et rendues apparaissent dans le journal mais ne sont pas comptées dans le bilan. Cautions encore détenues à ce jour : ${eur(totalCautions())}.</p>`:''}
     <h2>Recettes par catégorie</h2>${cat('recette')}<h2>Dépenses par catégorie</h2>${cat('depense')}
     <h2>Journal des mouvements</h2>${tb(['Date','Catégorie','Libellé','Mode','Recette','Dépense'],ins.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}</td><td>${esc(x.mode)}</td><td class="r">${x.sens==='recette'?eur(x.montant):''}</td><td class="r">${x.sens==='depense'?eur(x.montant):''}</td></tr>`),'Aucun mouvement.')}
     <div class="pz-foot">Document généré par la gestion du club « ${esc(S.nomAsso)} » le ${fd(today())}.</div>`;
@@ -2780,6 +2886,8 @@ function vParams(){
       <label>Durée d'une location (jours)<input type="number" min="1" name="dureeLocation" value="${S.dureeLocation}"></label>
       <label>Tarif location jeu / semaine (€)<input type="number" step="0.01" min="0" name="tarifJeu" value="${S.tarifJeu}"></label>
       <label>Tarif location console / semaine (€)<input type="number" step="0.01" min="0" name="tarifConsole" value="${S.tarifConsole}"></label>
+      <label>Caution par console (€) <span class="muted">0 = aucune</span><input type="number" step="0.01" min="0" name="cautionConsole" value="${num(S.cautionConsole)}"></label>
+      <label>Caution par jeu (€) <span class="muted">0 = aucune</span><input type="number" step="0.01" min="0" name="cautionJeu" value="${num(S.cautionJeu)}"></label>
       <label>Prix de vente d'un jeu de console (€)<input type="number" step="0.01" min="0" name="prixVenteJeu" value="${S.prixVenteJeu}"></label>
       <label>Prix de vente d'un jeu PC (€)<input type="number" step="0.01" min="0" name="prixVentePC" value="${S.prixVentePC}"></label>
       <label>Locations simultanées max / membre (0 = illimité)<input type="number" min="0" name="maxLocations" value="${S.maxLocations}"></label>
@@ -2826,7 +2934,7 @@ document.addEventListener('submit', e=>{
   const d=Object.fromEntries(new FormData(e.target)), S=db.settings;
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
-    tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
+    tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), cautionConsole:num(d.cautionConsole), cautionJeu:num(d.cautionJeu), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
     maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub});
   save(); toast('Réglages enregistrés'); render();
 });
@@ -2865,8 +2973,8 @@ function exportCSV(kind){
     db.membres.forEach(m=>m.cotisations.forEach(c=>rows.push([m.id,m.nom,m.prenom,c.type==='asso'?'Association':'Club JV',c.saison,fd(c.date),n(c.montant),c.mode]))); }
   if(kind==='catalogue'){ rows=[['Réf.','Type','Nom','Plateforme / modèle','État','Acquis le','Valeur','Statut','Loué à','Retour prévu','Notes']];
     db.items.forEach(i=>{ const l=locActive(i.id); rows.push([i.id,typeLabel(i.type),i.nom,i.plateforme,i.etat,fd(i.dateAchat),i.valeur===''||i.valeur==null?'':n(i.valeur),i.vendu?'Vendu':i.archive?'Retiré':i.aVendre?'À vendre':l?'Loué':'Disponible',l?nomM(membre(l.membreId))+' ('+l.membreId+')':'',l?fd(l.finPrevue):'',i.notes]); }); }
-  if(kind==='locations'){ rows=[['N°','N° carte','Membre','Type','Article','Début','Retour prévu','Retour effectif','Statut','Montant','Versé','Payé','Date paiement','Mode','Notes']];
-    db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,l.membreId,nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes]); }); }
+  if(kind==='locations'){ rows=[['N°','N° carte','Membre','Type','Article','Début','Retour prévu','Retour effectif','Statut','Montant','Versé','Payé','Date paiement','Mode','Notes','Caution','Caution : état','Caution reçue le','Caution rendue le','Caution retenue']];
+    db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,l.membreId,nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes,l.caution?n(l.caution.montant):'',{aucune:'',attendue:'À verser',detenue:'Détenue',rendue:'Rendue'}[cautionEtat(l)],l.caution&&l.caution.dateVerse?fd(l.caution.dateVerse):'',l.caution&&l.caution.dateRendu?fd(l.caution.dateRendu):'',l.caution&&l.caution.dateRendu?n(l.caution.retenue):'']); }); }
   if(kind==='ventes'){ rows=[['N°','Date','Jeu','Plateforme','Réf.','Acheteur','Type acheteur','N° carte','Montant','Mode','Notes']];
     db.ventes.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).forEach(v=>{ const it=item(v.itemId); rows.push([v.id,fd(v.date),it?it.nom:v.itemNom,it?it.plateforme:v.plateforme,v.itemId,acheteur(v),v.membreId?'Membre':'Extérieur',v.membreId||'',n(v.montant),v.mode||'',v.notes]); }); }
   if(kind==='compta'){ rows=[['Date','Saison','Sens','Catégorie','Libellé','Mode','Recette','Dépense','Saisi par','Notes']];
@@ -3021,7 +3129,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
