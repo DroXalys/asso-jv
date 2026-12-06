@@ -54,6 +54,21 @@ function Write-Db([byte[]]$bytes) {
   }
 }
 
+# GameTDB : boites 3D deja rendues (dossiers cover3D telechargees sur gametdb.com et placees dans donnees\)
+$script:C3d = $null
+function Get-Cover3dIndex {
+  if ($null -ne $script:C3d) { return $script:C3d }
+  $idx = @{}
+  foreach ($d in (Get-ChildItem -LiteralPath $DataDir -Directory -Recurse -Filter 'cover3D' -ErrorAction SilentlyContinue)) {
+    foreach ($f in (Get-ChildItem -LiteralPath $d.FullName -Recurse -File -Filter '*.png' -ErrorAction SilentlyContinue)) {
+      $k = $f.BaseName.ToUpperInvariant()
+      if (-not $idx.ContainsKey($k)) { $idx[$k] = $f.FullName }
+    }
+  }
+  $script:C3d = $idx
+  return $idx
+}
+
 if (-not (Test-Path -LiteralPath $IndexFile)) {
   Write-Host "ERREUR : index.html introuvable a cote de serveur.ps1" -ForegroundColor Red
   Read-Host "Appuyez sur Entree pour fermer"; exit 1
@@ -126,6 +141,17 @@ while ($listener.IsListening) {
           Write-Host ((Get-Date -Format 'HH:mm:ss') + '  modifications enregistrees') -ForegroundColor DarkGray
         }
       }
+    }
+    elseif ($method -eq 'GET' -and $path -eq '/api/gametdb/titles') {
+      $tf = Join-Path $DataDir 'wiitdb.txt'
+      if (Test-Path -LiteralPath $tf) { Send-Bytes $res 200 'text/plain; charset=utf-8' ([System.IO.File]::ReadAllBytes($tf)) }
+      else { Send-Text $res 404 'wiitdb.txt absent du dossier donnees' }
+    }
+    elseif ($method -eq 'GET' -and $path.StartsWith('/api/gametdb/img/')) {
+      $gid = [System.IO.Path]::GetFileNameWithoutExtension($path).ToUpperInvariant()
+      $gi = Get-Cover3dIndex
+      if ($gid -match '^[A-Z0-9]{4,6}$' -and $gi.ContainsKey($gid)) { Send-Bytes $res 200 'image/png' ([System.IO.File]::ReadAllBytes($gi[$gid])) }
+      else { Send-Text $res 404 'Image introuvable' }
     }
     elseif ($path -eq '/favicon.ico') {
       Send-Bytes $res 204 'text/plain' $null

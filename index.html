@@ -716,6 +716,9 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
 .cvgl{display:block;width:100%;height:100%}
 .cv3d{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:scale(var(--z,1)) rotateX(var(--rx,-8deg)) rotateY(var(--ry,-28deg))}
 .cv3d .cf{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gtimg{height:285px;width:auto;max-width:100%;transform:perspective(800px) rotateX(var(--tx,0deg)) rotateY(var(--ty,0deg));transition:transform .12s ease-out;filter:drop-shadow(0 14px 12px rgba(0,0,0,.35));user-select:none;-webkit-user-drag:none}
+.cv3d .gen{overflow:hidden;background:#111}.gen-art{position:absolute;inset:0;background-size:cover;background-position:center}.gen-art:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.82) 100%)}
+.gen-top{position:absolute;left:0;right:0;top:0;padding:8px 10px;font:800 13px 'Segoe UI',Arial,sans-serif;letter-spacing:1.5px;color:#fff;background:rgba(0,0,0,.38)}.gen-title{position:absolute;left:8px;right:8px;bottom:26px;text-align:center;font:800 20px/1.1 'Segoe UI',Arial,sans-serif;color:#fff;text-shadow:0 2px 5px #000,0 0 3px #000}.gen-bot{position:absolute;left:0;right:0;bottom:0;padding:5px 0;text-align:center;font:700 10px 'Segoe UI',Arial,sans-serif;letter-spacing:2px;color:rgba(255,255,255,.88);background:rgba(0,0,0,.45)}
 .cv3d .front{inset:0;transform:translateZ(calc(var(--d)/2));background-size:cover;background-position:center;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 2px 0 4px rgba(255,255,255,.18),inset -2px 0 5px rgba(0,0,0,.28)}
 .cv3d .shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:screen;
   background:linear-gradient(115deg,transparent calc(var(--sx,50%) - 22%),rgba(255,255,255,.30) var(--sx,50%),transparent calc(var(--sx,50%) + 22%))}
@@ -782,7 +785,7 @@ const MODES = ['Espèces','Chèque','Carte bancaire','Virement','Autre'];
 const ETATS = ['Neuf','Très bon','Bon','Usé','Abîmé','Hors service'];
 const CATS_DEP = ['Achat de jeux / consoles','Matériel & accessoires','Abonnements & licences','Fournitures','Événements & tournois','Frais bancaires & assurance','Remboursement','Autre dépense'];
 const CATS_REC = ['Don','Subvention','Événement / buvette','Autre recette'];
-const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','Xbox Series','Xbox One','Xbox 360','PC','3DS','DS','Rétro'];
+const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','GameCube','Xbox Series','Xbox One','Xbox 360','PC','3DS','DS','Rétro'];
 
 function defaultDb(){
   return {version:2,
@@ -1449,7 +1452,7 @@ function formItem(id, type, dest0){
     if(it){
       if(vente && locActive(it.id)) return toast('Ce jeu est actuellement loué : attendez son retour avant de le mettre en vente', true);
       Object.assign(it, fields);
-      if(cov){ Object.assign(it, cov); delete it.coverUrl; delete it.coverSrc; delete it.coverOff; } else if(covRemoved || !it.coverUrl){ delete it.cover; delete it.coverColor; delete it.coverUrl; delete it.coverSrc; if(covRemoved){ delete it.coverAR; it.coverOff=true; } }
+      if(cov){ Object.assign(it, cov); delete it.art; delete it.artColor; delete it.artSrc; delete it.coverOff; } else { delete it.cover; delete it.coverColor; delete it.coverAR; if(covRemoved) it.coverOff=true; }
       if(canDest && type==='jeu'){ it.aVendre = vente; if(pv!=null) it.prixVente=pv; else delete it.prixVente; }
       save(); toast('Article modifié'); return finish(); }
     const nid=cleanItemId(d.id); if(!nid) return toast('Référence invalide', true);
@@ -1479,7 +1482,7 @@ function ficheItem(id){
       ${vendable(it)?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');formVente(null,null,'${esc(id)}')">🏷️ Vendre (${eur(prixVente(it))})</button><button class="btn" onclick="toggleVente('${esc(id)}',false,true)">↩ Remettre en location</button><button class="btn" onclick="currentFiche=()=>ficheItem('${esc(id)}');prixItem('${esc(id)}')">Prix de vente</button>`:''}
       ${it.type==='jeu'&&!it.vendu&&!it.archive&&!l&&!it.aVendre?`<button class="btn" onclick="toggleVente('${esc(id)}',true,true)">🏷️ Mettre en vente</button>`:''}
       ${l?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');retourLoc('${l.id}')">Enregistrer le retour</button>`:''}
-      ${it.type==='jeu'&&!it.cover&&!it.coverUrl&&libSystems(it.plateforme).length?`<button class="btn" onclick="chercheJaquette('${esc(id)}',true)">🌐 Chercher la jaquette</button>`:''}
+      ${it.type==='jeu'&&!it.cover&&!it.art&&!it.gtdb?`<button class="btn" onclick="chercheJaquette('${esc(id)}',true)">🌐 Chercher la jaquette</button>`:''}
       <button class="btn" onclick="currentFiche=()=>ficheItem('${esc(id)}');formItem('${esc(id)}')">Modifier</button>
       ${it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${esc(id)}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${esc(id)}',true)">Retirer du catalogue</button>`}
       ${!locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${esc(id)}')">Supprimer</button>`:''}
@@ -1527,23 +1530,39 @@ function viewerGL(it){
     <div class="cv3d-ctrl" id="cvc"><button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="cvspin">▶ Rotation auto</button></div>
     <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer<br>Modèle 3D intégré à l'appli${it.cover?` · <a onclick="cvToggle('${esc(it.id)}')">Voir ma photo</a>`:''}</p>`;
 }
+function viewerBox3d(it){
+  const id=esc(it.id);
+  return `<div class="cv3d-stage" id="cvs"><div class="cv3d-float"><img class="gtimg" id="gtimg" src="/api/gametdb/img/${esc(it.gtdb)}.png" alt="Boîte 3D" draggable="false"></div><div class="cv3d-shadow"></div></div>
+    <p class="muted cv3d-hint" style="margin-top:34px">Boîte 3D GameTDB · bougez la souris dessus<br><a onclick="cvToggle('${id}')">Voir la boîte tournante</a> · <a onclick="retirerGtdb('${id}')">retirer cette image</a></p>`;
+}
 function viewer3d(it){
+  if(it.type==='jeu' && it.gtdb && !it.cover && !cvPhoto[it.id] && mode==='serveur') return viewerBox3d(it);
   if(it.type==='console' && glOK() && !(cvPhoto[it.id]&&it.cover)) return viewerGL(it);
-  const isC=it.type==='console', ar=(it.cover||it.coverUrl)?(it.coverAR||0.75):(isC?1.35:0.76);
+  const isC=it.type==='console', ar=it.cover?(it.coverAR||0.75):(isC?1.35:0.76);
   const maxW=isC?290:220, maxH=isC?230:300;
   let h=maxH, w=maxH*ar; if(w>maxW){ w=maxW; h=maxW/ar; }
   w=Math.round(w); h=Math.round(h);
-  const d=isC?56:30, col=it.coverColor||platColor(it.plateforme), img=it.cover||coverSvg(it,ar);
+  const d=isC?56:30, col=it.coverColor||it.artColor||platColor(it.plateforme), img=it.cover||coverSvg(it,ar);
+  const front=(!it.cover&&it.art&&!isC)
+    ? `<div class="cf front gen"><div class="gen-art" style="background-image:url('${esc(it.art)}')"></div><div class="gen-top">${esc(String(it.plateforme||'JEU').toUpperCase())}</div><div class="gen-title">${esc(it.nom)}</div><div class="gen-bot">${esc(String(db.settings.nomAsso||'CLUB').toUpperCase())}</div><i class="shine"></i></div>`
+    : `<div class="cf front" style="background-image:url('${img}')"><i class="shine"></i></div>`;
   return `<div class="cv3d-stage" id="cvs" title="Glissez pour tourner">
     <div class="cv3d-float"><div class="cv3d" id="cv3d" style="--w:${w}px;--h:${h}px;--d:${d}px;--c:${esc(col)}">
-      <div class="cf front" style="background-image:url('${img}')"><i class="shine"></i></div>
+      ${front}
       <div class="cf back"><div class="bk"><span class="bk-ic">${icon(it.type)}</span><b>${esc(it.nom)}</b><span>${esc(it.plateforme||'')}</span><span>État : ${esc(it.etat||'—')}</span><small>${esc(db.settings.nomAsso)}</small></div></div>
       <div class="cf left"><span>${esc(it.nom)}</span></div><div class="cf right"></div><div class="cf top"></div><div class="cf bottom"></div>
     </div></div><div class="cv3d-shadow"></div></div>
     <div class="cv3d-ctrl" id="cvc"><button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="cvspin">▶ Rotation auto</button></div>
-    <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${it.cover||it.coverUrl?'':'<br>Jaquette générique : ajoutez une image avec « Modifier »'}${isC&&it.cover&&glOK()?` · <a onclick="cvToggle('${esc(it.id)}')">Voir le modèle 3D</a>`:''}</p>`;
+    <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${it.cover?'':it.art?`<br>Illustration automatique · <a onclick="retirerArt('${esc(it.id)}')">la retirer</a> ou ajoutez votre image avec « Modifier »`:'<br>Jaquette générique : ajoutez une image avec « Modifier »'}${isC&&it.cover&&glOK()?` · <a onclick="cvToggle('${esc(it.id)}')">Voir le modèle 3D</a>`:''}${!isC&&it.gtdb&&!it.cover&&mode==='serveur'?` · <a onclick="cvToggle('${esc(it.id)}')">Voir la boîte GameTDB</a>`:''}</p>`;
+}
+function initTilt(){
+  const st=$('#cvs'), im=$('#gtimg'); if(!st||!im) return;
+  st.addEventListener('pointermove',e=>{ const r=st.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-0.5, y=(e.clientY-r.top)/r.height-0.5;
+    im.style.setProperty('--ty',(x*30).toFixed(1)+'deg'); im.style.setProperty('--tx',(-y*22).toFixed(1)+'deg'); });
+  st.addEventListener('pointerleave',()=>{ im.style.setProperty('--ty','0deg'); im.style.setProperty('--tx','0deg'); });
 }
 function init3d(){
+  if($('#gtimg')){ initTilt(); return; }
   const st=$('#cvs'), glc=$('#cvgl'), el=glc||$('#cv3d'); if(!st||!el) return;
   let R=null, RY0=-28, RX0=-8;
   if(glc){ const mk=window.__cvItem||{}; const [k,v]=consoleModelOf(mk); R=makeGL(glc,k,v); if(!R){ $('#cvs').innerHTML='<p class="muted" style="padding:20px">Affichage 3D indisponible sur ce navigateur.</p>'; return; } RY0=R.ry0; RX0=-14; }
@@ -1853,51 +1872,31 @@ function makeGL(cv, key, variant){
   return {draw,dispose,ry0:M.ry0};
 }
 
-/* ================= Jaquettes en ligne (Libretro, sans clé) =================
-   Quand le PC a internet, l'appli cherche la jaquette d'un jeu sur thumbnails.libretro.com d'après son titre et sa plateforme.
-   Rien n'est envoyé d'autre que l'adresse de l'image demandée. Sans internet ou sans résultat : jaquette par défaut. */
-const LIBRETRO='https://thumbnails.libretro.com/';
-const LIB_SYS=[
-  [/ switch /,'Nintendo - Nintendo Switch'], [/ wii u /,'Nintendo - Wii U'], [/ wii /,'Nintendo - Wii'], [/ (gamecube|game cube|ngc) /,'Nintendo - GameCube'],
-  [/ (n64|nintendo 64) /,'Nintendo - Nintendo 64'], [/ (snes|super nintendo|super nes|super famicom) /,'Nintendo - Super Nintendo Entertainment System'],
-  [/ (nes|nintendo entertainment system|famicom) /,'Nintendo - Nintendo Entertainment System'], [/ (gba|game boy advance) /,'Nintendo - Game Boy Advance'],
-  [/ (gbc|game boy color) /,'Nintendo - Game Boy Color'], [/ (gb|game boy|gameboy) /,'Nintendo - Game Boy'], [/ 3ds /,'Nintendo - Nintendo 3DS'], [/ (nds|ds|nintendo ds) /,'Nintendo - Nintendo DS'],
-  [/ (ps5|playstation 5) /,'Sony - PlayStation 5'], [/ (ps4|playstation 4) /,'Sony - PlayStation 4'], [/ (ps3|playstation 3) /,'Sony - PlayStation 3'], [/ (ps2|playstation 2) /,'Sony - PlayStation 2'],
-  [/ psp /,'Sony - PlayStation Portable'], [/ (vita|ps vita) /,'Sony - PlayStation Vita'], [/ (ps1|psx|psone|ps one|playstation) /,'Sony - PlayStation'],
-  [/ xbox 360 /,'Microsoft - Xbox 360'], [/ xbox one /,'Microsoft - Xbox One'], [/ xbox series /,'Microsoft - Xbox Series'], [/ xbox /,'Microsoft - Xbox'],
-  [/ (mega ?drive|megadrive|genesis) /,'Sega - Mega Drive - Genesis'], [/ master system /,'Sega - Master System - Mark III'], [/ dreamcast /,'Sega - Dreamcast'], [/ saturn /,'Sega - Saturn']
-];
-function libSystems(plat){
-  const t=' '+norm(plat||'').replace(/[^a-z0-9]+/g,' ')+' ';
-  for(const [re,sys] of LIB_SYS) if(re.test(t)) return [sys];
-  return [];
-}
-/* Variantes du titre telles que Libretro les nomme (« Legend of Zelda, The - Ocarina of Time (Europe) ») */
-function libTitles(nom){
-  const clean=s=>s.replace(/[&*\/:`<>?\\|"]/g,'_').replace(/\s+/g,' ').trim();
-  const base=String(nom||'').replace(/\s*[\[(][^\])]*[\])]\s*$/,'').trim();
-  const forms=[], ni=base.replace(/\s*[:–—]\s*/g,' - ');          // « Zelda: Link » -> « Zelda - Link »
-  const m=ni.match(/^(The|Le|La|Les|Un|Une|L')\s*(.+?)(\s+-\s+.*)?$/i);
-  forms.push(ni); if(m) forms.push(m[2]+', '+m[1].replace(/'$/,"'")+(m[3]||'')); if(ni!==base) forms.push(base);
-  const set=new Set();
-  forms.forEach(f=>{ ['(Europe)','(France)','(USA)','(World)','(Europe) (En,Fr,De,Es,It)','(Japan)',''].forEach(r=>set.add(clean((f+' '+r).trim()))); });
-  return [...set];
-}
-let libCors=null;   // true : l'image peut être copiée dans la base (hors ligne ensuite) ; false : affichage direct seulement
+/* ================= Illustration automatique de la jaquette (Wikipédia, sans clé) =================
+   Quand le PC a internet, l'appli cherche une image qui correspond au jeu sur Wikipédia (d'après son titre et sa plateforme)
+   et la place en façade de la boîte, avec le titre, la plateforme et le nom du club. Sans internet ou sans résultat :
+   jaquette générique. Seuls le titre et la plateforme sont envoyés à Wikipédia. */
 const probeImg=(url,cors)=>new Promise(res=>{ const im=new Image(); if(cors) im.crossOrigin='anonymous';
-  const t=setTimeout(()=>{ im.onload=im.onerror=null; res(null); },7000);
+  const t=setTimeout(()=>{ im.onload=im.onerror=null; res(null); },8000);
   im.onload=()=>{ clearTimeout(t); res(im.naturalWidth>20?im:null); }; im.onerror=()=>{ clearTimeout(t); res(null); }; im.src=url; });
-async function findCoverOnline(it){
-  const systems=libSystems(it.plateforme); if(!systems.length) return null;
-  const urls=[]; for(const s of systems) for(const t of libTitles(it.nom)) urls.push(LIBRETRO+encodeURIComponent(s)+'/Named_Boxarts/'+encodeURIComponent(t)+'.png');
-  for(let i=0;i<urls.length;i+=6){
-    const res=await Promise.all(urls.slice(i,i+6).map(async u=>{
-      if(libCors!==false){ const im=await probeImg(u,true); if(im){ libCors=true; return {u,im,cors:true}; } if(libCors===true) return null; }
-      const im2=await probeImg(u,false); if(im2){ if(libCors===null) libCors=false; return {u,im:im2,cors:false}; } return null;
-    }));
-    const ok=res.find(Boolean); if(ok){
-      if(ok.cors){ try{ return Object.assign({coverUrl:ok.u,coverSrc:'libretro'}, coverFromImage(ok.im)); }catch(e){ libCors=false; } }
-      return {coverUrl:ok.u, coverSrc:'libretro', coverAR:+(ok.im.naturalWidth/ok.im.naturalHeight).toFixed(4)};
+async function wikiJson(lang,q){
+  const u=`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch=${encodeURIComponent(q)}&prop=pageimages&piprop=thumbnail&pithumbsize=500&format=json&origin=*`;
+  const ctl=new AbortController(), t=setTimeout(()=>ctl.abort(),8000);
+  try{ const r=await fetch(u,{signal:ctl.signal}); if(!r.ok) return []; const j=await r.json(); return Object.values((j.query&&j.query.pages)||{}).sort((a,b)=>a.index-b.index); }
+  catch(e){ return []; } finally{ clearTimeout(t); }
+}
+async function findArtOnline(it){
+  const STOP=new Set(['the','of','and','le','la','les','de','du','des','un','une','a','an']);
+  const toks=norm(it.nom||'').replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w&&!STOP.has(w));
+  if(!toks.length) return null;
+  for(const lang of ['en','fr']){
+    const pages=await wikiJson(lang,`${it.nom} ${it.plateforme||''} video game`);
+    for(const p of pages){
+      const th=p.thumbnail; if(!th||!th.source) continue;
+      const tt=' '+norm(p.title).replace(/[^a-z0-9]+/g,' ')+' ';
+      if(!toks.every(w=>tt.includes(' '+w+' ')) || /list of|liste de/.test(tt)) continue;
+      const im=await probeImg(th.source,true); if(!im) continue;
+      try{ const c=coverFromImage(im); return {art:c.cover, artColor:c.coverColor, artSrc:'wikipedia'}; }catch(e){}
     }
   }
   return null;
@@ -1908,23 +1907,60 @@ function refreshFiche3d(it){
 }
 async function chercheJaquette(id, manuel){
   const it=item(id); if(!it || it.type!=='jeu') return;
-  if(!libSystems(it.plateforme).length){ if(manuel) toast('Plateforme « '+(it.plateforme||'?')+' » non prise en charge pour la recherche en ligne', true); return; }
+  if(mode==='serveur' && isWiiGc(it.plateforme) && !it.gtdb && (manuel || !it.gtdbOff)){
+    it.gtdbTry=Date.now(); let g=null; try{ g=await findGtdb(it); }catch(e){}
+    if(g){ Object.assign(it,g); delete it.gtdbOff; delete it.coverOff; save(); const bt=document.querySelector('#mbody button[onclick*=chercheJaquette]'); if(bt) bt.remove(); refreshFiche3d(it); if(manuel) toast('Boîte 3D GameTDB trouvée ✓'); return; }
+    save();
+  }
+  if(!manuel && (db.settings.jaquettesEnLigne===false || it.art || it.coverOff || (it.artTry && Date.now()-it.artTry<30*864e5))) return;
   if(!navigator.onLine){ if(manuel) toast('Pas de connexion internet', true); return; }
-  if(manuel) toast('Recherche de la jaquette…');
-  it.coverTry=Date.now(); let r=null; try{ r=await findCoverOnline(it); }catch(e){}
-  if(r){ delete it.coverOff; Object.assign(it,r); if(r.cover) delete it.coverUrl; save(); refreshFiche3d(it); if(!it.cover && it.coverUrl) upgradeCoverUrl(it); if(manuel) toast('Jaquette trouvée ✓'); }
-  else { save(); if(manuel) toast('Aucune jaquette trouvée avec ce titre exact (voir Modifier pour en ajouter une)', true); }
+  if(manuel) toast('Recherche d\'une illustration…');
+  it.artTry=Date.now(); let r=null; try{ r=await findArtOnline(it); }catch(e){}
+  if(r){ delete it.coverOff; Object.assign(it,r); save(); const bt=document.querySelector('#mbody button[onclick*=chercheJaquette]'); if(bt) bt.remove(); refreshFiche3d(it); if(manuel) toast('Illustration trouvée ✓'); }
+  else { save(); if(manuel) toast('Aucune illustration trouvée pour ce titre (utilisez Modifier pour ajouter votre image)', true); }
 }
 function autoCover(it){
-  if(!it || it.type!=='jeu' || it.cover || it.coverOff || db.settings.jaquettesEnLigne===false) return;
-  if(it.coverUrl){ upgradeCoverUrl(it); return; }
-  if(!navigator.onLine || (it.coverTry && Date.now()-it.coverTry<30*864e5)) return;
-  chercheJaquette(it.id,false);
+  if(!it || it.type!=='jeu' || it.cover) return;
+  const gt = mode==='serveur' && isWiiGc(it.plateforme) && !it.gtdb && !it.gtdbOff && !(it.gtdbTry && Date.now()-it.gtdbTry<864e5);
+  const web = !it.art && !it.gtdb && !it.coverOff && db.settings.jaquettesEnLigne!==false && navigator.onLine && !(it.artTry && Date.now()-it.artTry<30*864e5);
+  if(gt||web) chercheJaquette(it.id,false);
 }
-/* jaquette connue seulement par son adresse : on l'affiche si internet répond, sinon la jaquette par défaut reste */
-function upgradeCoverUrl(it){
-  if(!navigator.onLine) return;
-  probeImg(it.coverUrl,false).then(im=>{ if(!im) return; const f=$('#cv3d .front'); if(f && window.__cvItem===it) f.style.backgroundImage=`url('${it.coverUrl}')`; });
+function retirerArt(id){
+  const it=item(id); if(!it) return;
+  delete it.art; delete it.artColor; delete it.artSrc; it.coverOff=true; save(); ficheItem(id);
+}
+
+/* ================= GameTDB (Wii / GameCube) : boîtes 3D déjà rendues =================
+   Les images (dossier « cover3D » de GameTDB) et la liste de titres (wiitdb.txt) sont lues dans le dossier « donnees »
+   par serveur.ps1 : tout fonctionne hors ligne. Il faut lancer l'appli par le serveur (Demarrer-Club-JV). */
+const gtNorm=s=>norm(s||'').replace(/[^a-z0-9]+/g,' ').trim();
+let _gtList=null;
+async function gtdbList(){
+  if(_gtList) return _gtList;
+  const out=[]; if(mode!=='serveur') return (_gtList=out);
+  try{ const r=await fetch('/api/gametdb/titles'); if(r.ok){ (await r.text()).split(/\r?\n/).forEach(l=>{ const m=/^([A-Za-z0-9]{4,6}) = (.+)$/.exec(l); if(m) out.push({id:m[1], t:m[2], n:gtNorm(m[2])}); }); } }catch(e){}
+  return (_gtList=out);
+}
+function isWiiGc(plat){ const t=' '+gtNorm(plat)+' '; return / (wii|gamecube|game cube|ngc|gc) /.test(t) && !/ wii u /.test(t); }
+const GT_REGION='PFDSIXYZUHNRKQLAMBCGOTVWJE';   // préférence : Europe d'abord, puis le reste, USA/Japon en dernier
+function gtdbCandidates(list,nom){
+  const n=gtNorm(nom), toks=n.split(' ').filter(Boolean); if(!toks.length) return [];
+  const rr=e=>{ const k=GT_REGION.indexOf((e.id[3]||'').toUpperCase()); return k<0?99:k; };
+  let c=list.filter(e=>e.n===n).map(e=>({e,ex:0,d:0}));
+  if(!c.length) c=list.filter(e=>{ const w=' '+e.n+' '; return toks.every(t=>w.includes(' '+t+' ')) && !/\bdemo\b/.test(e.n); }).map(e=>({e,ex:1,d:Math.abs(e.n.length-n.length)}));
+  return c.sort((a,b)=>a.ex-b.ex||a.d-b.d||rr(a.e)-rr(b.e)).slice(0,10).map(x=>x.e);
+}
+async function findGtdb(it){
+  const list=await gtdbList(); if(!list.length) return null;
+  for(const c of gtdbCandidates(list,it.nom)){
+    const im=await probeImg('/api/gametdb/img/'+c.id+'.png',false);
+    if(im) return {gtdb:c.id, gtdbTitle:c.t};
+  }
+  return null;
+}
+function retirerGtdb(id){
+  const it=item(id); if(!it) return;
+  delete it.gtdb; delete it.gtdbTitle; it.gtdbOff=true; save(); ficheItem(id);
 }
 
 function archiver(id, v){
@@ -3282,7 +3318,7 @@ function vParams(){
     </div>
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
-    <label class="chk"><input type="checkbox" name="jaquettesEnLigne" ${S.jaquettesEnLigne!==false?'checked':''}> Chercher automatiquement les jaquettes des jeux sur internet (Libretro) quand le PC est connecté</label>
+    <label class="chk"><input type="checkbox" name="jaquettesEnLigne" ${S.jaquettesEnLigne!==false?'checked':''}> Chercher automatiquement une illustration pour les jeux sur internet (Wikipédia) quand le PC est connecté</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
   <div class="panel"><h2>💾 Sauvegarde des données</h2>

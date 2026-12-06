@@ -257,17 +257,18 @@ JAQUETTE 3D ET MODELES DE CONSOLES (Jeux & consoles)
 JEUX : jaquette en boite 3D
 - Image fournie par vous : Modifier (ou Ajouter un jeu) > « Jaquette / photo » : choisir un fichier, le glisser dans la zone,
   ou coller une image copiee (clic droit > Copier l'image, puis Ctrl+V). « Retirer » supprime l'image (et empeche la recherche automatique).
-- Recherche automatique sur internet : quand le PC est connecte, l'appli cherche la jaquette sur thumbnails.libretro.com (service
-  gratuit, sans compte) d'apres le TITRE et la PLATEFORME du jeu. Elle se lance a l'ouverture de la fiche, une seule fois par jeu
-  (nouvel essai possible au bout de 30 jours), ou a la demande avec le bouton « Chercher la jaquette ».
-  Seule l'adresse de l'image est demandee a ce site (aucune donnee du club n'est envoyee).
-  Pour la desactiver : Reglages > « Chercher automatiquement les jaquettes ... ».
-- Limites : Libretro est surtout riche pour les consoles retro (NES, SNES, N64, GameCube, Wii, PlayStation 1 a 3, Mega Drive,
-  Dreamcast, Game Boy, DS...) et le titre doit etre ecrit comme sur la boite (ex. « Super Mario World »). Pour les jeux recents
-  (Switch, PS4, PS5, Xbox One/Series) la plupart ne seront pas trouves : ajoutez l'image vous-meme.
+- Illustration automatique : quand le PC est connecte, l'appli cherche sur Wikipedia (fr.wikipedia.org / en.wikipedia.org, sans compte)
+  une image qui correspond au jeu, d'apres son TITRE et sa PLATEFORME, et la place en facade de la boite. Le titre, la plateforme
+  et le nom du club restent affiches par-dessus : ce n'est pas la vraie jaquette, mais une illustration du jeu.
+  La recherche se lance a l'ouverture de la fiche, une seule fois par jeu (nouvel essai possible au bout de 30 jours),
+  ou a la demande avec le bouton « Chercher la jaquette ».
+  Seuls le titre et la plateforme du jeu sont envoyes a Wikipedia (aucune autre donnee du club).
+  Pour la desactiver : Reglages > « Chercher automatiquement une illustration ... ».
+  L'image est copiee dans la base : elle reste visible hors ligne.
+- Limites : un jeu peu connu, ou dont le titre differe de celui de Wikipedia, n'aura pas d'illustration, et une mauvaise
+  correspondance reste possible. Le lien « la retirer » (sous la boite 3D) supprime l'illustration et empeche une nouvelle recherche ;
+  « Modifier » permet de mettre votre propre image, qui remplace alors toute la facade (vraie jaquette).
 - Sans image (ou sans internet, ou titre introuvable) : jaquette generique dessinee aux couleurs de la plateforme.
-- Quand l'image peut etre copiee, elle est enregistree dans la base (visible ensuite hors ligne). Sinon elle est seulement affichee
-  quand internet repond.
 - Images reduites (440 px max) : compter environ 20 a 40 Ko par jeu. Surveillez la taille du dossier « donnees »
   (les copies quotidiennes en contiennent chacune une version).
 
@@ -278,3 +279,15 @@ CONSOLES : modeles 3D integres
   Autre console : modele generique aux couleurs de la plateforme.
 - Si une photo a ete ajoutee a la console (Modifier), un lien « Voir ma photo » / « Voir le modele 3D » permet de basculer.
 - Ce ne sont pas les modeles officiels des fabricants (soumis a licence) mais des reproductions simplifiees.
+
+BOITES 3D GAMETDB (jeux Wii et GameCube)
+- Pour les jeux dont la plateforme est « Wii » ou « GameCube », la fiche affiche la boite 3D deja rendue de GameTDB (gametdb.com),
+  en francais quand elle existe. Elle suit la souris (legere inclinaison) ; ce n'est pas un objet qui tourne sur lui-meme.
+  Les liens sous l'image permettent de passer a la boite tournante (jaquette generique ou illustration) ou de retirer l'image.
+- Mise en place (une seule fois) : dans le dossier « donnees », mettre
+    1) wiitdb.txt (liste « code = titre », a telecharger sur la page Wii > Downloads de gametdb.com) ;
+    2) l'archive des images « cover3D » decompressee (n'importe quel sous-dossier de « donnees » convient).
+  Puis FERMER la fenetre noire du serveur et relancer Demarrer-Club-JV.bat (le serveur lit ces fichiers au demarrage).
+- Fonctionne uniquement quand l'appli est ouverte par le serveur (http://localhost:8765), hors ligne.
+- Le jeu est reconnu d'apres son titre (ex. « Mario Kart Wii », « Super Smash Bros. Melee »), de preference la version europeenne.
+  Le bouton « Chercher la jaquette » relance la recherche. Les images ne sont pas copiees dans la base (elles restent dans « donnees »).
