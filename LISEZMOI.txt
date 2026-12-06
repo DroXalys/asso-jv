@@ -279,3 +279,16 @@ OUTILS (menu "Outils", a la place de "Parametres")
 - Statistiques (saison en cours, 12 derniers mois ou depuis le debut) : nombre de locations, recettes de location, duree moyenne,
   taux de retard, occupation du parc, membres actifs, ventes ; graphiques par mois avec axe gradue (locations, recettes/depenses) ; articles les
   plus loues, membres les plus actifs, locations par plateforme et par jour, cotisations a jour, articles jamais loues.
+
+CAISSE (ouverture / fermeture)
+- Ouverture AUTOMATIQUE : quand l'appli est ouverte et qu'on entre dans le creneau de la permanence (jour et heures des Parametres),
+  la caisse s'ouvre toute seule, avec comme fond la somme conservee a la derniere fermeture. Une seule ouverture auto par jour (si on
+  a ferme la caisse, elle ne se rouvre pas). A desactiver dans Parametres (« Ouvrir la caisse automatiquement… »).
+- Ouverture MANUELLE (avant ou apres l'heure) : tuile « Ouvrir la caisse » dans « Au comptoir » du tableau de bord, ou pastille
+  « Caisse fermee / ouverte » dans la barre de navigation. On y compte le fond ; l'ecart avec la derniere fermeture est note.
+- Fermeture : tuile « Fermer la caisse » (ou la pastille). L'appli affiche le fond de depart + les especes encaissees depuis l'ouverture
+  (recettes - depenses en especes, cautions comprises) = especes theoriques ; on saisit la somme comptee, l'ecart s'affiche, et on peut
+  indiquer une somme retiree (depot en banque...). Le fond conserve pour la prochaine fois = compte - retire.
+- Si une caisse est restee ouverte (oubli), elle est refermee automatiquement a la prochaine ouverture et marquee « Non fermee ».
+- Historique de toutes les sessions : bouton « Caisse » de la page Comptabilite ou clic sur la pastille. Les ecarts de caisse sont un
+  controle : ils ne sont pas enregistres en comptabilite. Les actions de caisse apparaissent dans le Journal des actions.

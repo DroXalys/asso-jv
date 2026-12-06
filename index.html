@@ -164,6 +164,14 @@ a:hover{text-decoration:underline}
 .toggles{display:flex;gap:6px}
 .toggles .btn{flex:1;padding:6px 8px;font-size:13px}
 
+/* caisse */
+.nav #caissechip{margin-top:8px}
+#caissechip .lb{white-space:nowrap}
+#caissechip.on{color:var(--green)} #caissechip.on .lb{font-weight:700}
+body.nav-top .nav #caissechip{margin:0 0 0 6px}
+body.nav-top .nav button#caissechip .lb{display:flex!important}
+@media (max-width:1250px){ body.nav-top .nav button#caissechip .lb{display:none!important} }
+.act-badge.green{color:var(--green)}
 /* ===== Outils : sous-menu au survol + onglets + statistiques ===== */
 .navgrp{position:relative}
 .subnav{display:none;position:absolute;z-index:70;flex-direction:column;gap:2px;min-width:236px;padding:6px;left:100%;top:0;margin-left:8px;background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow),0 14px 34px rgba(0,0,0,.35)}
@@ -774,6 +782,7 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
         <button data-sv="stats" onclick="go('stats')"><span class="ic">📈</span><span class="lb">Statistiques</span></button>
         <button data-sv="params" onclick="go('params')"><span class="ic">⚙️</span><span class="lb">Paramètres</span></button>
       </div></div>
+    <button id="caissechip" class="cchip" onclick="formCaisse()"><span class="ic">💰</span><span class="lb" id="cclb">Caisse fermée</span></button>
     <button id="opchip" class="opchip" onclick="formOperateur()"><span class="ic">👤</span><span class="lb" id="oplb">Qui êtes-vous ?</span></button>
   </nav>
   <div class="clock" id="clock" onclick="go('dash')" title="Heure et ouverture du club"></div>
@@ -802,9 +811,9 @@ const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','Xbox S
 
 function defaultDb(){
   return {version:2,
-    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
+    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
-    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],seq:{loc:1,vente:1,compta:1},bureau:defaultBureau()};
+    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
 function loadLocal(){
@@ -824,6 +833,7 @@ function normalizeDb(d){
   d.locations.forEach(l=>{ if(l.verse==null) l.verse = l.paye ? (Number(l.montant)||0) : 0; if(!l.semaines) l.semaines=1;
     if(!Array.isArray(l.paiements)){ const v=Number(l.verse)||0; l.paiements = v>0 ? [{date:l.datePaiement||l.debut, montant:v, mode:l.mode||'', par:''}] : []; }
     if(!Array.isArray(l.prolongations)) l.prolongations=[]; });
+  d.caisse = Array.isArray(d.caisse)?d.caisse:[];
   d.journal = (Array.isArray(d.journal)?d.journal:[]).filter(e=>e && !/^Données mises à jour depuis un autre navigateur/.test(e.txt||''));   // message de synchronisation, pas une action
   d.compta = d.compta||[]; if(!Array.isArray(d.settings.benevoles)) d.settings.benevoles=[];
   if(!Array.isArray(d.bureau)) d.bureau = defaultBureau();
@@ -865,7 +875,7 @@ function normalizeDb(d){
    Mode « local » : le fichier index.html est ouvert directement → données dans le navigateur (secours). */
 const SERVER = location.protocol==='http:' || location.protocol==='https:';
 let mode = SERVER ? 'serveur' : 'local';
-let db = defaultDb(), rev = '', pending = false, saving = false, saveErr = false, serverDown = false, retryT = null;
+let dbReady = false, db = defaultDb(), rev = '', pending = false, saving = false, saveErr = false, serverDown = false, retryT = null;
 
 async function fetchDb(){
   const r = await fetch('/api/db', {cache:'no-store'});
@@ -1085,11 +1095,12 @@ const JMAX = 5000;
 let jT = null;
 const p2 = n => String(n).padStart(2,'0');
 function nowIso(){ const n=new Date(); return iso(n)+'T'+p2(n.getHours())+':'+p2(n.getMinutes())+':'+p2(n.getSeconds()); }
-const JCATS = ['Locations','Cautions','Paiements','Ventes','Membres','Comptabilité','Catalogue','Sécurité','Autre'];
-const JCOL = {Locations:'blue',Cautions:'violet',Paiements:'green',Ventes:'violet',Membres:'grey',Comptabilité:'orange',Catalogue:'grey',Sécurité:'red',Autre:'grey'};
+const JCATS = ['Locations','Caisse','Cautions','Paiements','Ventes','Membres','Comptabilité','Catalogue','Sécurité','Autre'];
+const JCOL = {Locations:'blue',Caisse:'orange',Cautions:'violet',Paiements:'green',Ventes:'violet',Membres:'grey',Comptabilité:'orange',Catalogue:'grey',Sécurité:'red',Autre:'grey'};
 function jCat(txt, fx){
   const t=norm(txt);
   if(/verrou|bonjour|profil|code cree|pin/.test(t)) return 'Sécurité';
+  if(/caisse/.test(t)) return 'Caisse';
   if(/^(location|retour|prolong|\d+ locations)/.test(t)) return 'Locations';
   if(/caution/.test(t)) return 'Cautions';
   if(/locat|retour|prolong/.test(t) || fx==='location' || fx==='retour') return 'Locations';
@@ -1262,7 +1273,7 @@ function render(){
   document.title = db.settings.nomAsso+' — Gestion';
   const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, journal:vJournal, stats:vStats, vitrine:vVitrine}[view];
   $('#main').innerHTML = banner() + fn() + appFoot();
-  setStatus(); updateOpChip();
+  setStatus(); updateOpChip(); updateCaisseChip();
   updateClock();
   if(view==='bureau') initBureau(); else stopBureau();
   if(!scene.timer && !scene.started){ scene.started=true; setTimeout(initScene,0); }
@@ -1280,6 +1291,7 @@ async function init(){
     db = loadLocal();
   }
   if(migratedFlag){ migratedFlag = false; save(); }
+  dbReady = true;
   render();
 }
 function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes(), compta:listCompta, vitrine:listVitrine}[view]; if(f) $('#list').innerHTML=f(); }
@@ -1324,6 +1336,7 @@ function vDash(){
         <button class="act-tile" onclick="formPicker('retour')">${retards.length?`<span class="act-badge red">${retards.length} en retard</span>`:''}<span class="act-ic">↩️</span><span class="act-tx"><b>Retour d'un article</b><small>${actives.length} location(s) en cours</small></span></button>
         <button class="act-tile" onclick="formPicker('paiement')">${impayes.length?`<span class="act-badge orange">${eur(sumImp)}</span>`:''}<span class="act-ic">💶</span><span class="act-tx"><b>Encaisser</b><small>${impayes.length} location(s) à payer</small></span></button>
         <button class="act-tile" onclick="formVente()"><span class="act-ic">🏷️</span><span class="act-tx"><b>Vendre un jeu</b><small>${nVente} jeu(x) en vente</small></span></button>
+        ${tileCaisse()}
       </div></section>
     <section class="dsec c-gestion"><h2 class="dsec-t"><i>🗂️</i> Gestion du club</h2>
       <div class="act-grid">
@@ -2218,6 +2231,113 @@ function updateClock(){
 }
 setInterval(updateClock, 1000);
 
+/* ================= Caisse : ouverture / fermeture de la caisse (espèces) ================= */
+/* Chaque session garde : le fond au départ (repris de la dernière fermeture), le cumul des espèces à l'ouverture (pour savoir
+   ce qui a été encaissé depuis), puis à la fermeture la somme comptée, l'écart et la somme retirée (dépôt en banque…). */
+const isoDT = d => iso(d)+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+const caisseOuverte = () => (db.caisse||[]).find(c=>!c.fermee);
+const especesNet = () => r2(mouvements().filter(x=>!x.horsCaisse && x.mode==='Espèces').reduce((a,x)=>a+sg(x),0));
+const caisseTheo = s => r2(num(s.fond) + especesNet() - num(s.cumul0));
+function fondReprise(){
+  const l=(db.caisse||[]).filter(c=>c.fermee).slice(-1)[0];
+  if(!l) return 0;
+  return r2(num(l.fondCompte!=null ? l.fondCompte : l.fondTheorique) - num(l.retrait));
+}
+const fhm = t => String(t).slice(11,16).replace(':','h');
+function ouvrirCaisse(o={}){
+  if(!Array.isArray(db.caisse)) db.caisse=[];
+  const old=caisseOuverte();
+  if(old){ Object.assign(old,{fermee:isoDT(nowSim()), fermeePar:'Automatique (caisse non fermée)', fondTheorique:caisseTheo(old), fondCompte:null, ecart:null, retrait:0, nonFermee:true}); }
+  const reprise=fondReprise(), fond=o.fond!=null ? r2(num(o.fond)) : reprise;
+  db.seq.caisse=(db.seq.caisse||0)+1;
+  const s={id:'C'+String(db.seq.caisse).padStart(4,'0'), ouverte:isoDT(nowSim()), par:o.auto?'Automatique':operateur(), auto:!!o.auto, fond, fondReprise:reprise, ecartOuv:r2(fond-reprise), cumul0:especesNet(), notes:(o.notes||'').trim(), fermee:null};
+  db.caisse.push(s); save(); return s;
+}
+/* Ouverture automatique : on arrive dans le créneau de permanence et la caisse n'a pas encore été ouverte aujourd'hui */
+function caisseAutoCheck(){
+  try{
+    if(!dbReady || !db || !db.settings || db.settings.caisseAuto===false || document.visibilityState!=='visible') return;
+    if(mode==='serveur' && (saving||pending||serverDown)) return;
+    const now=nowSim(), S=db.settings; if(now.getDay()!==Number(S.jourOuverture)) return;
+    const [h1,m1]=String(S.heureDebut||'12:30').split(':').map(Number), [h2,m2]=String(S.heureFin||'13:30').split(':').map(Number);
+    const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h1||0,m1||0), end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h2||0,m2||0);
+    if(now<start || now>=end) return;
+    const day=iso(now); if((db.caisse||[]).some(c=>c.ouverte.slice(0,10)===day)) return;   // déjà ouverte aujourd'hui (même si refermée depuis)
+    const s=ouvrirCaisse({auto:true});
+    toast(`💰 Caisse ouverte automatiquement (permanence de ${hmTxt(start)}) · fond repris : ${eur(s.fond)}`, false, null);
+    updateCaisseChip(); if(['dash','compta'].includes(view) && $('#modal').classList.contains('hidden')) render();
+  }catch(e){}
+}
+setInterval(caisseAutoCheck, 10000); setTimeout(caisseAutoCheck, 1500);
+function updateCaisseChip(){
+  const b=$('#caissechip'); if(!b||!db) return; const s=caisseOuverte();
+  b.classList.toggle('on',!!s);
+  const lb=$('#cclb'); if(lb) lb.textContent = s ? 'Caisse ouverte · '+fhm(s.ouverte) : 'Caisse fermée';
+  b.title = s ? `Caisse ouverte depuis ${fhm(s.ouverte)} — cliquer pour la gérer` : 'La caisse est fermée — cliquer pour l\'ouvrir';
+}
+function tileCaisse(){
+  const s=caisseOuverte(), old = s && s.ouverte.slice(0,10)!==today();
+  if(!s) return `<button class="act-tile" style="grid-column:1/-1" onclick="formOuvrirCaisse()"><span class="act-badge orange">Fermée</span><span class="act-ic">💰</span><span class="act-tx"><b>Ouvrir la caisse</b><small>Fond repris : ${eur(fondReprise())}${db.settings.caisseAuto===false?'':' · ouverture auto à l\'heure de la permanence'}</small></span></button>`;
+  return `<button class="act-tile" style="grid-column:1/-1" onclick="formFermerCaisse()"><span class="act-badge ${old?'red':'green'}">${old?'Restée ouverte !':'Ouverte'}</span><span class="act-ic">💰</span><span class="act-tx"><b>Fermer la caisse</b><small>${old?'Ouverte le '+fd(s.ouverte.slice(0,10))+' · ':''}Ouverte à ${fhm(s.ouverte)} · fond ${eur(s.fond)} · théorique ${eur(caisseTheo(s))}</small></span></button>`;
+}
+function formOuvrirCaisse(){
+  if(caisseOuverte()) return toast('La caisse est déjà ouverte', true);
+  const rep=fondReprise(), n=nowSim();
+  openModal('💰 Ouvrir la caisse', `<form id="f">
+    <p class="muted" style="margin-top:0">Ouverture le ${fd(iso(n))} à ${hmTxt(n)} (vous pouvez ouvrir avant ou après l'heure de la permanence).</p>
+    <div class="grid2"><label>Fond de caisse compté (€)<input type="number" step="0.01" min="0" name="fond" id="cfo" value="${rep}" required></label>
+    <div class="payinfo"><div>Repris de la dernière fermeture : <b>${eur(rep)}</b></div><div id="cfe" class="muted"></div></div></div>
+    <label>Remarque (facultatif)<input name="notes" placeholder="Ex. ajout de 10 € de monnaie"></label>
+    <div class="actions">${cancelBtn}<button class="btn primary">Ouvrir la caisse</button></div></form>`);
+  const upd=()=>{ const e=r2(num($('#cfo').value)-rep); $('#cfe').innerHTML = Math.abs(e)<0.005 ? 'Identique à la dernière fermeture ✓' : `<b class="amt-neg">Écart avec la dernière fermeture : ${e>0?'+':''}${eur(e)}</b>`; };
+  $('#cfo').oninput=upd; upd(); $('#cfo').select();
+  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)); const s=ouvrirCaisse({fond:d.fond,notes:d.notes});
+    toast(`💰 Caisse ouverte à ${fhm(s.ouverte)} · fond ${eur(s.fond)}${Math.abs(s.ecartOuv)>=0.005?` (écart ${s.ecartOuv>0?'+':''}${eur(s.ecartOuv)} avec la dernière fermeture)`:''}`); finish(); };
+}
+function formFermerCaisse(){
+  const s=caisseOuverte(); if(!s) return toast("La caisse n'est pas ouverte", true);
+  const encaisse=r2(especesNet()-num(s.cumul0)), theo=caisseTheo(s);
+  openModal('💰 Fermer la caisse', `<form id="f">
+    <table><tbody>
+      <tr><td>Ouverte le ${fd(s.ouverte.slice(0,10))} à ${fhm(s.ouverte)}${s.auto?' <span class="muted">(automatique)</span>':''}</td><td class="r"></td></tr>
+      <tr><td>Fond au départ</td><td class="r">${eur(s.fond)}</td></tr>
+      <tr><td>Espèces encaissées depuis l'ouverture <span class="muted">(recettes − dépenses, cautions comprises)</span></td><td class="r">${encaisse>0?'+':''}${eur(encaisse)}</td></tr>
+      <tr><td><b>Espèces théoriques en caisse</b></td><td class="r"><b>${eur(theo)}</b></td></tr></tbody></table>
+    <div class="grid2" style="margin-top:12px"><label>Espèces comptées (€)<input type="number" step="0.01" min="0" name="compte" id="ccm" required placeholder="À saisir après comptage"></label>
+    <div class="payinfo"><div id="cce" class="muted">Comptez la caisse puis saisissez la somme.</div></div></div>
+    <div class="grid2"><label>Somme retirée de la caisse (€) <span class="muted">dépôt en banque, remise au trésorier…</span><input type="number" step="0.01" min="0" name="retrait" id="crt" value="0"></label>
+    <div class="payinfo"><div>Fond conservé pour la prochaine fois : <b id="cfn">—</b></div></div></div>
+    <label>Remarque (facultatif)<input name="notes" placeholder="Ex. écart expliqué par…"></label>
+    <div class="actions">${cancelBtn}<button class="btn primary">Fermer la caisse</button></div></form>`);
+  const upd=()=>{ const v=$('#ccm').value.trim(), c=num(v), e=r2(c-theo), r=num($('#crt').value);
+    $('#cce').innerHTML = v==='' ? 'Comptez la caisse puis saisissez la somme.' : (Math.abs(e)<0.005 ? '<b class="amt-pos">Caisse juste ✓</b>' : `<b class="amt-neg">Écart : ${e>0?'+':''}${eur(e)}</b> <span class="muted">(${e>0?'excédent':'manque'})</span>`);
+    $('#cfn').textContent = v==='' ? '—' : eur(r2(c-r)); };
+  $('#ccm').oninput=upd; $('#crt').oninput=upd; $('#ccm').focus();
+  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), c=r2(num(d.compte)), r=r2(num(d.retrait));
+    if(r>c+0.004) return toast('La somme retirée dépasse la somme comptée', true);
+    const ec=r2(c-theo);
+    Object.assign(s,{fermee:isoDT(nowSim()), fermeePar:operateur(), fondTheorique:theo, fondCompte:c, ecart:ec, retrait:r, encaisse, notesFermeture:(d.notes||'').trim()});
+    save(); toast(`💰 Caisse fermée · comptée ${eur(c)}${Math.abs(ec)<0.005?' · caisse juste':` · écart ${ec>0?'+':''}${eur(ec)}`}${r>0?` · ${eur(r)} retirés`:''} · fond conservé ${eur(c-r)}`); finish(); };
+}
+function formCaisse(){
+  const s=caisseOuverte(), L=(db.caisse||[]).slice().reverse().slice(0,40);
+  const hist=L.length?`<table><thead><tr><th>Ouverture</th><th>Fermeture</th><th class="r">Fond</th><th class="r">Théorique</th><th class="r">Compté</th><th class="r">Écart</th><th class="r">Retiré</th><th>Par</th></tr></thead><tbody>${L.map(c=>`<tr><td>${fd(c.ouverte.slice(0,10))} ${fhm(c.ouverte)}${c.auto?' <span class="muted">auto</span>':''}</td>
+    <td>${c.fermee?fd(c.fermee.slice(0,10))+' '+fhm(c.fermee):badge('Ouverte','green')}</td><td class="r">${eur(c.fond)}${Math.abs(num(c.ecartOuv))>=0.005?`<br><span class="muted">${c.ecartOuv>0?'+':''}${eur(c.ecartOuv)} / reprise</span>`:''}</td>
+    <td class="r">${c.fermee?eur(c.fondTheorique):eur(caisseTheo(c))}</td><td class="r">${c.fondCompte!=null?eur(c.fondCompte):'—'}</td>
+    <td class="r">${c.ecart==null?(c.nonFermee?badge('Non fermée','red'):'—'):Math.abs(c.ecart)<0.005?'<span class="amt-pos">juste ✓</span>':`<b class="amt-neg">${c.ecart>0?'+':''}${eur(c.ecart)}</b>`}</td><td class="r">${num(c.retrait)>0?eur(c.retrait):'—'}</td><td class="muted">${esc(c.fermeePar&&c.fermee?c.fermeePar:c.par||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune session de caisse pour le moment.</p>';
+  openModal('💰 Caisse', `${s?`<div class="fiche"><div><span>État</span>${badge('Ouverte','green')}</div><div><span>Depuis</span>${fd(s.ouverte.slice(0,10))} à ${fhm(s.ouverte)}</div><div><span>Fond au départ</span>${eur(s.fond)}</div><div><span>Théorique maintenant</span><b>${eur(caisseTheo(s))}</b></div></div>
+      <div class="actions-left"><button class="btn primary" onclick="currentFiche=null;formFermerCaisse()">Fermer la caisse</button>
+      <span class="muted" style="margin-left:8px">Corriger le fond de départ :</span> <input type="number" step="0.01" min="0" id="cfx" value="${s.fond}" style="width:100px"> <button class="btn sm" onclick="corrigerFond()">Corriger</button></div>`
+      :`<div class="fiche"><div><span>État</span>${badge('Fermée','orange')}</div><div><span>Fond repris</span>${eur(fondReprise())}</div></div>
+      <div class="actions-left"><button class="btn primary" onclick="currentFiche=null;formOuvrirCaisse()">Ouvrir la caisse</button></div>`}
+    <h3>Historique des sessions</h3>${hist}
+    <p class="muted">${db.settings.caisseAuto===false?'Ouverture automatique désactivée (réglable dans Paramètres).':`La caisse s'ouvre automatiquement au début de la permanence (${JOURS[Number(db.settings.jourOuverture)]} ${esc(String(db.settings.heureDebut).replace(':','h'))}).`} L'écart de caisse n'est pas enregistré en comptabilité : c'est un contrôle.</p>`, true);
+}
+function corrigerFond(){
+  const s=caisseOuverte(); if(!s) return; const v=r2(num($('#cfx').value));
+  s.fond=v; s.ecartOuv=r2(v-num(s.fondReprise)); save(); toast(`Fond de départ corrigé : ${eur(v)}`); formCaisse();
+}
+
 /* ================= Jeux à vendre ================= */
 const stockVente = () => db.items.filter(i=>i.aVendre && !i.archive && i.type==='jeu');
 function vStockVente(sw){
@@ -2976,7 +3096,7 @@ function vCompta(){
   const modes=[...new Set([...MODES,...insC.map(x=>x.mode).filter(Boolean)])];
   const modeRows=modes.map(md=>{ const l=insC.filter(x=>x.mode===md), r=sumM(l,'recette'), d=sumM(l,'depense'); return (r||d)?`<tr><td>${esc(md)}</td><td class="r">${eur(r)}</td><td class="r">${eur(d)}</td><td class="r"><b>${eur(r2(r-d))}</b></td></tr>`:''; }).join('');
   return `<div class="head"><div><h1>Comptabilité</h1><p class="sub" style="margin:0">Recettes (locations, cotisations, ventes) reprises automatiquement · dépenses et autres recettes saisies ici</p></div>
-    <div class="head-actions"><button class="btn primary" onclick="formCompta(null,'depense')">＋ Dépense</button><button class="btn" onclick="formCompta(null,'recette')">＋ Autre recette</button><button class="btn" onclick="formCloture()">🧾 Clôture de caisse</button></div></div>
+    <div class="head-actions"><button class="btn" onclick="formCaisse()">💰 Caisse</button><button class="btn primary" onclick="formCompta(null,'depense')">＋ Dépense</button><button class="btn" onclick="formCompta(null,'recette')">＋ Autre recette</button><button class="btn" onclick="formCloture()">🧾 Clôture de caisse</button></div></div>
   <div class="toolbar"><label style="margin:0">Période <select onchange="ui.cpS=this.value;render()">${opts([...comptaSaisons(all).map(x=>[x,'Saison '+x]),['toutes','Toutes les saisons']],s)}</select></label>
     <button class="btn" onclick="printCompta()">🖨️ Imprimer le bilan</button><button class="btn" onclick="exportCSV('compta')">⬇ Export tableur (.csv)</button></div>
   <div class="stats">
@@ -3039,7 +3159,7 @@ function formTreso(){
 function formCloture(){
   openModal('🧾 Clôture de caisse', `<div class="grid3">
     <label>Journée<input type="date" id="cd" value="${today()}"></label>
-    <label>Fond de caisse au départ (€)<input type="number" step="0.01" min="0" id="cf" value="0"></label>
+    <label>Fond de caisse au départ (€)<input type="number" step="0.01" min="0" id="cf" value="${((db.caisse||[]).filter(c=>c.ouverte.slice(0,10)===today()).slice(-1)[0]||{fond:0}).fond}"></label>
     <label>Espèces comptées (€)<input type="number" step="0.01" min="0" id="cc" placeholder="À saisir après comptage"></label></div>
     <div id="cl"></div><div class="actions">${cancelBtn}</div>`, true);
   const draw=()=>{
@@ -3124,6 +3244,7 @@ function vParams(){
       <label>Cotisation club jeux vidéo (€)<input type="number" step="0.01" min="0" name="cotisClub" value="${S.cotisClub}"></label>
     </div>
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
+    <label class="chk"><input type="checkbox" name="caisseAuto" ${S.caisseAuto!==false?'checked':''}> Ouvrir la <b>caisse automatiquement</b> au début de la permanence (fond repris de la dernière fermeture)</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
@@ -3161,7 +3282,7 @@ document.addEventListener('submit', e=>{
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
     tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), cautionConsole:num(d.cautionConsole), cautionJeu:num(d.cautionJeu), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
-    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub});
+    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto});
   save(); toast('Réglages enregistrés'); render();
 });
 
@@ -3355,7 +3476,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
