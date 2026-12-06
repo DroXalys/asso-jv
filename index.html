@@ -1738,8 +1738,8 @@ function retourLoc(id){
   const l=db.locations.find(x=>x.id===id), it=item(l.itemId);
   const late = diffDays(l.finPrevue,today());
   openModal('Retour de location', `<form id="f">
-    <p>${esc(nomM(membre(l.membreId)))} rend ${it?icon(it.type)+' <b>'+esc(it.nom)+'</b>':''}<br><span class="muted">Retour prévu le ${fd(l.finPrevue)}</span>${late>0?' '+badge(late+' jour(s) de retard','red'):''}</p>
-    <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()}" required></label>
+    <p>${esc(nomM(membre(l.membreId)))} rend ${it?icon(it.type)+' <b>'+esc(it.nom)+'</b>':''}<br><span class="muted">Début le ${fd(l.debut)} · retour prévu le ${fd(l.finPrevue)}</span>${late>0?' '+badge(late+' jour(s) de retard','red'):''}</p>
+    <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<l.debut?l.debut:today()}" min="${l.debut}" required></label>
     <label>État de l'article au retour<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label></div>
     ${!l.paye?`<fieldset><legend>⚠️ Cette location n'est pas encore payée (reste ${eur(reste(l))})</legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
     ${cautionEtat(l)==='detenue'?`<fieldset><legend>💶 Caution : ${eur(l.caution.montant)} détenue</legend>
@@ -1751,7 +1751,7 @@ function retourLoc(id){
     <div class="actions">${cancelBtn}<button class="btn primary">Valider le retour</button></div></form>`);
   if($('#cact')){ const sync=()=>{ const v=$('#cact').value; $('#lret').style.display=v==='retenir'?'':'none'; $('#lmot').style.display=v==='retenir'?'':'none'; $('#lcm').style.display=v==='garder'?'none':''; }; $('#cact').onchange=sync; sync(); }
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
-    if(d.retour<l.debut) return toast('La date de retour est avant le début de la location', true);
+    if(d.retour<l.debut) return toast(`La date de retour ne peut pas être avant le début de la location (${fd(l.debut)})`, true);
     l.retour=d.retour; l.retourPar=operateur(); if(it) it.etat=d.etat;
     if(d.rq.trim()) l.notes=(l.notes?l.notes+' | ':'')+'Retour : '+d.rq.trim();
     if(d.paye){ setVerse(l,num(l.montant),today(),d.mode); }
