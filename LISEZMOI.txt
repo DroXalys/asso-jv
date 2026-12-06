@@ -1,0 +1,226 @@
+GESTION CLUB JEUX VIDÉO — MODE D'EMPLOI
+========================================
+
+CONTENU DU DOSSIER
+------------------
+  Demarrer-Club-JV.bat  → À DOUBLE-CLIQUER pour lancer l'appli
+  serveur.ps1           → petit serveur local (utilisé par le .bat, ne pas déplacer)
+  index.html            → l'application
+  donnees\base.json     → LA BASE DE DONNÉES (créée automatiquement)
+  donnees\sauvegardes\  → copies automatiques quotidiennes (60 derniers jours)
+
+DÉMARRER
+--------
+1. Double-cliquez sur « Demarrer-Club-JV.bat ».
+   Une fenêtre noire s'ouvre et l'appli s'affiche dans le navigateur.
+2. LAISSEZ LA FENÊTRE NOIRE OUVERTE pendant l'utilisation (vous pouvez la réduire).
+   La fermer arrête le serveur.
+3. L'appli est disponible dans N'IMPORTE QUEL navigateur de ce PC (Edge, Chrome,
+   Firefox…) à l'adresse :   http://localhost:8765
+   Tous les navigateurs voient les mêmes données. Si les données sont modifiées
+   dans un navigateur, les autres se mettent à jour en quelques secondes.
+
+- Aucune installation ni connexion internet n'est nécessaire (le serveur utilise
+  PowerShell, présent dans Windows).
+- Pour lancer l'appli automatiquement au démarrage du PC : appuyez sur Windows+R,
+  tapez  shell:startup  puis Entrée, et placez-y un raccourci vers Demarrer-Club-JV.bat.
+- Si Windows affiche un avertissement au premier lancement, cliquez sur
+  « Informations complémentaires » puis « Exécuter quand même ».
+
+Indicateur en bas du menu :
+  ● vert   = base partagée, tout est enregistré
+  ● rouge  = serveur arrêté : les modifications NE SONT PAS enregistrées
+             → relancez Demarrer-Club-JV.bat (l'appli réessaie toute seule)
+  ● orange = « mode local » : index.html a été ouvert directement par double-clic,
+             les données restent alors dans ce navigateur seulement.
+
+SAUVEGARDES
+-----------
+- Automatique : une copie de la base est faite chaque jour dans donnees\sauvegardes.
+- Conseillé : copiez de temps en temps tout le dossier « donnees » sur une clé USB,
+  ou utilisez Paramètres > « Exporter une copie (fichier .json) ».
+- Restaurer : Paramètres > « Restaurer une sauvegarde… » et choisissez un fichier .json
+  (un export, ou un fichier de donnees\sauvegardes).
+
+APPARENCE
+---------
+- 7 thèmes : Pro clair et Pro sombre (sobres), puis Néo-Tokyo, Sakura, Manga, Arcade 8-bit, Matsuri.
+  Bouton « 🎨 Thème » en bas du menu (change à chaque clic) ou Paramètres > Thème.
+- Menu sur le côté ou en haut : bouton « Menu » ou Paramètres > Position du menu.
+
+PREMIERS PAS
+------------
+1. Paramètres : nom du club, tarifs (location jeu / console par semaine, cotisations),
+   mois de début de saison (septembre par défaut), règles pour pouvoir louer.
+2. Jeux & consoles : ajoutez le catalogue (un seul exemplaire par article, les doublons sont refusés).
+   La référence d'un jeu = nom de sa console + un numéro (ex. « Switch 3 », « PS5 1 »), proposée
+   automatiquement. Les consoles sont numérotées « Console 1 », « Console 2 »…
+   Le n° de série éventuel se note dans les notes.
+3. Membres : créez les membres. Le n° de carte est un simple numéro (1, 2, 3… proposé
+   automatiquement) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
+   Le pseudo / gamertag peut être noté dans les notes. Cochez les cotisations payées
+   (association 6 € et/ou club JV 5 €, modifiables dans Paramètres).
+   Dans une nouvelle location, on peut retrouver un membre en tapant son n° de badge.
+4. Locations : « Nouvelle location » > choisir le membre et l'article disponible.
+   Le retour est calculé automatiquement (+7 jours). Le paiement peut être fait tout de suite
+   ou plus tard (bouton « Encaisser »). Au retour, cliquez sur « Retour ».
+
+IMPRIMER LA FICHE D'UN MEMBRE
+-----------------------------
+Membres > ouvrir la fiche > bouton « 🖨️ Imprimer / PDF ». La feuille A4 (noir et blanc, quel que
+soit le thème) contient l'identité, la situation, les cotisations, toutes les locations,
+les achats de jeux et le récapitulatif des sommes réglées. Dans la fenêtre d'impression,
+choisissez l'imprimante, ou « Enregistrer au format PDF » pour en faire un fichier.
+
+VENTES DE JEUX
+--------------
+- Menu « Ventes » (ou bouton « Vendre » sur un jeu du catalogue, ou « Vendre un jeu »
+  dans la fiche d'un membre).
+- Prix proposés : 2 € pour un jeu de console, 1 € pour un jeu PC (plateforme « PC »).
+  Modifiables dans Paramètres, et ajustables au moment de la vente.
+- L'acheteur est soit un membre du club (la vente apparaît dans sa fiche, « Achats de jeux »),
+  soit une personne extérieure (nom facultatif : la vente est quand même enregistrée).
+- Un jeu vendu sort du catalogue des locations (statut « Vendu » dans Jeux & consoles).
+  Seuls les jeux disponibles (non loués) peuvent être vendus.
+- Une vente saisie par erreur : bouton ✎ dans la liste des Ventes > « Annuler la vente »
+  (le jeu revient au catalogue).
+- Export tableur : Paramètres > Ventes (.csv).
+
+HORLOGE ET OUVERTURE DU CLUB
+----------------------------
+- L'heure s'affiche en permanence dans le menu (en haut du menu latéral, ou à droite du menu
+  du haut), avec l'état du club : « Ouvre dans 19 min » (en orange dans l'heure qui précède),
+  « Ouvert · reste 44 min » (en vert), « Ferme dans 4 min » (orange), ou la prochaine ouverture.
+- Le tableau de bord affiche un grand widget avec l'heure, le compte à rebours et une barre
+  de progression pendant l'ouverture.
+- Réglages : Paramètres > jour d'ouverture, heure d'ouverture, heure de fermeture
+  (par défaut : jeudi de 12h30 à 13h30 — à adapter).
+- L'heure affichée est celle de l'ordinateur : vérifiez qu'elle est correcte dans Windows
+  (aucune connexion internet n'est utilisée).
+
+FILTRER ET TRIER LES JEUX
+-------------------------
+Page « Jeux & consoles » :
+- Onglets Tout / Jeux / Consoles et boutons Tous / Disponibles / Loués : toujours visibles,
+  avec le nombre d'articles.
+- Bouton « ⚙️ Filtres » : statut détaillé (en retard, retirés, vendus) et plateforme.
+  Le chiffre sur le bouton indique le nombre de filtres actifs.
+- Bouton « ⇅ Trier » : nom, plateforme, référence, état, disponibilité, date d'acquisition,
+  valeur, avec « Inverser l'ordre ». Les titres de colonnes du tableau sont aussi cliquables.
+- Les filtres actifs s'affichent en puces au-dessus du tableau : cliquez sur × pour en retirer
+  un, ou sur « Tout effacer ». Un clic ailleurs (ou la touche Échap) ferme les menus.
+
+RÈGLES APPLIQUÉES
+-----------------
+- Un article loué n'apparaît plus comme disponible tant qu'il n'est pas rendu.
+- Par défaut, il faut être à jour de la cotisation association ET de la cotisation club JV
+  de la saison en cours pour louer (modifiable dans Paramètres).
+- Les retards et les impayés sont signalés sur le tableau de bord.
+
+EXPORTS
+-------
+Paramètres > exports .csv (membres, cotisations, catalogue, locations)
+à ouvrir dans Excel ou LibreOffice.
+
+TABLEAU DE BORD : ACTIONS COURANTES
+- Grandes tuiles : Nouvelle location, Retour d'un article, Encaisser, Vendre un jeu,
+  Nouveau membre, Trouver un membre, Ajouter un jeu/console, Jeux disponibles.
+- Retour et Encaisser ouvrent une liste filtrable ; la liste reste ouverte apres chaque action.
+- Trouver un membre : scannez un badge puis Entree pour ouvrir la fiche.
+- L'heure est dans la barre de navigation, juste apres Parametres (haut ou cote).
+
+LOCATION DE PLUSIEURS ARTICLES
+- Nouvelle location : choisir le membre, puis cliquer sur autant de jeux/consoles que voulu
+  (onglets Jeux / Consoles, filtre par titre ou plateforme). Le total se calcule seul ;
+  le prix de chaque ligne reste modifiable.
+- Chaque article garde sa propre ligne (retour separe). A l'encaissement, une case permet
+  de payer tout le lot d'un coup.
+
+LOCATION SUR PLUSIEURS SEMAINES ET ACOMPTES
+- Nouvelle location : choisir la duree (1 a 12 semaines). Le prix de chaque article est
+  multiplie par la duree et la date de retour est calculee.
+- "Somme encaissee aujourd'hui" : par defaut le total, a modifier librement (acompte possible).
+  Boutons "Tout payer" / "Rien". Le reste a payer est affiche et suivi (Impayes, Encaisser).
+- Encaisser : on saisit la somme recue, le reste du est mis a jour.
+
+JEUX A VENDRE
+- Page Ventes, onglet "Jeux a vendre" : liste des jeux proposes a la vente, avec prix.
+- "Mettre des jeux en vente" : choisir plusieurs jeux de l'inventaire. Un jeu a vendre n'est
+  plus propose a la location ; "Remettre en location" l'y remet (aussi depuis le catalogue ou la fiche).
+- Prix : tarif habituel (Parametres), modifiable jeu par jeu avec le bouton Prix.
+- Seuls les jeux a vendre peuvent etre vendus. Une vente annulee remet le jeu "a vendre".
+- L'onglet "Historique des ventes" garde la liste des ventes realisees.
+
+COMPAGNONS 8-BIT
+- Dans l'espace libre du menu, de petits personnages (chat, slime, robot, chevalier, mage) se
+  promenent. Cliquer sur l'un d'eux le fait sauter. Ils sautent aussi quand une action est validee.
+- Parametres > Theme > Animations : les desactiver ou choisir un seul personnage.
+- Menu en haut : la scene apparait seulement sur grand ecran (au moins 1780 px de large).
+
+PAGE LE BUREAU (ludique)
+- Cartes animees, petit compagnon sur chaque carte, clic = confettis, personnages qui courent en bas de page.
+- Mini-jeu "La course du bureau" : Espace / fleche haut / clic pour sauter. Le record est enregistre.
+- Les personnages de la page se desactivent dans Parametres > Animations (Compagnons 8-bit).
+
+STAND DU CLUB
+- Pendant les permanences (jour et heures definis dans Parametres), un petit stand apparait dans la scene
+  du menu, avec un vendeur qui reagit : vente, location, retour, paiement, nouveau membre, ajout d'article.
+- Il disparait en dehors des horaires. Il suit la case "Compagnons 8-bit" des Parametres.
+
+MODE MAINTENANCE (tests)
+- Parametres > "Mode maintenance (tests)" : simuler l'heure du club (ouvert, dernieres minutes,
+  ouverture dans 20 min, ferme) pour voir le stand, et declencher chaque reaction a la demande.
+- Aucune donnee n'est modifiee. Le mode ne concerne que la fenetre ouverte et s'arrete a la fermeture
+  du navigateur. Une banniere orange le rappelle ; "Revenir a l'heure reelle" le coupe.
+
+THEMES PIXEL JOUR / PIXEL NUIT (ARRIERE-PLAN ANIME)
+---------------------------------------------------
+Parametres > Apparence : deux themes avec decor anime en pixels.
+- Pixel Jour (clair) : ciel bleu, nuages et collines qui defilent.
+- Pixel Nuit (sombre) : etoiles qui scintillent, lune, etoiles filantes, collines.
+Des symboles (etoiles, coeurs, notes) montent doucement, comme sur la page Le bureau.
+Parametres > Animations : case "Arriere-plan anime" pour figer le decor.
+Le decor est aussi fige si le systeme demande moins d'animations, et absent a l'impression.
+
+NOUVEAUX PERSONNAGES 8 BITS
+---------------------------
+Six personnages rejoignent le chat, le slime, le robot, le chevalier et le mage :
+samoyede, ninja, voleur, petit dragon, maid et succube.
+- Ils se promenent dans le cadre du menu et sont jouables (heros) sur la page Le bureau.
+- Parametres > Animations > Personnages affiches : on peut n'en garder qu'un.
+- Logo du club : tous les personnages sont proposes dans Parametres > Logo du club.
+- Le bureau : dans la fiche d'un poste, "Ou choisir un personnage" remplace la photo
+  par le personnage choisi (sur fond aux couleurs du theme).
+
+PROLONGER UNE LOCATION
+- Bouton « ⏩ Prolonger » sur chaque location en cours (page Locations, tableau de bord, et liste « Retour d'un article »).
+- On choisit la durée en plus (1 à 52 semaines) : la nouvelle date de retour et le supplément
+  (tarif jeu / console × durée) se calculent seuls. Le supplément reste modifiable.
+- Location en retard : on choisit de compter la durée à partir d'aujourd'hui ou de la date de retour prévue.
+- Si plusieurs articles ont été loués ensemble (même lot), on peut les prolonger d'un coup.
+- Le supplément peut être encaissé tout de suite (ou en partie : le reste apparaît dans « Non payées »).
+- Le tableau indique « prolongée ×n » sous la date de retour.
+
+COMPTABILITÉ (menu 💶)
+- Recettes reprises automatiquement : locations (chaque paiement à sa date), cotisations, ventes de jeux.
+- Dépenses et autres recettes (dons, subventions…) : boutons « ＋ Dépense » et « ＋ Autre recette ».
+  Chaque ligne manuelle peut être modifiée ou supprimée avec le bouton ✎.
+- Période : une saison ou toutes les saisons. Cartes Recettes / Dépenses / Résultat / Trésorerie totale,
+  répartition par catégorie et par mode de paiement, journal filtrable (recettes, dépenses, mode, recherche).
+- « Trésorerie totale » = trésorerie de départ (à régler avec « modifier ») + toutes les recettes − toutes les dépenses.
+- Clôture de caisse : fin de permanence, on choisit la journée, on saisit le fond de caisse et les espèces
+  comptées : l'appli indique l'écart avec les espèces théoriques. C'est un contrôle, rien n'est enregistré.
+- « Imprimer le bilan » : bilan A4 de la période (ou enregistrement en PDF).
+- Export tableur : bouton de la page Comptabilité ou Paramètres > Comptabilité (.csv).
+- Le tableau de bord affiche aussi les dépenses et le résultat de la saison.
+
+QUI UTILISE L'APPLI ? (bouton 👤 dans le menu)
+- Plusieurs personnes se partagent l'ordinateur : chacune choisit son nom (ou en ajoute un) avec le bouton 👤.
+  Le nom est mémorisé jusqu'à la fermeture du navigateur, et redemandé à l'ouverture suivante.
+- Il est noté sur les paiements, prolongations, retours, cotisations saisies, ventes et lignes de comptabilité
+  (colonne « Saisi par » de la page Comptabilité). Le petit « × » retire un nom de la liste.
+
+REMARQUE SUR LES PAIEMENTS ANCIENS
+- Les paiements de locations enregistrés avant cette mise à jour sont repris dans la comptabilité avec leur
+  dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
+  et signé séparément.

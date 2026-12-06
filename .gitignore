@@ -1,0 +1,7 @@
+# Donnees personnelles du club (membres, telephones...) : ne jamais versionner
+donnees/
+
+# Sauvegardes et fichiers temporaires
+*.bak
+*.tmp
+index.avant-compta.html
