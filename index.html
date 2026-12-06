@@ -164,6 +164,7 @@ a:hover{text-decoration:underline}
 .toggles{display:flex;gap:6px}
 .toggles .btn{flex:1;padding:6px 8px;font-size:13px}
 
+body.enclocked .side{display:none!important}
 /* caisse */
 .nav #caissechip{margin-top:8px}
 #caissechip .lb{white-space:nowrap}
@@ -817,6 +818,11 @@ function defaultDb(){
     membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
+async function loadLocalAsync(){
+  try{ const raw=localStorage.getItem(KEY); if(raw) return normalizeDb(await encObj(raw)); }
+  catch(e){ alert('Erreur de lecture des données enregistrées : '+e.message); }
+  return defaultDb();
+}
 function loadLocal(){
   try{
     const raw = localStorage.getItem(KEY);
@@ -878,26 +884,132 @@ const SERVER = location.protocol==='http:' || location.protocol==='https:';
 let mode = SERVER ? 'serveur' : 'local';
 let dbReady = false, db = defaultDb(), rev = '', pending = false, saving = false, saveErr = false, serverDown = false, retryT = null;
 
+/* ================= Chiffrement de la base (AES-256-GCM, clé dérivée d'un mot de passe par PBKDF2) ================= */
+/* Quand il est activé, base.json, les copies quotidiennes et les exports ne contiennent que du texte chiffré. Le mot de passe n'est
+   jamais enregistré : seule la clé dérivée reste dans la session du navigateur (effacée à la fermeture de l'onglet). */
+const ENC = {key:null, salt:null, saltB:'', iter:600000, raw:'', ask:null};
+const b64 = u8 => { let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+const encIs = txt => /^\s*\{\s*"enc"\s*:\s*1\b/.test(txt);
+async function encDerive(pw, salt, iter){
+  const base=await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, true, ['encrypt','decrypt']);
+}
+async function encSet(key, salt, iter){
+  ENC.key=key; ENC.salt=salt; ENC.saltB=b64(salt); ENC.iter=iter; ENC.raw=b64(new Uint8Array(await crypto.subtle.exportKey('raw',key)));
+  try{ sessionStorage.setItem('assojv_k', JSON.stringify({salt:ENC.saltB, iter, k:ENC.raw})); }catch(e){}
+}
+function encClear(){ ENC.key=null; ENC.salt=null; ENC.saltB=''; ENC.raw=''; try{ sessionStorage.removeItem('assojv_k'); }catch(e){} }
+async function encPack(obj, indent){      // objet -> texte à écrire (chiffré si activé)
+  const plain = JSON.stringify(obj, null, ENC.key ? 0 : indent);
+  if(!ENC.key) return plain;
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv}, ENC.key, new TextEncoder().encode(plain)));
+  return JSON.stringify({enc:1, kdf:'PBKDF2-SHA256', iter:ENC.iter, salt:ENC.saltB, iv:b64(iv), data:b64(ct)});
+}
+async function encOpen(env, key){ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)}, key, unb64(env.data)); return JSON.parse(new TextDecoder().decode(pt)); }
+async function encUnpack(txt){            // texte lu -> objet ; lève 'ENC_LOCKED' si le mot de passe est nécessaire
+  if(!encIs(txt)) return JSON.parse(txt);
+  const env=JSON.parse(txt);
+  if(!subtleOK()) throw new Error('Ce navigateur ne permet pas le chiffrement (ouvrez l\'appli via http://localhost:8765)');
+  if(!ENC.key || ENC.saltB!==env.salt){
+    ENC.key=null;
+    try{ const c=JSON.parse(sessionStorage.getItem('assojv_k')||'null');
+      if(c && c.salt===env.salt) await encSet(await crypto.subtle.importKey('raw',unb64(c.k),'AES-GCM',true,['encrypt','decrypt']), unb64(env.salt), env.iter); }catch(e){}
+    if(!ENC.key) throw new Error('ENC_LOCKED');
+  }
+  try{ return await encOpen(env, ENC.key); }catch(e){ encClear(); throw new Error('ENC_LOCKED'); }
+}
+async function encObj(txt){               // comme encUnpack, mais demande le mot de passe si besoin
+  try{ return await encUnpack(txt); }
+  catch(e){ if(e.message!=='ENC_LOCKED') throw e; return encPrompt(txt); }
+}
+function encPrompt(txt){
+  if(ENC.ask) return ENC.ask;
+  const env=JSON.parse(txt); document.body.classList.add('enclocked');
+  ENC.ask=new Promise(resolve=>{
+    $('#main').innerHTML=`<div class="splash panel">${logoHtml()}<h1>🔐 Base chiffrée</h1><p>Saisissez le mot de passe du club pour ouvrir les données.</p>
+      <form id="encf" style="max-width:340px;margin:0 auto"><input type="password" id="encpw" autocomplete="current-password" placeholder="Mot de passe" required style="margin-bottom:8px">
+      <div id="encerr" style="color:var(--red);font-weight:700;min-height:22px"></div><button class="btn primary">Déverrouiller</button></form></div>`;
+    $('#encpw').focus();
+    $('#encf').onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector('button'); btn.disabled=true; $('#encerr').textContent='';
+      try{ const salt=unb64(env.salt), key=await encDerive($('#encpw').value, salt, env.iter), obj=await encOpen(env,key); await encSet(key,salt,env.iter);
+        document.body.classList.remove('enclocked'); ENC.ask=null; resolve(obj); }
+      catch(err){ $('#encerr').textContent='Mot de passe incorrect.'; btn.disabled=false; $('#encpw').select(); } };
+  });
+  return ENC.ask;
+}
+let lsChain = Promise.resolve();
+const encSaved = async () => { for(let i=0;i<100 && (pending||saving);i++) await new Promise(r=>setTimeout(r,100)); };
+async function encPwOk(pw){ try{ const k=await encDerive(pw, ENC.salt, ENC.iter); return b64(new Uint8Array(await crypto.subtle.exportKey('raw',k)))===ENC.raw; }catch(e){ return false; } }
+function pwForm(title, intro, fields, okLabel, onOk){
+  openModal(title, `<form id="f"><p style="margin-top:0">${intro}</p>${fields.map(([n,l,ph])=>`<label>${l}<input type="password" name="${n}" placeholder="${ph||''}" autocomplete="${n==='cur'?'current-password':'new-password'}" required></label>`).join('')}
+    <div id="pwmsg" class="muted" style="min-height:20px"></div><div class="actions">${cancelBtn}<button class="btn primary">${okLabel}</button></div></form>`);
+  $('#f').onsubmit=async e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), btn=e.target.querySelector('.btn.primary'); btn.disabled=true;
+    const err=await onOk(d); if(err){ $('#pwmsg').innerHTML=`<b class="amt-neg">${esc(err)}</b>`; btn.disabled=false; } };
+}
+function formChiffrer(){
+  if(ENC.key) return;
+  if(!subtleOK()) return toast("Chiffrement indisponible dans ce navigateur : ouvrez l'appli via http://localhost:8765", true);
+  pwForm('🔐 Activer le chiffrement de la base', `Choisissez un <b>mot de passe du club</b> (8 caractères minimum). Il sera demandé à l'ouverture de l'application.<br><b class="amt-neg">Il n'est enregistré nulle part : s'il est perdu, les données sont définitivement irrécupérables.</b> Notez-le en lieu sûr (coffre, président).`,
+    [['p1','Mot de passe'],['p2','Confirmer le mot de passe']], 'Chiffrer la base', async d=>{
+      if(d.p1.length<8) return 'Le mot de passe doit comporter au moins 8 caractères.'; if(d.p1!==d.p2) return 'Les deux mots de passe ne sont pas identiques.';
+      const salt=crypto.getRandomValues(new Uint8Array(16)); await encSet(await encDerive(d.p1,salt,ENC.iter), salt, ENC.iter);
+      save(); toast('🔐 Base chiffrée : le mot de passe sera demandé à la prochaine ouverture'); finish();
+      if(mode==='serveur') setTimeout(encPurgeOffer, 400);
+    });
+}
+async function encPurgeOffer(){
+  await encSaved();
+  if(!confirm("Les anciennes copies de sauvegarde (dossier donnees\\sauvegardes et base.json.bak) sont encore lisibles en clair.\n\nLes supprimer maintenant ? (La base actuelle est déjà chiffrée. Pensez à avoir une copie USB si vous voulez conserver l'historique.)")) return;
+  try{ const r=await fetch('/api/purge-backups',{method:'POST'}); if(!r.ok) throw new Error('HTTP '+r.status); toast(`🗑 ${(await r.text()).trim()} ancienne(s) copie(s) en clair supprimée(s)`); }
+  catch(e){ toast("Suppression impossible (serveur) : supprimez ces fichiers à la main", true); }
+}
+function formChangerMdp(){
+  if(!ENC.key) return;
+  pwForm('🔐 Changer le mot de passe', `Les nouvelles données seront chiffrées avec le nouveau mot de passe. Les autres navigateurs ouverts le demanderont.`,
+    [['cur','Mot de passe actuel'],['p1','Nouveau mot de passe'],['p2','Confirmer le nouveau mot de passe']], 'Changer le mot de passe', async d=>{
+      if(!await encPwOk(d.cur)) return 'Mot de passe actuel incorrect.'; if(d.p1.length<8) return 'Le nouveau mot de passe doit comporter au moins 8 caractères.'; if(d.p1!==d.p2) return 'Les deux nouveaux mots de passe ne sont pas identiques.';
+      const salt=crypto.getRandomValues(new Uint8Array(16)); await encSet(await encDerive(d.p1,salt,ENC.iter), salt, ENC.iter);
+      save(); toast('🔐 Mot de passe changé (les anciennes copies restent ouvrables avec l\'ancien mot de passe)'); finish();
+    });
+}
+function formDechiffrer(){
+  if(!ENC.key) return;
+  pwForm('🔓 Désactiver le chiffrement', `La base sera de nouveau enregistrée <b>en clair</b> (lisible par n'importe qui ayant accès au dossier).`, [['cur','Mot de passe actuel']], 'Désactiver le chiffrement', async d=>{
+    if(!await encPwOk(d.cur)) return 'Mot de passe incorrect.'; encClear(); save(); toast('🔓 Chiffrement désactivé : la base est de nouveau en clair'); finish(); });
+}
+function panelChiffrement(){
+  const on=!!ENC.key;
+  return `<div class="panel"><h2>🔐 Chiffrement de la base</h2>
+    ${on?`<p>✅ <b>Activé.</b> Le fichier <b>donnees\\base.json</b>, ses copies quotidiennes et les exports <b>.json</b> sont chiffrés (AES-256) : sans le mot de passe du club, ils sont illisibles.</p>
+      <div class="actions-left"><button class="btn" onclick="formChangerMdp()">Changer le mot de passe</button><button class="btn danger" onclick="formDechiffrer()">Désactiver</button>${mode==='serveur'?`<button class="btn" onclick="encPurgeOffer()" title="Supprime les anciennes copies restées en clair">🗑 Supprimer les anciennes copies en clair</button>`:''}</div>`
+    :`<p>⚠️ <b>Non activé</b> : les données (noms, téléphones, emails, dates de naissance…) sont enregistrées <b>en clair</b> dans ${mode==='serveur'?'<b>donnees\\base.json</b>':'ce navigateur'}. Activez le chiffrement pour qu'elles soient illisibles sans mot de passe, y compris sur les copies et la clé USB.</p>
+      <div class="actions-left"><button class="btn primary" onclick="formChiffrer()">🔐 Activer le chiffrement</button></div>`}
+    <p class="muted" style="margin-bottom:0">Le mot de passe est demandé à chaque ouverture de l'application (une fois par onglet). Il n'est jamais enregistré : <b>s'il est perdu, les données sont irrécupérables</b>. Les codes PIN des profils sont déjà stockés sous forme d'empreinte (hash). Les fichiers CSV (exports, archives du journal) ne sont pas chiffrés.</p></div>`;
+}
+
 async function fetchDb(){
   const r = await fetch('/api/db', {cache:'no-store'});
   if(!r.ok) throw new Error('HTTP '+r.status);
   rev = r.headers.get('X-Rev') || '';
   const txt = await r.text();
-  db = txt.trim() ? normalizeDb(JSON.parse(txt)) : defaultDb();
+  db = txt.trim() ? normalizeDb(await encObj(txt)) : defaultDb();
   serverDown = false;
 }
 function save(){
   if(mode!=='serveur'){
-    try{ localStorage.setItem(KEY, JSON.stringify(db)); }
-    catch(e){ alert("Impossible d'enregistrer les données : "+e.message); }
+    if(ENC.ask) return;
+    lsChain = lsChain.then(()=>encPack(db)).then(t=>localStorage.setItem(KEY,t)).catch(e=>alert("Impossible d'enregistrer les données : "+e.message));
     applyLook(); return;
   }
+  if(ENC.ask) return;
   pending = true; applyLook(); flush();
 }
 async function flush(){
   if(saving || !pending) return;
   saving = true; pending = false; setStatus();
-  const body = JSON.stringify(db, null, 1);
+  const body = await encPack(db, 1);
   try{
     const r = await fetch('/api/db', {method:'PUT', headers:{'Content-Type':'application/json; charset=utf-8','X-Base-Rev':rev}, body});
     if(r.status===409){ saving=false; return conflict(); }
@@ -928,7 +1040,7 @@ function setStatus(){
 }
 /* Détecte les modifications faites depuis un autre navigateur */
 async function checkRemote(){
-  if(mode!=='serveur' || saving || pending) return;
+  if(mode!=='serveur' || saving || pending || ENC.ask) return;
   try{
     const r = await fetch('/api/rev', {cache:'no-store'}); const v = (await r.text()).trim();
     if(serverDown){ serverDown=false; setStatus(); }
@@ -1562,6 +1674,7 @@ let view = 'dash';
 const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
+  if(ENC.ask) return;
   const vr=estVerrouille(); document.body.classList.toggle('verrou',vr);
   if(vr) view='vitrine'; else if(view==='vitrine') view='dash';
   document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('active', b.dataset.v===view || (b.dataset.v==='outils' && ['journal','stats','import','params'].includes(view))));
@@ -1586,7 +1699,7 @@ async function init(){
       serverDown = true; setStatus(); return;
     }
   } else {
-    db = loadLocal();
+    db = await loadLocalAsync();
   }
   if(migratedFlag){ migratedFlag = false; save(); }
   dbReady = true;
@@ -3546,6 +3659,7 @@ function vParams(){
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
+  ${panelChiffrement()}
   <div class="panel"><h2>💾 Sauvegarde des données</h2>
     ${mode==='serveur'
       ? `<p>✅ Les données sont enregistrées dans le fichier <b>donnees\\base.json</b> du dossier de l'appli : elles sont accessibles depuis <b>n'importe quel navigateur</b> de ce PC à l'adresse <b>http://localhost:8765</b>.<br>
@@ -3589,17 +3703,21 @@ function download(name, content, mime){
   a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
 }
-function exportJSON(){
+async function exportJSON(){
   db.settings.lastExport=today(); save();
-  download(`sauvegarde-club-jv-${today()}.json`, JSON.stringify(db,null,1), 'application/json');
+  download(`sauvegarde-club-jv-${today()}${ENC.key?'-chiffree':''}.json`, await encPack(db,1), 'application/json');
   toast('Sauvegarde téléchargée — copiez-la sur une clé USB'); render();
 }
 function importJSON(input){
   const file=input.files[0]; if(!file) return;
   const r=new FileReader();
-  r.onload=()=>{
+  r.onload=async()=>{
     try{
-      const d=JSON.parse(r.result);
+      let d;
+      if(encIs(r.result)){   // sauvegarde chiffrée : demander son mot de passe
+        const env=JSON.parse(r.result), pw=prompt('Cette sauvegarde est chiffrée. Mot de passe du club :'); if(pw===null){ input.value=''; return; }
+        try{ d=await encOpen(env, await encDerive(pw, unb64(env.salt), env.iter)); }catch(e){ throw new Error('mot de passe incorrect'); }
+      } else d=JSON.parse(r.result);
       if(!Array.isArray(d.membres)||!Array.isArray(d.items)||!Array.isArray(d.locations)) throw new Error('fichier non reconnu');
       if(!confirm(`Restaurer cette sauvegarde ?\n${d.membres.length} membres, ${d.items.length} articles, ${d.locations.length} locations.\n\nATTENTION : les données actuelles seront remplacées.`)) return;
       const look={theme:db.settings.theme,nav:db.settings.nav}; db=normalizeDb(d); Object.assign(db.settings,look); save(); toast('Sauvegarde restaurée'); render();
@@ -3774,7 +3892,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formChangerMdp','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });

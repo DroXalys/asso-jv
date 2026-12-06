@@ -310,3 +310,14 @@ IMPORT DE DONNEES (menu Outils > Import de donnees) - passer du papier a l'appli
   du papier sont enregistres (statuts « a jour », cautions detenues...) mais ne gonflent ni le bilan ni la caisse. A decocher pour un import
   de donnees que l'on veut voir apparaitre dans la comptabilite.
 - Bouton « Sauvegarder avant d'importer » : telecharge une copie complete des donnees (conseille). L'import est note dans le Journal des actions.
+
+
+CHIFFREMENT DE LA BASE (Outils > Parametres > Chiffrement de la base)
+- Active : base.json, les copies quotidiennes et les exports .json sont chiffres (AES-256). Sans le mot de passe du club, ils sont illisibles.
+- Le mot de passe est demande a l'ouverture de l'appli (une fois par onglet). Il n'est enregistre nulle part.
+- ATTENTION : mot de passe perdu = donnees definitivement irrecuperables. Notez-le en lieu sur (president, coffre).
+- Apres activation, l'appli propose de supprimer les anciennes copies restees en clair (dossier donnees\sauvegardes et base.json.bak).
+- Redemarrez le serveur (fermez la fenetre noire, relancez) pour charger la nouvelle version de serveur.ps1.
+- Les exports CSV et les archives du journal ne sont PAS chiffres.
+- Les codes PIN des profils sont deja stockes sous forme d'empreinte (hash).
+- Le chiffrement exige http://localhost:8765 (ou le mode serveur) : un fichier ouvert directement peut ne pas le permettre selon le navigateur.
