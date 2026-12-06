@@ -12,6 +12,7 @@ $IndexFile    = Join-Path $Root 'index.html'
 $DataDir      = Join-Path $Root 'donnees'
 $BackupDir    = Join-Path $DataDir 'sauvegardes'
 $DbFile       = Join-Path $DataDir 'base.json'
+$JournalDir   = Join-Path $DataDir 'journal-archives'
 $KeepBackups  = 60
 $Url          = "http://localhost:$Port/"
 
@@ -81,6 +82,7 @@ Write-Host "   (a ouvrir dans n'importe quel navigateur de ce PC)"
 Write-Host ""
 Write-Host "   Base de donnees    : $DbFile"
 Write-Host "   Copies automatiques: $BackupDir"
+Write-Host "   Archives du journal: $JournalDir"
 Write-Host ""
 Write-Host "   >>> LAISSEZ CETTE FENETRE OUVERTE (vous pouvez la reduire)." -ForegroundColor Yellow
 Write-Host "   >>> Fermez-la pour arreter le serveur."
@@ -125,6 +127,23 @@ while ($listener.IsListening) {
           Send-Text $res 200 $script:Rev
           Write-Host ((Get-Date -Format 'HH:mm:ss') + '  modifications enregistrees') -ForegroundColor DarkGray
         }
+      }
+    }
+    elseif ($method -eq 'POST' -and $path -eq '/api/journal-archive') {
+      # Copie CSV du journal des actions, faite automatiquement avant qu'on le vide (le nom est choisi ici, jamais par le navigateur)
+      $ms = New-Object System.IO.MemoryStream
+      $req.InputStream.CopyTo($ms)
+      $bytes = $ms.ToArray()
+      if ($bytes.Length -eq 0 -or $bytes.Length -gt 20000000) {
+        Send-Text $res 400 'Donnees invalides'
+      } else {
+        New-Item -ItemType Directory -Force -Path $JournalDir | Out-Null
+        $base = 'journal-' + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')
+        $name = $base + '.csv'; $n = 1
+        while (Test-Path -LiteralPath (Join-Path $JournalDir $name)) { $name = $base + '-' + $n + '.csv'; $n++ }
+        [System.IO.File]::WriteAllBytes((Join-Path $JournalDir $name), $bytes)
+        Send-Text $res 200 $name
+        Write-Host ((Get-Date -Format 'HH:mm:ss') + '  journal archive : ' + $name) -ForegroundColor DarkGray
       }
     }
     elseif ($path -eq '/favicon.ico') {

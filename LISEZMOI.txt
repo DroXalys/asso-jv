@@ -265,3 +265,17 @@ CAUTIONS
   (especes en caisse, cloture de caisse) mais pas dans le bilan, ni dans la tresorerie. Seule la somme retenue pour dommages est
   comptee en recette (« Retenues sur caution »). La tuile « Cautions detenues » affiche ce que le club doit encore rendre.
 - Export locations (.csv) : colonnes caution (montant, etat, dates, retenue).
+
+OUTILS (menu "Outils", a la place de "Parametres")
+- Passer la souris sur "Outils" ouvre un sous-menu : Journal des actions, Statistiques, Parametres (en dernier). Un clic sur "Outils"
+  ouvre le journal ; des onglets en haut des trois pages permettent aussi de passer de l'une a l'autre.
+- Journal des actions : chaque action reussie (location, retour, paiement, caution, vente, membre, comptabilite, catalogue,
+  connexion/verrouillage) est notee avec la date, l'heure, l'utilisateur identifie et le detail. Filtres : recherche, type,
+  utilisateur, periode. Export CSV et bouton "Vider". Les 5000 dernieres actions sont conservees (dans la sauvegarde).
+  Avant de vider le journal, une copie CSV COMPLETE est enregistree automatiquement dans donnees\journal-archives (nom avec la
+  date et l'heure) ; si cette copie echoue, le journal n'est pas vide. Sans le serveur (fichier ouvert directement), la copie est
+  telechargee automatiquement (dossier Telechargements). Ces archives ne sont jamais effacees par l'appli.
+  Le journal commence a partir de cette mise a jour : l'historique deja existant n'y figure pas.
+- Statistiques (saison en cours, 12 derniers mois ou depuis le debut) : nombre de locations, recettes de location, duree moyenne,
+  taux de retard, occupation du parc, membres actifs, ventes ; graphiques par mois avec axe gradue (locations, recettes/depenses) ; articles les
+  plus loues, membres les plus actifs, locations par plateforme et par jour, cotisations a jour, articles jamais loues.
