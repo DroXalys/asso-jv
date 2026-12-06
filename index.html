@@ -712,6 +712,8 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
 .cv3d-stage.grab{cursor:grabbing}
 .cv3d-float{transform-style:preserve-3d;animation:cvfloat 4.2s ease-in-out infinite}
 @keyframes cvfloat{0%,100%{transform:translateY(-7px)}50%{transform:translateY(9px)}}
+.cv3d-float.glf{width:100%;height:100%}
+.cvgl{display:block;width:100%;height:100%}
 .cv3d{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:scale(var(--z,1)) rotateX(var(--rx,-8deg)) rotateY(var(--ry,-28deg))}
 .cv3d .cf{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .cv3d .front{inset:0;transform:translateZ(calc(var(--d)/2));background-size:cover;background-position:center;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 2px 0 4px rgba(255,255,255,.18),inset -2px 0 5px rgba(0,0,0,.28)}
@@ -1425,7 +1427,7 @@ function formItem(id, type, dest0){
   const showCov = () => { const pv=$('#cvprev'); pv.style.backgroundImage = cov ? `url('${cov.cover}')` : ''; pv.textContent = cov ? '' : icon(type); $('#cvx').style.display = cov ? '' : 'none'; };
   const setCov = f => readCover(f, c => { cov=c; showCov(); });
   $('#cvfile').onchange = e => setCov(e.target.files[0]);
-  $('#cvx').onclick = () => { cov=null; showCov(); };
+  let covRemoved=false; $('#cvx').onclick = () => { cov=null; covRemoved=true; showCov(); };
   $('#f').addEventListener('paste', e => { const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type)); if(f){ e.preventDefault(); setCov(f); } });
   const dz=$('#cvdrop'); ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('over'); })); ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.remove('over'); }));
   dz.addEventListener('drop', e => setCov(e.dataTransfer.files[0]));
@@ -1447,7 +1449,7 @@ function formItem(id, type, dest0){
     if(it){
       if(vente && locActive(it.id)) return toast('Ce jeu est actuellement loué : attendez son retour avant de le mettre en vente', true);
       Object.assign(it, fields);
-      if(cov) Object.assign(it, cov); else { delete it.cover; delete it.coverAR; delete it.coverColor; }
+      if(cov){ Object.assign(it, cov); delete it.coverUrl; delete it.coverSrc; delete it.coverOff; } else if(covRemoved || !it.coverUrl){ delete it.cover; delete it.coverColor; delete it.coverUrl; delete it.coverSrc; if(covRemoved){ delete it.coverAR; it.coverOff=true; } }
       if(canDest && type==='jeu'){ it.aVendre = vente; if(pv!=null) it.prixVente=pv; else delete it.prixVente; }
       save(); toast('Article modifié'); return finish(); }
     const nid=cleanItemId(d.id); if(!nid) return toast('Référence invalide', true);
@@ -1477,6 +1479,7 @@ function ficheItem(id){
       ${vendable(it)?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');formVente(null,null,'${esc(id)}')">🏷️ Vendre (${eur(prixVente(it))})</button><button class="btn" onclick="toggleVente('${esc(id)}',false,true)">↩ Remettre en location</button><button class="btn" onclick="currentFiche=()=>ficheItem('${esc(id)}');prixItem('${esc(id)}')">Prix de vente</button>`:''}
       ${it.type==='jeu'&&!it.vendu&&!it.archive&&!l&&!it.aVendre?`<button class="btn" onclick="toggleVente('${esc(id)}',true,true)">🏷️ Mettre en vente</button>`:''}
       ${l?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');retourLoc('${l.id}')">Enregistrer le retour</button>`:''}
+      ${it.type==='jeu'&&!it.cover&&!it.coverUrl&&libSystems(it.plateforme).length?`<button class="btn" onclick="chercheJaquette('${esc(id)}',true)">🌐 Chercher la jaquette</button>`:''}
       <button class="btn" onclick="currentFiche=()=>ficheItem('${esc(id)}');formItem('${esc(id)}')">Modifier</button>
       ${it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${esc(id)}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${esc(id)}',true)">Retirer du catalogue</button>`}
       ${!locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${esc(id)}')">Supprimer</button>`:''}
@@ -1485,7 +1488,7 @@ function ficheItem(id){
     ${it.vendu&&vente(it.vendu)?`<h3>Vente</h3>${tableVentes([vente(it.vendu)],'',{})}`:''}
     <h3>Historique des locations (${locs.length})</h3>${tableLocs(locs,'Jamais loué.',true)}
   `, true);
-  currentFiche=null; init3d();
+  currentFiche=null; window.__cvItem=it; init3d(); autoCover(it);
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheItem(id); },true));
 }
 /* ================= Jaquette 3D (fiche d'un jeu / d'une console) ================= */
@@ -1516,8 +1519,17 @@ function coverSvg(it, ar){
   </svg>`;
   return 'data:image/svg+xml;base64,'+b64(svg);
 }
+const cvPhoto={};   // consoles : true = afficher la photo fournie plutôt que le modèle 3D
+function cvToggle(id){ cvPhoto[id]=!cvPhoto[id]; ficheItem(id); }
+function viewerGL(it){
+  return `<div class="cv3d-stage" id="cvs" title="Glissez pour tourner">
+    <div class="cv3d-float glf"><canvas id="cvgl" class="cvgl"></canvas></div><div class="cv3d-shadow"></div></div>
+    <div class="cv3d-ctrl" id="cvc"><button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="cvspin">▶ Rotation auto</button></div>
+    <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer<br>Modèle 3D intégré à l'appli${it.cover?` · <a onclick="cvToggle('${esc(it.id)}')">Voir ma photo</a>`:''}</p>`;
+}
 function viewer3d(it){
-  const isC=it.type==='console', ar=it.cover?(it.coverAR||0.75):(isC?1.35:0.76);
+  if(it.type==='console' && glOK() && !(cvPhoto[it.id]&&it.cover)) return viewerGL(it);
+  const isC=it.type==='console', ar=(it.cover||it.coverUrl)?(it.coverAR||0.75):(isC?1.35:0.76);
   const maxW=isC?290:220, maxH=isC?230:300;
   let h=maxH, w=maxH*ar; if(w>maxW){ w=maxW; h=maxW/ar; }
   w=Math.round(w); h=Math.round(h);
@@ -1529,17 +1541,19 @@ function viewer3d(it){
       <div class="cf left"><span>${esc(it.nom)}</span></div><div class="cf right"></div><div class="cf top"></div><div class="cf bottom"></div>
     </div></div><div class="cv3d-shadow"></div></div>
     <div class="cv3d-ctrl" id="cvc"><button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="cvspin">▶ Rotation auto</button></div>
-    <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${it.cover?'':'<br>Jaquette générique : ajoutez une image avec « Modifier »'}</p>`;
+    <p class="muted cv3d-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${it.cover||it.coverUrl?'':'<br>Jaquette générique : ajoutez une image avec « Modifier »'}${isC&&it.cover&&glOK()?` · <a onclick="cvToggle('${esc(it.id)}')">Voir le modèle 3D</a>`:''}</p>`;
 }
 function init3d(){
-  const st=$('#cvs'), el=$('#cv3d'); if(!st||!el) return;
-  const S={rx:-8, ry:-28, vy:0, z:1, drag:false, spin:false, lx:0, ly:0}; let target=null;
+  const st=$('#cvs'), glc=$('#cvgl'), el=glc||$('#cv3d'); if(!st||!el) return;
+  let R=null, RY0=-28, RX0=-8;
+  if(glc){ const mk=window.__cvItem||{}; const [k,v]=consoleModelOf(mk); R=makeGL(glc,k,v); if(!R){ $('#cvs').innerHTML='<p class="muted" style="padding:20px">Affichage 3D indisponible sur ce navigateur.</p>'; return; } RY0=R.ry0; RX0=-14; }
+  const S={rx:RX0, ry:RY0, vy:0, z:1, drag:false, spin:false, lx:0, ly:0}; let target=null;
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-  const apply=()=>{ el.style.setProperty('--rx',S.rx+'deg'); el.style.setProperty('--ry',S.ry+'deg'); el.style.setProperty('--z',S.z);
+  const apply=()=>{ if(R){ R.draw(S.rx,S.ry,S.z); return; } el.style.setProperty('--rx',S.rx+'deg'); el.style.setProperty('--ry',S.ry+'deg'); el.style.setProperty('--z',S.z);
     el.style.setProperty('--sx', (50+Math.sin(S.ry*Math.PI/180)*70+S.rx*0.9)+'%'); };
   const setSpin=v=>{ S.spin=v; const b=$('#cvspin'); if(b) b.textContent=v?'⏸ Arrêter':'▶ Rotation auto'; };
   const loop=()=>{
-    if(!document.body.contains(el) || $('#modal').classList.contains('hidden')) return;
+    if(!document.body.contains(el) || $('#modal').classList.contains('hidden')){ if(R) R.dispose(); return; }
     if(!S.drag){
       if(target!=null){ const dl=target-S.ry; S.ry+=dl*0.14; if(Math.abs(dl)<0.25){ S.ry=target; target=null; } }
       else if(S.spin){ S.ry+=0.9; }
@@ -1552,28 +1566,365 @@ function init3d(){
   const up=()=>{ S.drag=false; st.classList.remove('grab'); };
   st.addEventListener('pointerup',up); st.addEventListener('pointercancel',up);
   st.addEventListener('wheel',e=>{ e.preventDefault(); S.z=clamp(S.z*(e.deltaY<0?1.08:0.92),0.6,1.6); },{passive:false});
-  st.addEventListener('dblclick',()=>{ setSpin(false); S.vy=0; S.rx=-8; S.z=1; target=-28+360*Math.round((S.ry+28)/360); });
+  st.addEventListener('dblclick',()=>{ setSpin(false); S.vy=0; S.rx=RX0; S.z=1; target=RY0+360*Math.round((S.ry-RY0)/360); });
   $('#cvc').onclick=e=>{ const a=e.target.closest('button'); if(!a) return; const k=a.dataset.a; S.vy=0;
     if(k==='spin') return setSpin(!S.spin);
-    setSpin(false); S.rx=-8;
+    setSpin(false); S.rx=RX0;
     if(k==='l') target=Math.round(S.ry/90)*90-90; else if(k==='r') target=Math.round(S.ry/90)*90+90; else if(k==='flip') target=Math.round(S.ry/180)*180+180; };
   window.__cv3d=S;  // utile pour les tests
   apply(); requestAnimationFrame(loop);
 }
 /* Lecture d'une image de jaquette : réduite (≈440 px), couleur dominante calculée pour les tranches */
+function coverFromImage(im){
+  const k=Math.min(1,440/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)), w=Math.max(1,Math.round((im.naturalWidth||im.width)*k)), h=Math.max(1,Math.round((im.naturalHeight||im.height)*k));
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
+  const t=document.createElement('canvas'); t.width=t.height=16; const tx=t.getContext('2d'); tx.drawImage(c,0,0,16,16);
+  const px=tx.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;
+  for(let i=0;i<px.length;i+=4){ const m=(px[i]+px[i+1]+px[i+2])/3; if(m>235||m<20) continue; r+=px[i]; g+=px[i+1]; b+=px[i+2]; n++; }
+  return {cover:c.toDataURL('image/jpeg',0.8), coverAR:+(w/h).toFixed(4), coverColor:n?`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`:'#4b5563'};
+}
 function readCover(file, cb){
   if(!file) return;
   if(!/^image\//.test(file.type)) return toast('Ce fichier n\'est pas une image', true);
   const fr=new FileReader();
-  fr.onload=()=>{ const im=new Image(); im.onload=()=>{
-      const k=Math.min(1,440/Math.max(im.width,im.height)), w=Math.max(1,Math.round(im.width*k)), h=Math.max(1,Math.round(im.height*k));
-      const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
-      const t=document.createElement('canvas'); t.width=t.height=16; const tx=t.getContext('2d'); tx.drawImage(c,0,0,16,16);
-      const px=tx.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;
-      for(let i=0;i<px.length;i+=4){ const m=(px[i]+px[i+1]+px[i+2])/3; if(m>235||m<20) continue; r+=px[i]; g+=px[i+1]; b+=px[i+2]; n++; }
-      cb({cover:c.toDataURL('image/jpeg',0.8), coverAR:+(w/h).toFixed(4), coverColor:n?`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`:'#4b5563'});
-    }; im.onerror=()=>toast('Image illisible', true); im.src=fr.result; };
+  fr.onload=()=>{ const im=new Image(); im.onload=()=>cb(coverFromImage(im)); im.onerror=()=>toast('Image illisible', true); im.src=fr.result; };
   fr.readAsDataURL(file);
+}
+
+/* ================= Modèles 3D de consoles (WebGL intégré, fonctionne hors ligne) ================= */
+const GLM={
+  mul(a,b){ const o=new Array(16); for(let c=0;c<4;c++)for(let r=0;r<4;r++){ let s=0; for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k]; o[c*4+r]=s; } return o; },
+  rx(a){ const c=Math.cos(a),s=Math.sin(a); return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]; },
+  ry(a){ const c=Math.cos(a),s=Math.sin(a); return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]; },
+  rz(a){ const c=Math.cos(a),s=Math.sin(a); return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]; },
+  tr(x,y,z){ return [1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]; },
+  persp(f,asp,n,fa){ return [f/asp,0,0,0, 0,f,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]; }
+};
+/* --- géométries (position + normale + indices) --- */
+function gRBox(w,h,d,r,K){
+  K=K||4; r=Math.max(0.04,Math.min(r,w/2-0.01,h/2-0.01,d/2-0.01)); const H=[w/2,h/2,d/2];
+  const co=hh=>{ const a=[]; for(let i=0;i<=K;i++) a.push(-hh+r*(1-Math.cos(i/K*Math.PI/2))); for(let i=K;i>=0;i--) a.push(hh-r*(1-Math.cos(i/K*Math.PI/2))); return a; };
+  const C=H.map(co), P=[],N=[],I=[];
+  for(let a=0;a<3;a++) for(const s of [-1,1]){
+    const u=(a+1)%3, v=(a+2)%3, cu=C[u], cv=C[v], base=P.length/3;
+    for(let j=0;j<cv.length;j++) for(let i=0;i<cu.length;i++){
+      const p=[0,0,0]; p[a]=s*H[a]; p[u]=cu[i]; p[v]=cv[j];
+      const q=p.map((x,k)=>Math.max(-H[k]+r,Math.min(H[k]-r,x))), dd=p.map((x,k)=>x-q[k]), L=Math.hypot(dd[0],dd[1],dd[2])||1;
+      const n=dd.map(x=>x/L); P.push(q[0]+n[0]*r,q[1]+n[1]*r,q[2]+n[2]*r); N.push(n[0],n[1],n[2]);
+    }
+    const W=cu.length; for(let j=0;j<cv.length-1;j++) for(let i=0;i<W-1;i++){ const k=base+j*W+i; I.push(k,k+1,k+W, k+1,k+W+1,k+W); }
+  }
+  return {P,N,I};
+}
+function gCyl(r,h,seg,rTop){
+  seg=seg||32; rTop=rTop==null?r:rTop; const P=[],N=[],I=[], ny=(r-rTop)/h;
+  for(let i=0;i<=seg;i++){ const a=i/seg*Math.PI*2, c=Math.cos(a), s=Math.sin(a), L=Math.hypot(1,ny);
+    P.push(c*r,-h/2,s*r, c*rTop,h/2,s*rTop); N.push(c/L,ny/L,s/L, c/L,ny/L,s/L); }
+  for(let i=0;i<seg;i++){ const k=i*2; I.push(k,k+1,k+2, k+1,k+3,k+2); }
+  for(const t of [1,-1]){ const b=P.length/3, y=t*h/2, rr=t>0?rTop:r; P.push(0,y,0); N.push(0,t,0);
+    for(let i=0;i<=seg;i++){ const a=i/seg*Math.PI*2; P.push(Math.cos(a)*rr,y,Math.sin(a)*rr); N.push(0,t,0); }
+    for(let i=0;i<seg;i++) I.push(b,b+1+i,b+2+i); }
+  return {P,N,I};
+}
+function gSph(rx,ry,rz,seg){
+  seg=seg||18; const P=[],N=[],I=[];
+  for(let j=0;j<=seg;j++){ const t=j/seg*Math.PI; for(let i=0;i<=seg*2;i++){ const a=i/(seg*2)*Math.PI*2, x=Math.sin(t)*Math.cos(a), y=Math.cos(t), z=Math.sin(t)*Math.sin(a);
+    P.push(x*rx,y*ry,z*rz); const n=[x/rx,y/ry,z/rz], L=Math.hypot(n[0],n[1],n[2])||1; N.push(n[0]/L,n[1]/L,n[2]/L); } }
+  const W=seg*2+1; for(let j=0;j<seg;j++) for(let i=0;i<seg*2;i++){ const k=j*W+i; I.push(k,k+1,k+W, k+1,k+W+1,k+W); }
+  return {P,N,I};
+}
+/* --- petites fabriques de pièces : dimensions en cm, repère Y vers le haut, face avant vers +Z --- */
+const _P=(g,pos,col,o)=>{ o=o||{}; return {g,pos,col,rot:o.rot||[0,0,0],sh:o.sh==null?40:o.sh,sp:o.sp==null?0.5:o.sp,em:o.em||0}; };
+const bx=(w,h,d,r,pos,col,o)=>_P(gRBox(w,h,d,r),pos,col,o);
+const cy=(r,h,pos,col,o)=>_P(gCyl(r,h,o&&o.seg,o&&o.rTop),pos,col,o);
+const sp=(rx,ry,rz,pos,col,o)=>_P(gSph(rx,ry,rz),pos,col,o);
+const D90=[90,0,0];   // cylindre couché : axe vers l'avant (Z)
+const GLOSS={sh:90,sp:0.9}, MATTE={sh:14,sp:0.15};
+const CONSOLE_MODELS={
+  switch:{r:13.6, ry0:-18, build(v){ const A=v&&v.a||'#00c3e3', B=v&&v.b||'#ff4554'; return [
+    bx(17.3,10.2,1.4,0.5,[0,0,0],'#17181c',GLOSS),
+    bx(15.6,9.0,0.12,0.3,[0,0,0.72],'#06070b',{sh:120,sp:1}),
+    bx(14.8,8.3,0.06,0.15,[0,0,0.79],'#1f3a78',{em:0.55,sh:120,sp:1}),
+    bx(14.8,3.2,0.05,0.15,[0,2.55,0.83],'#3b66c4',{em:0.6}),
+    bx(3.7,10.2,1.4,0.7,[-10.55,0,0],A,GLOSS), bx(3.7,10.2,1.4,0.7,[10.55,0,0],B,GLOSS),
+    cy(1.0,0.6,[-10.55,2.6,0.95],'#25262b',{rot:D90,sh:60}), cy(0.55,0.2,[-10.55,2.6,1.3],'#111',{rot:D90}),
+    cy(1.0,0.6,[10.55,-1.9,0.95],'#25262b',{rot:D90,sh:60}), cy(0.55,0.2,[10.55,-1.9,1.3],'#111',{rot:D90}),
+    sp(0.42,0.42,0.3,[10.55,3.55,0.8],'#e9e9ec',GLOSS), sp(0.42,0.42,0.3,[10.55,1.7,0.8],'#e9e9ec',GLOSS), sp(0.42,0.42,0.3,[9.65,2.62,0.8],'#e9e9ec',GLOSS), sp(0.42,0.42,0.3,[11.45,2.62,0.8],'#e9e9ec',GLOSS),
+    bx(0.8,0.8,0.3,0.15,[-10.55,-1.4,0.8],'#e9e9ec',GLOSS), bx(0.8,0.8,0.3,0.15,[-10.55,-3.0,0.8],'#e9e9ec',GLOSS), bx(0.8,0.8,0.3,0.15,[-11.35,-2.2,0.8],'#e9e9ec',GLOSS), bx(0.8,0.8,0.3,0.15,[-9.75,-2.2,0.8],'#e9e9ec',GLOSS),
+    bx(0.9,0.2,0.2,0.08,[-9.2,4.7,0.75],'#e9e9ec'), bx(0.9,0.2,0.2,0.08,[9.2,4.7,0.75],'#e9e9ec'), bx(0.2,0.9,0.2,0.08,[9.2,4.7,0.75],'#e9e9ec'),
+    bx(3.7,0.25,1.45,0.1,[-10.55,4.9,0],'#101114'), bx(3.7,0.25,1.45,0.1,[10.55,4.9,0],'#101114')
+  ]; }},
+  ps5:{r:21, ry0:-60, build(){ return [
+    bx(5.8,36.5,25,0.6,[0,0,0],'#0b0c10',GLOSS),
+    bx(2.5,39,26.4,1.2,[-4.1,0,0],'#f4f6fa',{sh:55,sp:0.7}), bx(2.5,39,26.4,1.2,[4.1,0,0],'#f4f6fa',{sh:55,sp:0.7}),
+    bx(0.12,33,22,0.05,[-2.9,0,0],'#2f7bff',{em:0.9}), bx(0.12,33,22,0.05,[2.9,0,0],'#2f7bff',{em:0.9}),
+    bx(1.9,0.5,1.5,0.1,[0,16.3,12.7],'#15171d',GLOSS),
+    bx(12.5,1.4,27,0.6,[0,-20.2,0],'#e3e6ec',{sh:40,sp:0.5}),
+    cy(0.55,0.3,[0,-5,12.6],'#1c1e25',{rot:D90})
+  ]; }},
+  ps4:{r:21, ry0:-32, build(){ return [
+    bx(27.5,2.9,30,0.6,[0,1.45,0],'#191a1f',{sh:70,sp:0.6}), bx(26.5,2.5,29,0.6,[0,-1.45,0],'#0c0d11',GLOSS),
+    bx(11,0.14,0.14,0.05,[-3,0.1,15.05],'#2f7bff',{em:0.9}),
+    bx(5,0.3,0.1,0.1,[8.5,1.2,15.05],'#050507',GLOSS), bx(1,0.4,0.1,0.1,[-12,-1.2,15.05],'#050507')
+  ]; }},
+  ps3:{r:22, ry0:-30, build(){ return [
+    bx(29,9.8,27.5,2.2,[0,0,0],'#08080b',{sh:110,sp:1}),
+    bx(10,0.3,18,0.1,[-5,4.9,0.5],'#16171d',GLOSS), bx(6,0.4,0.2,0.1,[8,0,13.8],'#c9ccd2',GLOSS),
+    sp(0.5,0.5,0.25,[11.5,-2.5,13.8],'#9fa4ad',GLOSS)
+  ]; }},
+  ps2:{r:19, ry0:-30, build(){ return [
+    bx(30,7.8,18,1.0,[0,0,0],'#101216',{sh:70,sp:0.6}),
+    bx(12,0.25,13,0.2,[-5,3.9,0],'#1b1d24',GLOSS), bx(7.5,0.5,0.15,0.1,[-6,0.8,9.05],'#05060a',GLOSS),
+    cy(0.7,0.3,[9,2.2,9.05],'#2a63ff',{rot:D90,em:0.5}), cy(0.55,0.3,[11.5,-0.5,9.05],'#6b6e75',{rot:D90}),
+    bx(2,0.9,0.3,0.1,[11.5,-2.2,9.05],'#c7cad0',GLOSS)
+  ]; }},
+  ps1:{r:19, ry0:-30, build(){ return [
+    bx(27,4.3,26,0.8,[0,-0.9,0],'#a9abb0',{sh:35,sp:0.4}),
+    bx(27,2.6,26,0.8,[0,2.1,0],'#b9bbc0',{sh:35,sp:0.4}),
+    cy(7.4,1.0,[-3,3.7,-1],'#71737a',{sh:50,sp:0.5}), cy(1.5,1.2,[-3,4,-1],'#52545a',{sh:30}),
+    bx(3.6,0.9,0.6,0.2,[9.5,2.2,13.1],'#5d5f66',MATTE), cy(0.9,0.5,[-10,0,13.05],'#33353a',{rot:D90}),
+    bx(5.5,0.4,0.3,0.1,[7,-1.5,13.05],'#4a4c52'), bx(5.5,0.4,0.3,0.1,[7,-2.4,13.05],'#4a4c52')
+  ]; }},
+  xseries:{r:19, ry0:-35, build(){ return [
+    bx(15.1,30.1,15.1,0.6,[0,0,0],'#0a0a0b',{sh:45,sp:0.5}),
+    cy(7.2,0.25,[0,15.1,0],'#050505',{sh:90,sp:0.8}), cy(7.0,0.18,[0,15.2,0],'#0f3f12',{em:0.3,seg:48}),
+    cy(5.6,0.2,[0,15.3,0],'#050505',{seg:48}), cy(2.4,0.22,[0,15.4,0],'#16a34a',{em:0.9}),
+    cy(0.9,0.25,[3.8,10,7.55],'#14171b',{rot:D90,sh:100,sp:1}), bx(4.2,0.12,0.15,0.05,[-2.3,10,7.55],'#222'),
+    cy(0.5,0.2,[0,-13.5,7.55],'#16a34a',{rot:D90,em:0.8}),
+    bx(15.6,0.8,15.6,0.3,[0,-15.3,0],'#161718',MATTE)
+  ]; }},
+  xone:{r:22, ry0:-30, build(){ return [
+    bx(33,6.2,27.5,0.5,[0,-0.9,0],'#101113',{sh:60,sp:0.6}), bx(33,2.1,27.5,0.5,[0,3.2,0],'#050506',GLOSS),
+    bx(11,0.15,0.15,0.05,[-8,2.4,13.9],'#3cc02a',{em:0.8}),
+    cy(0.8,0.25,[-12.6,-0.5,13.8],'#e4e6ea',{rot:D90,em:0.35}), bx(11,0.45,0.12,0.1,[4,-0.6,13.8],'#050506',GLOSS)
+  ]; }},
+  x360:{r:22, ry0:-32, build(){ return [
+    bx(31,8.2,26,1.5,[0,0,0],'#ecedf0',{sh:60,sp:0.6}),
+    bx(31.4,0.2,26.4,0.2,[0,-0.5,0],'#bfc2c8'),
+    bx(12,0.35,3,0.1,[-6.5,-3,13.05],'#8e9299',MATTE),
+    cy(1.35,0.4,[11.5,1.8,13.0],'#cfd2d8',{rot:D90,sh:80,sp:0.9}), cy(0.85,0.45,[11.5,1.8,13.1],'#7ed957',{rot:D90,em:0.8}),
+    bx(7.5,0.5,0.3,0.1,[-4,1.5,13.05],'#101114',GLOSS)
+  ]; }},
+  gamecube:{r:12, ry0:-32, build(){ return [
+    bx(15,11,16,1.3,[0,0,0],'#5a47a8',{sh:90,sp:0.85}),
+    cy(5.4,0.25,[0,5.6,-0.3],'#c9c9d3',{sh:80,sp:0.8}), cy(2.4,0.3,[0,5.8,-0.3],'#2e2750',{sh:80,sp:0.8}),
+    bx(6,1.3,1.8,0.5,[0,5.6,-7.2],'#483a8d',GLOSS),
+    bx(3.2,0.7,0.2,0.1,[-4,3.6,8.05],'#2a2255',MATTE), bx(3.2,0.7,0.2,0.1,[0,3.6,8.05],'#2a2255',MATTE), bx(3.2,0.7,0.2,0.1,[4,3.6,8.05],'#2a2255',MATTE),
+    cy(0.5,0.2,[-5,4.2,8.05],'#33ff77',{rot:D90,em:0.9})
+  ]; }},
+  wii:{r:13, ry0:-60, build(){ return [
+    bx(4.4,21.5,20.5,1.0,[0,0,0],'#f4f5f7',{sh:70,sp:0.7}),
+    bx(4.5,0.7,15,0.1,[0,3.5,0],'#7fd4ff',{em:0.9}), bx(4.45,0.3,18,0.1,[0,0,0],'#d5d7dc'),
+    cy(0.5,0.3,[0,-6,10.3],'#9aa0a8',{rot:D90}), bx(5.2,0.5,21,0.2,[0,-11.2,0],'#dfe1e5'),
+    bx(0.3,0.6,2.2,0.1,[2.2,-3.5,6],'#c7cad0')
+  ]; }},
+  wiiu:{r:17, ry0:-32, build(){ return [
+    bx(17.3,4.6,26.9,1.2,[0,0,0],'#0c0d11',{sh:100,sp:0.9}), bx(17.4,0.3,27,0.4,[0,-2.2,0],'#2a2d36'),
+    bx(0.12,0.12,12,0.05,[0,2.3,0],'#3b82f6',{em:0.7}), cy(0.55,0.2,[6.5,0,13.5],'#4ade80',{rot:D90,em:0.7})
+  ]; }},
+  n64:{r:17, ry0:-30, build(){ return [
+    bx(26,6.6,19,0.8,[0,-0.3,0],'#575960',{sh:30,sp:0.35}),
+    bx(10,1.6,10,0.4,[0,3.7,-3.5],'#3b3d43',MATTE),
+    bx(6.8,5.2,1.6,0.3,[0,5.4,-3.5],'#74767d',{sh:50,sp:0.5}), bx(4.4,2.2,0.15,0.05,[0,5.9,-2.65],'#c9c9ce'),
+    bx(2.8,1.4,0.3,0.1,[-9.2,-2.4,9.5],'#2a2b30'), bx(2.8,1.4,0.3,0.1,[-3.1,-2.4,9.5],'#2a2b30'), bx(2.8,1.4,0.3,0.1,[3.1,-2.4,9.5],'#2a2b30'), bx(2.8,1.4,0.3,0.1,[9.2,-2.4,9.5],'#2a2b30'),
+    bx(2.8,1.3,0.9,0.3,[-6,3.4,5.5],'#c93c31',GLOSS), bx(1.6,1.3,0.9,0.3,[6.5,3.4,5.5],'#2e2f35')
+  ]; }},
+  snes:{r:15, ry0:-30, build(){ return [
+    bx(22.5,5.2,20.5,0.8,[0,-0.7,0],'#c9cbce',{sh:30,sp:0.35}), bx(22.2,1.6,20.2,0.8,[0,2.8,0],'#d3d5d8',{sh:30,sp:0.35}),
+    bx(9,0.4,10.5,0.3,[0,3.6,-3.5],'#7d7f86',MATTE), bx(7.6,0.2,2.4,0.15,[0,3.8,-5.5],'#222328'),
+    bx(5,0.8,0.15,0.1,[-6,2.8,10.15],'#8d6bc2'), bx(2.4,0.9,0.5,0.3,[6.2,3.4,6.5],'#8c8e95',GLOSS), bx(2.4,0.9,0.5,0.3,[9,3.4,6.5],'#8c8e95',GLOSS),
+    bx(2.3,0.6,0.15,0.1,[-8.5,-1.4,10.3],'#2a2b30'), bx(2.3,0.6,0.15,0.1,[8.5,-1.4,10.3],'#2a2b30')
+  ]; }},
+  nes:{r:17, ry0:-30, build(){ return [
+    bx(25.8,4.4,25.6,0.5,[0,2.4,0],'#c3c3bc',{sh:25,sp:0.3}), bx(25.8,4.6,25.6,0.5,[0,-2.2,0],'#1d1d20',MATTE),
+    bx(14.4,4,0.5,0.2,[-1,-0.2,12.9],'#2d2d31',{sh:50}), bx(25.9,0.35,25.7,0.1,[0,0.2,0],'#b6382c'),
+    bx(2.4,0.35,0.5,0.1,[-8,2.4,12.9],'#d0302a',GLOSS), bx(2.4,0.35,0.5,0.1,[9,2.4,12.9],'#d0302a',GLOSS),
+    bx(3.2,1,0.15,0.1,[-8.5,3.6,12.8],'#444'), bx(6,0.15,12,0.1,[2,4.7,-3],'#98988f')
+  ]; }},
+  megadrive:{r:18, ry0:-30, build(){ return [
+    bx(27,5.4,22.5,1.0,[0,0,0],'#0c0d10',{sh:80,sp:0.7}),
+    cy(8.6,0.5,[-1,2.8,2],'#1a1b20',{sh:90,sp:0.8}), cy(8.1,0.2,[-1,3.1,2],'#08090c',{sh:100,sp:1}), cy(3,0.25,[-1,3.2,2],'#c9ccd2',{sh:80,sp:0.9}),
+    bx(7.4,0.7,5,0.2,[5,3.2,-8],'#16171c'), bx(6.5,0.15,0.15,0.1,[-8,0.2,11.3],'#a8abb2'), bx(1,0.4,0.3,0.1,[9.5,1.3,11.3],'#3a3d44')
+  ]; }},
+  dreamcast:{r:15, ry0:-30, build(){ return [
+    bx(19,7.5,19.5,1.2,[0,0,0],'#e7e8ec',{sh:80,sp:0.8}),
+    cy(6.8,0.25,[0,3.8,1],'#d0d1d6',{sh:90,sp:0.9}), cy(2.2,0.3,[0,4,1],'#f26a22',{em:0.55}), bx(4.5,1,0.3,0.15,[-3.5,-0.5,9.8],'#cfd1d6'),
+    bx(2.4,0.8,0.3,0.1,[-6.5,-2.4,9.8],'#9ea1a8'), bx(2.4,0.8,0.3,0.1,[-2.2,-2.4,9.8],'#9ea1a8'), bx(2.4,0.8,0.3,0.1,[2.2,-2.4,9.8],'#9ea1a8'), bx(2.4,0.8,0.3,0.1,[6.5,-2.4,9.8],'#9ea1a8')
+  ]; }},
+  gameboy:{r:10, ry0:-22, build(){ return [
+    bx(9,14.8,3.2,0.7,[0,0,0],'#c6c5b8',{sh:30,sp:0.35}),
+    bx(7.5,6.6,0.25,0.35,[0,3.1,1.62],'#5b5c66',{sh:60}), bx(5.4,4.6,0.12,0.1,[0,3.2,1.78],'#9bbc0f',{em:0.45}),
+    bx(2.6,0.75,0.35,0.2,[-2.4,-2.2,1.6],'#25262b',{sh:50}), bx(0.75,2.6,0.35,0.2,[-2.4,-2.2,1.6],'#25262b',{sh:50}),
+    sp(0.85,0.85,0.35,[3.1,-2.7,1.6],'#8e1d58',GLOSS), sp(0.85,0.85,0.35,[1.4,-1.8,1.6],'#8e1d58',GLOSS),
+    bx(1.5,0.4,0.25,0.15,[-0.8,-5.2,1.6],'#7c7d86'), bx(1.5,0.4,0.25,0.15,[1.3,-5.2,1.6],'#7c7d86'),
+    bx(0.25,2.2,0.2,0.1,[2.8,-6.2,1.55],'#85867f'), bx(0.25,2.2,0.2,0.1,[3.4,-6.2,1.55],'#85867f'), bx(0.25,2.2,0.2,0.1,[4.0,-6.2,1.55],'#85867f')
+  ]; }},
+  ds:{r:13, ry0:-20, build(v){ const c=v&&v.c||'#c8cbd2'; return [
+    bx(13.3,8.4,0.9,0.5,[0,4.9,0.1],c,{sh:60,sp:0.7,rot:[-8,0,0]}), bx(10.6,7.0,0.1,0.2,[0,5.0,0.62],'#0a0b0f',{sh:100,sp:1,rot:[-8,0,0]}), bx(8.3,6.2,0.06,0.1,[0,5.0,0.7],'#3a6fd1',{em:0.5,rot:[-8,0,0]}),
+    bx(13.3,8.4,0.9,0.5,[0,-4.9,0],c,{sh:60,sp:0.7}), bx(8.3,6.2,0.06,0.1,[0,-4.4,0.5],'#2f5bb0',{em:0.45}),
+    bx(10.6,0.02,0.02,0.01,[0,0,0.5],'#000'), cy(0.55,13.4,[0,0.05,0.2],'#9ea1a8',{rot:[0,0,90],sh:60}),
+    sp(0.55,0.55,0.3,[5.4,-4.9,0.5],'#e9e9ec',GLOSS), sp(0.45,0.45,0.28,[6.2,-5.7,0.5],'#e9e9ec',GLOSS), sp(0.45,0.45,0.28,[4.6,-5.7,0.5],'#e9e9ec',GLOSS), sp(0.45,0.45,0.28,[5.4,-6.6,0.5],'#e9e9ec',GLOSS),
+    bx(2.0,0.5,0.25,0.1,[-5.4,-5.0,0.5],'#25262b'), bx(0.5,2.0,0.25,0.1,[-5.4,-5.0,0.5],'#25262b')
+  ]; }},
+  pc:{r:30, ry0:-45, build(){ return [
+    bx(20,43,45,0.8,[0,0,0],'#121317',{sh:60,sp:0.6}), bx(0.3,38,40,0.5,[10.1,0,0],'#1a2335',{sh:120,sp:1,em:0.15}),
+    bx(0.2,6,0.3,0.1,[0,15,22.6],'#0a0a0c'), bx(10,0.2,0.2,0.05,[0,12,22.6],'#3b82f6',{em:0.9}), cy(0.9,0.3,[0,-17,22.6],'#2a2c33',{rot:D90,sh:90,sp:0.8}),
+    cy(7,0.5,[-0.1,-5,22.7],'#1d1f25',{rot:D90,sh:80})
+  ]; }},
+  generic:{r:17, ry0:-30, build(v){ const c=v&&v.c||'#374151'; return [
+    bx(28,6.5,24,0.9,[0,0,0],c,{sh:60,sp:0.6}), bx(28.2,1.2,24.2,0.5,[0,2.9,0],'#0d0e12',GLOSS),
+    bx(12,0.6,0.2,0.15,[0,0.6,12.05],'#050507',GLOSS), cy(0.6,0.25,[10.5,-1.8,12.05],'#7cf29a',{rot:D90,em:0.8}),
+    bx(5,0.4,0.2,0.1,[-9,-1.8,12.05],'#1b1d23')
+  ]; }}
+};
+/* Quel modèle pour cette console ? (d'après le nom + la plateforme saisis) */
+function consoleModelOf(it){
+  const t=' '+norm((it.plateforme||'')+' '+(it.nom||'')).replace(/[^a-z0-9]+/g,' ')+' ';
+  const has=re=>re.test(t), V={};
+  if(has(/ (switch|nintendo switch)( oled| lite| 2)? /)){ if(has(/ oled /)) { V.a='#ff4554'; V.b='#00c3e3'; } return ['switch',V]; }
+  if(has(/ (ps5|playstation 5|play station 5) /)) return ['ps5'];
+  if(has(/ (ps4|playstation 4|play station 4) /)) return ['ps4'];
+  if(has(/ (ps3|playstation 3|play station 3) /)) return ['ps3'];
+  if(has(/ (ps2|playstation 2|play station 2) /)) return ['ps2'];
+  if(has(/ (ps1|psx|psone|ps one|playstation|play station) /)) return ['ps1'];
+  if(has(/ xbox series /)) return ['xseries'];
+  if(has(/ xbox one /)) return ['xone'];
+  if(has(/ xbox 360 /)) return ['x360'];
+  if(has(/ (game ?cube|gamecube|ngc) /)) return ['gamecube'];
+  if(has(/ wii u /)) return ['wiiu'];
+  if(has(/ wii /)) return ['wii'];
+  if(has(/ (n64|nintendo 64) /)) return ['n64'];
+  if(has(/ (snes|super nintendo|super nes|super famicom) /)) return ['snes'];
+  if(has(/ (nes|nintendo entertainment system|famicom) /)) return ['nes'];
+  if(has(/ (mega ?drive|megadrive|genesis) /)) return ['megadrive'];
+  if(has(/ dreamcast /)) return ['dreamcast'];
+  if(has(/ (game ?boy|gameboy|gb|gbc|gba) /)) return ['gameboy'];
+  if(has(/ 3ds /)) return ['ds',{c:'#2d6fd6'}];
+  if(has(/ (nds|ds|ds lite|dsi|nintendo ds) /)) return ['ds',{c:'#d9dce2'}];
+  if(has(/ (pc|ordinateur|tour|tower|gaming) /)) return ['pc'];
+  return ['generic',{c:platColor(it.plateforme)}];
+}
+let _glOK=null;
+function glOK(){ if(_glOK===null){ try{ const c=document.createElement('canvas'); _glOK=!!(c.getContext('webgl')||c.getContext('experimental-webgl')); }catch(e){ _glOK=false; } } return _glOK; }
+function makeGL(cv, key, variant){
+  const M=CONSOLE_MODELS[key]||CONSOLE_MODELS.generic, parts=M.build(variant);
+  const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false})||cv.getContext('experimental-webgl');
+  if(!gl) return null;
+  const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
+  const pr=gl.createProgram();
+  gl.attachShader(pr,sh(gl.VERTEX_SHADER,`attribute vec3 aP;attribute vec3 aN;uniform mat4 uVP;uniform mat4 uM;uniform mat3 uNm;varying vec3 vN;varying vec3 vW;
+    void main(){ vec4 w=uM*vec4(aP,1.0); vW=w.xyz; vN=uNm*aN; gl_Position=uVP*w; }`));
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec3 vN;varying vec3 vW;uniform vec3 uCol;uniform float uSh;uniform float uSp;uniform float uEm;uniform vec3 uEye;
+    void main(){
+      vec3 n=normalize(vN); vec3 v=normalize(uEye-vW);
+      vec3 l1=normalize(vec3(-0.45,0.85,0.8)); vec3 l2=normalize(vec3(0.9,0.15,0.35)); vec3 l3=normalize(vec3(0.0,-0.7,-0.5));
+      float d1=max(dot(n,l1),0.0); float d2=max(dot(n,l2),0.0)*0.38; float d3=max(dot(n,l3),0.0)*0.2;
+      vec3 amb=mix(vec3(0.22,0.21,0.24),vec3(0.50,0.52,0.58),n.y*0.5+0.5);
+      vec3 c=uCol*(amb+vec3(1.0,0.97,0.92)*d1*0.85+vec3(0.6,0.7,1.0)*d2+vec3(0.5,0.55,0.7)*d3);
+      float s=pow(max(dot(n,normalize(l1+v)),0.0),uSh)*uSp; float s2=pow(max(dot(n,normalize(l2+v)),0.0),uSh)*uSp*0.4;
+      float fr=pow(1.0-max(dot(n,v),0.0),3.0)*uSp*0.3;
+      c+=vec3(s+s2)+vec3(fr)*vec3(0.7,0.8,1.0);
+      c=mix(c,uCol*1.15,uEm);
+      gl_FragColor=vec4(pow(c,vec3(0.9)),1.0); }`));
+  gl.linkProgram(pr); gl.useProgram(pr);
+  const L=n=>gl.getUniformLocation(pr,n), aP=gl.getAttribLocation(pr,'aP'), aN=gl.getAttribLocation(pr,'aN');
+  const hex=h=>{ const m=/^#?(..)(..)(..)$/.exec(h)||[0,'80','80','80']; return [parseInt(m[1],16)/255,parseInt(m[2],16)/255,parseInt(m[3],16)/255]; };
+  const buf=(t,d,T)=>{ const b=gl.createBuffer(); gl.bindBuffer(t,b); gl.bufferData(t,d,gl.STATIC_DRAW); return b; };
+  parts.forEach(p=>{ p.bp=buf(gl.ARRAY_BUFFER,new Float32Array(p.g.P)); p.bn=buf(gl.ARRAY_BUFFER,new Float32Array(p.g.N)); p.bi=buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(p.g.I)); p.n=p.g.I.length; p.c=hex(p.col);
+    const r=p.rot.map(x=>x*Math.PI/180); p.m=GLM.mul(GLM.tr(p.pos[0],p.pos[1],p.pos[2]),GLM.mul(GLM.ry(r[1]),GLM.mul(GLM.rx(r[0]),GLM.rz(r[2])))); });
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(0,0,0,0);
+  const fov=0.46, f=1/Math.tan(fov/2), base=M.r/Math.tan(fov/2)*1.0;
+  function draw(rx,ry,z){
+    const dpr=Math.min(2,window.devicePixelRatio||1), W=Math.round(cv.clientWidth*dpr)||300, H=Math.round(cv.clientHeight*dpr)||300;
+    if(cv.width!==W||cv.height!==H){ cv.width=W; cv.height=H; }
+    gl.viewport(0,0,W,H); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    rx=-rx; const dist=base/z, VP=GLM.mul(GLM.persp(f,W/H,1,400),GLM.tr(0,0,-dist)), O=GLM.mul(GLM.rx(rx*Math.PI/180),GLM.ry(ry*Math.PI/180));
+    gl.uniformMatrix4fv(L('uVP'),false,VP); gl.uniform3f(L('uEye'),0,0,dist);
+    for(const p of parts){
+      const m=GLM.mul(O,p.m);
+      gl.uniformMatrix4fv(L('uM'),false,m); gl.uniformMatrix3fv(L('uNm'),false,[m[0],m[1],m[2],m[4],m[5],m[6],m[8],m[9],m[10]]);
+      gl.uniform3fv(L('uCol'),p.c); gl.uniform1f(L('uSh'),p.sh); gl.uniform1f(L('uSp'),p.sp); gl.uniform1f(L('uEm'),p.em);
+      gl.bindBuffer(gl.ARRAY_BUFFER,p.bp); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP,3,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,p.bn); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN,3,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,p.bi); gl.drawElements(gl.TRIANGLES,p.n,gl.UNSIGNED_SHORT,0);
+    }
+  }
+  const dispose=()=>{ try{ const e=gl.getExtension('WEBGL_lose_context'); if(e) e.loseContext(); }catch(_){} };
+  return {draw,dispose,ry0:M.ry0};
+}
+
+/* ================= Jaquettes en ligne (Libretro, sans clé) =================
+   Quand le PC a internet, l'appli cherche la jaquette d'un jeu sur thumbnails.libretro.com d'après son titre et sa plateforme.
+   Rien n'est envoyé d'autre que l'adresse de l'image demandée. Sans internet ou sans résultat : jaquette par défaut. */
+const LIBRETRO='https://thumbnails.libretro.com/';
+const LIB_SYS=[
+  [/ switch /,'Nintendo - Nintendo Switch'], [/ wii u /,'Nintendo - Wii U'], [/ wii /,'Nintendo - Wii'], [/ (gamecube|game cube|ngc) /,'Nintendo - GameCube'],
+  [/ (n64|nintendo 64) /,'Nintendo - Nintendo 64'], [/ (snes|super nintendo|super nes|super famicom) /,'Nintendo - Super Nintendo Entertainment System'],
+  [/ (nes|nintendo entertainment system|famicom) /,'Nintendo - Nintendo Entertainment System'], [/ (gba|game boy advance) /,'Nintendo - Game Boy Advance'],
+  [/ (gbc|game boy color) /,'Nintendo - Game Boy Color'], [/ (gb|game boy|gameboy) /,'Nintendo - Game Boy'], [/ 3ds /,'Nintendo - Nintendo 3DS'], [/ (nds|ds|nintendo ds) /,'Nintendo - Nintendo DS'],
+  [/ (ps5|playstation 5) /,'Sony - PlayStation 5'], [/ (ps4|playstation 4) /,'Sony - PlayStation 4'], [/ (ps3|playstation 3) /,'Sony - PlayStation 3'], [/ (ps2|playstation 2) /,'Sony - PlayStation 2'],
+  [/ psp /,'Sony - PlayStation Portable'], [/ (vita|ps vita) /,'Sony - PlayStation Vita'], [/ (ps1|psx|psone|ps one|playstation) /,'Sony - PlayStation'],
+  [/ xbox 360 /,'Microsoft - Xbox 360'], [/ xbox one /,'Microsoft - Xbox One'], [/ xbox series /,'Microsoft - Xbox Series'], [/ xbox /,'Microsoft - Xbox'],
+  [/ (mega ?drive|megadrive|genesis) /,'Sega - Mega Drive - Genesis'], [/ master system /,'Sega - Master System - Mark III'], [/ dreamcast /,'Sega - Dreamcast'], [/ saturn /,'Sega - Saturn']
+];
+function libSystems(plat){
+  const t=' '+norm(plat||'').replace(/[^a-z0-9]+/g,' ')+' ';
+  for(const [re,sys] of LIB_SYS) if(re.test(t)) return [sys];
+  return [];
+}
+/* Variantes du titre telles que Libretro les nomme (« Legend of Zelda, The - Ocarina of Time (Europe) ») */
+function libTitles(nom){
+  const clean=s=>s.replace(/[&*\/:`<>?\\|"]/g,'_').replace(/\s+/g,' ').trim();
+  const base=String(nom||'').replace(/\s*[\[(][^\])]*[\])]\s*$/,'').trim();
+  const forms=[], ni=base.replace(/\s*[:–—]\s*/g,' - ');          // « Zelda: Link » -> « Zelda - Link »
+  const m=ni.match(/^(The|Le|La|Les|Un|Une|L')\s*(.+?)(\s+-\s+.*)?$/i);
+  forms.push(ni); if(m) forms.push(m[2]+', '+m[1].replace(/'$/,"'")+(m[3]||'')); if(ni!==base) forms.push(base);
+  const set=new Set();
+  forms.forEach(f=>{ ['(Europe)','(France)','(USA)','(World)','(Europe) (En,Fr,De,Es,It)','(Japan)',''].forEach(r=>set.add(clean((f+' '+r).trim()))); });
+  return [...set];
+}
+let libCors=null;   // true : l'image peut être copiée dans la base (hors ligne ensuite) ; false : affichage direct seulement
+const probeImg=(url,cors)=>new Promise(res=>{ const im=new Image(); if(cors) im.crossOrigin='anonymous';
+  const t=setTimeout(()=>{ im.onload=im.onerror=null; res(null); },7000);
+  im.onload=()=>{ clearTimeout(t); res(im.naturalWidth>20?im:null); }; im.onerror=()=>{ clearTimeout(t); res(null); }; im.src=url; });
+async function findCoverOnline(it){
+  const systems=libSystems(it.plateforme); if(!systems.length) return null;
+  const urls=[]; for(const s of systems) for(const t of libTitles(it.nom)) urls.push(LIBRETRO+encodeURIComponent(s)+'/Named_Boxarts/'+encodeURIComponent(t)+'.png');
+  for(let i=0;i<urls.length;i+=6){
+    const res=await Promise.all(urls.slice(i,i+6).map(async u=>{
+      if(libCors!==false){ const im=await probeImg(u,true); if(im){ libCors=true; return {u,im,cors:true}; } if(libCors===true) return null; }
+      const im2=await probeImg(u,false); if(im2){ if(libCors===null) libCors=false; return {u,im:im2,cors:false}; } return null;
+    }));
+    const ok=res.find(Boolean); if(ok){
+      if(ok.cors){ try{ return Object.assign({coverUrl:ok.u,coverSrc:'libretro'}, coverFromImage(ok.im)); }catch(e){ libCors=false; } }
+      return {coverUrl:ok.u, coverSrc:'libretro', coverAR:+(ok.im.naturalWidth/ok.im.naturalHeight).toFixed(4)};
+    }
+  }
+  return null;
+}
+function refreshFiche3d(it){
+  const box=$('.fi-3d'); if(!box || window.__cvItem!==it || $('#modal').classList.contains('hidden')) return;
+  box.innerHTML=viewer3d(it); init3d();
+}
+async function chercheJaquette(id, manuel){
+  const it=item(id); if(!it || it.type!=='jeu') return;
+  if(!libSystems(it.plateforme).length){ if(manuel) toast('Plateforme « '+(it.plateforme||'?')+' » non prise en charge pour la recherche en ligne', true); return; }
+  if(!navigator.onLine){ if(manuel) toast('Pas de connexion internet', true); return; }
+  if(manuel) toast('Recherche de la jaquette…');
+  it.coverTry=Date.now(); let r=null; try{ r=await findCoverOnline(it); }catch(e){}
+  if(r){ delete it.coverOff; Object.assign(it,r); if(r.cover) delete it.coverUrl; save(); refreshFiche3d(it); if(!it.cover && it.coverUrl) upgradeCoverUrl(it); if(manuel) toast('Jaquette trouvée ✓'); }
+  else { save(); if(manuel) toast('Aucune jaquette trouvée avec ce titre exact (voir Modifier pour en ajouter une)', true); }
+}
+function autoCover(it){
+  if(!it || it.type!=='jeu' || it.cover || it.coverOff || db.settings.jaquettesEnLigne===false) return;
+  if(it.coverUrl){ upgradeCoverUrl(it); return; }
+  if(!navigator.onLine || (it.coverTry && Date.now()-it.coverTry<30*864e5)) return;
+  chercheJaquette(it.id,false);
+}
+/* jaquette connue seulement par son adresse : on l'affiche si internet répond, sinon la jaquette par défaut reste */
+function upgradeCoverUrl(it){
+  if(!navigator.onLine) return;
+  probeImg(it.coverUrl,false).then(im=>{ if(!im) return; const f=$('#cv3d .front'); if(f && window.__cvItem===it) f.style.backgroundImage=`url('${it.coverUrl}')`; });
 }
 
 function archiver(id, v){
@@ -2931,6 +3282,7 @@ function vParams(){
     </div>
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
+    <label class="chk"><input type="checkbox" name="jaquettesEnLigne" ${S.jaquettesEnLigne!==false?'checked':''}> Chercher automatiquement les jaquettes des jeux sur internet (Libretro) quand le PC est connecté</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
   <div class="panel"><h2>💾 Sauvegarde des données</h2>
@@ -2967,7 +3319,7 @@ document.addEventListener('submit', e=>{
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
     tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
-    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub});
+    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, jaquettesEnLigne:!!d.jaquettesEnLigne});
   save(); toast('Réglages enregistrés'); render();
 });
 

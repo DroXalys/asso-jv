@@ -249,13 +249,32 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
   dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
   et signé séparément.
 
-JAQUETTE 3D (Jeux & consoles)
-- Cliquer sur un jeu ou une console ouvre sa fiche, avec sa jaquette (ou la photo de la console) qui flotte en 3D.
-- Glisser avec la souris (ou le doigt) pour la faire tourner sur elle-même ; molette pour zoomer ; double-clic pour la recentrer.
-  Boutons : ⟲ ⟳ (quart de tour), 🔄 Retourner (face / dos), ▶ Rotation auto.
-- Le dos affiche le nom, la plateforme, l'état et le nom du club ; la tranche porte le titre, dans la couleur dominante de l'image.
-- Ajouter l'image : Modifier (ou Ajouter un jeu / une console) > « Jaquette / photo » : choisir un fichier, le glisser dans la zone,
-  ou coller une image copiée (clic droit > Copier l'image, puis Ctrl+V dans la fenêtre). « Retirer » supprime l'image.
-- Sans image, l'appli dessine une jaquette générique aux couleurs de la plateforme (aucune image n'est téléchargée sur internet).
-- Les images sont réduites (440 px max) et enregistrées dans la base : compter environ 20 à 40 Ko par article. Pensez à surveiller
-  la taille du dossier « donnees » (les copies quotidiennes en contiennent chacune une version).
+JAQUETTE 3D ET MODELES DE CONSOLES (Jeux & consoles)
+- Cliquer sur un jeu ou une console ouvre sa fiche avec un objet 3D qui flotte a gauche.
+- Glisser avec la souris (ou le doigt) pour le faire tourner ; molette pour zoomer ; double-clic pour le recentrer.
+  Boutons : quart de tour a gauche / a droite, Retourner (face / dos), Rotation auto.
+
+JEUX : jaquette en boite 3D
+- Image fournie par vous : Modifier (ou Ajouter un jeu) > « Jaquette / photo » : choisir un fichier, le glisser dans la zone,
+  ou coller une image copiee (clic droit > Copier l'image, puis Ctrl+V). « Retirer » supprime l'image (et empeche la recherche automatique).
+- Recherche automatique sur internet : quand le PC est connecte, l'appli cherche la jaquette sur thumbnails.libretro.com (service
+  gratuit, sans compte) d'apres le TITRE et la PLATEFORME du jeu. Elle se lance a l'ouverture de la fiche, une seule fois par jeu
+  (nouvel essai possible au bout de 30 jours), ou a la demande avec le bouton « Chercher la jaquette ».
+  Seule l'adresse de l'image est demandee a ce site (aucune donnee du club n'est envoyee).
+  Pour la desactiver : Reglages > « Chercher automatiquement les jaquettes ... ».
+- Limites : Libretro est surtout riche pour les consoles retro (NES, SNES, N64, GameCube, Wii, PlayStation 1 a 3, Mega Drive,
+  Dreamcast, Game Boy, DS...) et le titre doit etre ecrit comme sur la boite (ex. « Super Mario World »). Pour les jeux recents
+  (Switch, PS4, PS5, Xbox One/Series) la plupart ne seront pas trouves : ajoutez l'image vous-meme.
+- Sans image (ou sans internet, ou titre introuvable) : jaquette generique dessinee aux couleurs de la plateforme.
+- Quand l'image peut etre copiee, elle est enregistree dans la base (visible ensuite hors ligne). Sinon elle est seulement affichee
+  quand internet repond.
+- Images reduites (440 px max) : compter environ 20 a 40 Ko par jeu. Surveillez la taille du dossier « donnees »
+  (les copies quotidiennes en contiennent chacune une version).
+
+CONSOLES : modeles 3D integres
+- Les consoles s'affichent en vrais modeles 3D (dessines pour l'appli, fonctionnent hors ligne) : Switch, PS1, PS2, PS3, PS4, PS5,
+  Xbox One, Xbox 360, Xbox Series, NES, SNES, N64, GameCube, Wii, Wii U, Mega Drive, Dreamcast, Game Boy, DS / 3DS, PC tour.
+  Le modele est choisi d'apres le nom et le champ « Modele / fabricant » (ex. « PlayStation 5 », « Switch OLED »).
+  Autre console : modele generique aux couleurs de la plateforme.
+- Si une photo a ete ajoutee a la console (Modifier), un lien « Voir ma photo » / « Voir le modele 3D » permet de basculer.
+- Ce ne sont pas les modeles officiels des fabricants (soumis a licence) mais des reproductions simplifiees.
