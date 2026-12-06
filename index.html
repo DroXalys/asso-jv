@@ -653,9 +653,11 @@ details.panel>summary::before{content:"▸ ";color:var(--accent);font-weight:700
   #printzone .pz-foot{margin-top:18px;font-size:8.5pt;border-top:1px solid #777;padding-top:4px}
   #printzone .r{text-align:right;white-space:nowrap}
 }
-.op-list{display:flex;flex-wrap:wrap;gap:8px}.op-item{display:inline-flex;gap:2px;align-items:center}
-#opchip{width:100%;margin-bottom:8px;justify-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#opchip.warn{border-color:var(--orange);color:var(--orange)}
+.op-list{display:flex;flex-wrap:wrap;gap:8px}.op-pick{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 14px}.op-pick small{opacity:.75;font-weight:500}
+.nav #opchip{margin-top:10px;border-top:1px dashed var(--line);border-radius:0 0 var(--radius) var(--radius)}
+#opchip.warn .lb{color:var(--orange);font-weight:700}
+body.nav-top .nav #opchip{margin:0 0 0 6px;border-top:0;border-left:1px dashed var(--line);border-radius:var(--radius)}
+body.nav-top .nav button#opchip .lb{display:flex!important;white-space:nowrap}
 .amt-pos{color:var(--green);font-weight:700}.amt-neg{color:var(--red);font-weight:700}
 .compta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:22px}
 .compta-grid .panel{margin:0}
@@ -675,11 +677,11 @@ td.r,th.r{text-align:right;white-space:nowrap}
     <button data-v="catalogue" title="Jeux &amp; consoles" onclick="go('catalogue')"><span class="ic">🎮</span><span class="lb">Jeux &amp; consoles</span></button>
     <button data-v="bureau" title="Le bureau" onclick="go('bureau')"><span class="ic">🏛️</span><span class="lb">Le bureau</span></button>
     <button data-v="params" title="Paramètres" onclick="go('params')"><span class="ic">⚙️</span><span class="lb">Paramètres</span></button>
+    <button id="opchip" class="opchip" onclick="formOperateur()"><span class="ic">👤</span><span class="lb" id="oplb">Qui êtes-vous ?</span></button>
   </nav>
   <div class="clock" id="clock" onclick="go('dash')" title="Heure et ouverture du club"></div>
   <div class="scene" id="scene" title="Les compagnons 8-bit du club"></div>
   <div class="foot">
-    <button class="btn" id="opchip" onclick="formOperateur()">👤</button>
     <div class="status" id="status"><i></i><span>…</span></div>
     <div class="toggles">
       <button class="btn" onclick="cycleTheme()" title="Changer de thème">🎨<span class="tl"> Thème</span></button>
@@ -985,7 +987,7 @@ async function init(){
   }
   if(migratedFlag){ migratedFlag = false; save(); }
   render();
-  if((db.settings.benevoles||[]).length && !operateur()) formOperateur();
+  if(opListe().length && !opCourant()) formOperateur();
 }
 function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes(), compta:listCompta}[view]; if(f) $('#list').innerHTML=f(); }
 function banner(){ return maintBanner()+bannerBase(); }
@@ -2473,30 +2475,28 @@ function appFoot(){
 
 /* ================= Opérateur (qui utilise l'appli) ================= */
 const OPKEY='assojv_op';
-function operateur(){ try{ return sessionStorage.getItem(OPKEY)||''; }catch(e){ return ''; } }
+const opNom = b => { const P=burPerson(b); return P.m ? (P.m.prenom+' '+P.m.nom).trim() : P.nom; };
+const opListe = () => (db.bureau||[]).filter(b=>opNom(b));
+function opCourant(){ try{ const id=sessionStorage.getItem(OPKEY)||''; return id ? opListe().find(b=>b.id===id)||null : null; }catch(e){ return null; } }
+function operateur(){ const b=opCourant(); return b ? `${opNom(b)} (${b.role})` : ''; }
 function updateOpChip(){
-  const b=$('#opchip'); if(!b) return; const o=operateur();
-  b.innerHTML='👤 '+(o?esc(o):'Qui êtes-vous ?');
-  b.title=o?('Connecté en tant que '+o+' — cliquer pour changer'):'Indiquez votre nom : il sera noté sur les paiements et opérations que vous saisissez';
-  b.classList.toggle('warn',!o);
+  const b=$('#opchip'); if(!b) return; const c=opCourant(), lb=$('#oplb');
+  if(lb) lb.textContent = c ? opNom(c) : 'Qui êtes-vous ?';
+  b.title = c ? `${opNom(c)} — ${c.role} · cliquer pour changer` : 'Indiquez qui utilise l\'appli : votre nom sera noté sur les paiements et opérations que vous saisissez';
+  b.classList.toggle('warn',!c);
 }
-function setOperateur(n){
-  n=(n||'').trim().slice(0,40);
-  try{ if(n) sessionStorage.setItem(OPKEY,n); else sessionStorage.removeItem(OPKEY); }catch(e){}
-  const B=db.settings.benevoles=db.settings.benevoles||[];
-  if(n && !B.includes(n)){ B.push(n); save(); }
+function setOperateur(id){
+  try{ if(id) sessionStorage.setItem(OPKEY,id); else sessionStorage.removeItem(OPKEY); }catch(e){}
   updateOpChip();
 }
 function formOperateur(){
-  const B=db.settings.benevoles||[], cur=operateur();
-  openModal('👤 Qui utilise l\'appli ?', `<p class="muted">Votre nom sera noté sur les paiements, prolongations, retours et opérations de caisse que vous saisissez. Il est mémorisé jusqu'à la fermeture du navigateur.</p>
-    ${B.length?`<div class="op-list">${B.map((n,i)=>`<span class="op-item"><button type="button" class="btn ${n===cur?'primary':''}" onclick="pickOp(${i})">${esc(n)}</button><button type="button" class="btn sm ghost" title="Retirer ce nom de la liste" onclick="delOp(${i})">×</button></span>`).join('')}</div>`:''}
-    <form id="f" style="margin-top:14px"><label>${B.length?'Ou ajouter un nouveau nom':'Votre nom ou prénom'}<input name="n" maxlength="40" placeholder="Ex. Camille" autocomplete="off"></label>
-    <div class="actions">${cancelBtn}<button class="btn primary">Valider</button></div></form>`);
-  $('#f').onsubmit=e=>{ e.preventDefault(); const n=String(new FormData(e.target).get('n')||'').trim(); if(!n) return toast('Saisissez un nom', true); setOperateur(n); closeAll(); };
+  const L=opListe(), cur=opCourant();
+  openModal('👤 Qui utilise l\'appli ?', `<p class="muted">Choisissez votre nom parmi les membres du bureau. Il sera noté sur les paiements, prolongations, retours et opérations de caisse que vous saisissez, et mémorisé jusqu'à la fermeture du navigateur.</p>
+    ${L.length?`<div class="op-list">${L.map(b=>`<button type="button" class="btn op-pick ${cur&&cur.id===b.id?'primary':''}" onclick="pickOp('${esc(b.id)}')"><b>${esc(opNom(b))}</b><small>${esc(b.role)}</small></button>`).join('')}</div>`
+      :`<p class="empty">Aucun membre n'est encore renseigné dans « Le bureau ».<br>Associez-y des membres à leurs postes, puis revenez ici.</p>`}
+    <div class="actions" style="justify-content:space-between;margin-top:16px"><button type="button" class="btn" onclick="closeAll();go('bureau')">🏛️ Ouvrir « Le bureau »</button><div style="display:flex;gap:10px">${cur?'<button type="button" class="btn" onclick="pickOp(\'\')">Personne</button>':''}${cancelBtn}</div></div>`);
 }
-function pickOp(i){ setOperateur((db.settings.benevoles||[])[i]||''); closeAll(); }
-function delOp(i){ const B=db.settings.benevoles||[]; const n=B[i]; B.splice(i,1); if(operateur()===n) setOperateur(''); save(); formOperateur(); }
+function pickOp(id){ setOperateur(id); closeAll(); }
 
 /* ================= Prolongation d'une location ================= */
 function prolongerLoc(id){

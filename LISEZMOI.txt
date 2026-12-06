@@ -214,11 +214,13 @@ COMPTABILITÉ (menu 💶)
 - Export tableur : bouton de la page Comptabilité ou Paramètres > Comptabilité (.csv).
 - Le tableau de bord affiche aussi les dépenses et le résultat de la saison.
 
-QUI UTILISE L'APPLI ? (bouton 👤 dans le menu)
-- Plusieurs personnes se partagent l'ordinateur : chacune choisit son nom (ou en ajoute un) avec le bouton 👤.
-  Le nom est mémorisé jusqu'à la fermeture du navigateur, et redemandé à l'ouverture suivante.
-- Il est noté sur les paiements, prolongations, retours, cotisations saisies, ventes et lignes de comptabilité
-  (colonne « Saisi par » de la page Comptabilité). Le petit « × » retire un nom de la liste.
+QUI UTILISE L'APPLI ? (bouton 👤 dans la barre de navigation)
+- Plusieurs personnes se partagent l'ordinateur : chacune choisit son nom avec le bouton 👤, à la suite des sections du menu.
+  La liste vient de la page « Le bureau » : seuls les membres associés à un poste y apparaissent, avec leur poste.
+  Pour ajouter quelqu'un à la liste : Le bureau > choisir le poste > associer un membre.
+- Le choix est mémorisé jusqu'à la fermeture du navigateur, et redemandé à l'ouverture suivante.
+- Le nom et le poste (ex. « Lucas Martin (Président) ») sont notés sur les paiements, prolongations, retours,
+  cotisations saisies, ventes et lignes de comptabilité (colonne « Saisi par » de la page Comptabilité).
 
 REMARQUE SUR LES PAIEMENTS ANCIENS
 - Les paiements de locations enregistrés avant cette mise à jour sont repris dans la comptabilité avec leur
