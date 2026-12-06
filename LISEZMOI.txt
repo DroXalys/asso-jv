@@ -232,6 +232,12 @@ PROFILS, CODE PIN ET VITRINE (bouton 👤 dans la barre de navigation)
   supprimez les blocs "pin": {...} des postes du bureau, enregistrez et relancez l'appli (faire d'abord une copie du fichier).
 - Tant qu'aucun poste du bureau n'a de membre associé, l'appli n'est pas protégée (tout est visible) (un bandeau l'indique) : cela permet
   de la configurer au départ.
+- THÈME PAR UTILISATEUR : chaque profil a son propre thème. Quand une personne se connecte, son thème s'applique
+  automatiquement ; quand elle change de thème (bouton 🎨 ou Paramètres > Mon thème), il est enregistré pour elle.
+  Il la suit sur tous les navigateurs de l'ordinateur. Sans connexion (vitrine), l'appli utilise le « thème par défaut »
+  (Paramètres > Thème par défaut), également utilisé pour les profils qui n'ont pas encore choisi. Un visiteur peut
+  changer de thème avec 🎨, mais seulement pour sa session : rien n'est enregistré. Changer la personne associée à un
+  poste du bureau efface le thème et le code du poste.
 - Le nom et le poste (ex. « Lucas Martin (Président) ») sont notés sur les paiements, prolongations, retours,
   cotisations saisies, ventes et lignes de comptabilité (colonne « Saisi par » de la page Comptabilité).
 - Limite : c'est un verrou d'usage, pas un coffre-fort. Il empêche les erreurs et les modifications par une personne

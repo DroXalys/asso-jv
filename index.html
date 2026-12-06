@@ -886,18 +886,32 @@ const THEMES = [
   {id:'pixel-nuit', nom:'Pixel Nuit', desc:'Nuit étoilée, lune et collines en pixels qui défilent', sw:['#0d1440','#7c9cff','#ffd23f']},
   {id:'matsuri-clair', nom:'Matsuri clair', desc:'Fête de jour, papier crème, rouge et or', sw:['#fff4dc','#d12d2d','#d9961a']},
 ];
+let themeInvite = null;   // thème choisi sans être connecté : valable pour cette session seulement
+function themeActif(){
+  const ok=t=>THEMES.some(x=>x.id===t), c=opCourant();
+  if(c && ok(c.theme)) return c.theme;
+  if(!c && ok(themeInvite)) return themeInvite;
+  return ok(db.settings.theme) ? db.settings.theme : 'neo';
+}
 function applyLook(){
-  const S = db.settings;
+  const S = db.settings, TH = themeActif();
   if(!THEMES.some(t=>t.id===S.theme)) S.theme='neo';
-  document.documentElement.dataset.theme = S.theme;
+  document.documentElement.dataset.theme = TH;
   document.body.classList.toggle('nav-top', S.nav==='top');
   if(typeof setBgfx==='function') try{ setBgfx(); }catch(e){}
   const nb = $('#navbtn'); if(nb) nb.innerHTML = (S.nav==='top' ? '⬅' : '⬆') + '<span class="tl"> Menu</span>';
   try{ $('#fav').href = logoUrl(true); }catch(e){}
-  try{ localStorage.setItem('assojv_look', JSON.stringify({theme:S.theme, nav:S.nav})); }catch(e){}
+  try{ localStorage.setItem('assojv_look', JSON.stringify({theme:TH, nav:S.nav})); }catch(e){}
 }
-function setTheme(t){ db.settings.theme=t; save(); render(); }
-function cycleTheme(){ const i=THEMES.findIndex(t=>t.id===db.settings.theme); const t=THEMES[(i+1)%THEMES.length]; setTheme(t.id); toast('Thème : '+t.nom); }
+function setTheme(t){
+  const c=opCourant();
+  if(c){ c.theme=t; save(); }                      // thème personnel du profil connecté
+  else if(estVerrouille()){ themeInvite=t; }       // visiteur : simple choix de session, rien n'est enregistré
+  else { db.settings.theme=t; save(); }            // application non protégée : thème commun
+  render();
+}
+function setThemeDefaut(t){ if(estVerrouille()) return lockMsg(); db.settings.theme=t; save(); toast('Thème par défaut enregistré'); render(); }
+function cycleTheme(){ const i=THEMES.findIndex(t=>t.id===themeActif()); const t=THEMES[(i+1)%THEMES.length]; setTheme(t.id); const c=opCourant(); toast('Thème : '+t.nom+(c?' · enregistré pour '+opNom(c):'')); }
 function setNav(n){ db.settings.nav=n; save(); render(); }
 function toggleNav(){ setNav(db.settings.nav==='top'?'side':'top'); }
 /* applique tout de suite le dernier thème connu (évite un flash au chargement) */
@@ -2261,7 +2275,7 @@ const CLOUD_ROWS=["....wwww........","..wwwwwwww.wwww.",".wwwwwwwwwwwwwww","wwww
 const MOON_ROWS=["....yyyyy...","..yyyyyyyyy.",".yyyyyyyyyy.","yyyyyoyyyyyy","yyyyyyyyyyyy","yyyoyyyyyyyy","yyyyyyyyoyyy","yyyyyyyyyyyy",".yyyyyyyyyy.",".yyyyoyyyyy.","..yyyyyyyy..","....yyyy...."];
 let bgBuilt=null;
 function setBgfx(){
-  const S=db.settings, th=S.theme, pix = th==='pixel-jour' || th==='pixel-nuit';
+  const S=db.settings, th=themeActif(), pix = th==='pixel-jour' || th==='pixel-nuit';
   let box=$('#bgfx');
   if(!pix){ if(box) box.remove(); bgBuilt=null; return; }
   if(!box){ box=document.createElement('div'); box.id='bgfx'; document.body.insertBefore(box,document.body.firstChild); bgBuilt=null; }
@@ -2460,7 +2474,7 @@ function formBureau(id){
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     const f={role:d.role.trim(), membreId:d.membreId||'', nom:d.membreId?'':d.nom.trim(), photo};
-    if(b && (b.membreId!==f.membreId || (!f.membreId && b.nom!==f.nom))) delete b.pin;
+    if(b && (b.membreId!==f.membreId || (!f.membreId && b.nom!==f.nom))){ delete b.pin; delete b.theme; }
     if(b) Object.assign(b,f); else db.bureau.push(Object.assign({id:'B'+Date.now()},f));
     save(); toast('Bureau mis à jour'); finish();
   };
@@ -2736,13 +2750,16 @@ function printCompta(){
 
 /* ================= Paramètres & sauvegarde ================= */
 function vParams(){
-  const S=db.settings, mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const S=db.settings, TA=themeActif(), cu=opCourant(), mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
   return `<h1>Paramètres &amp; sauvegarde</h1><p class="sub">Apparence, réglages de l'association et protection des données.</p>
-  <div class="panel"><h2>🎨 Thème</h2>
-    <div class="themes">${THEMES.map(t=>`<button class="theme-card ${S.theme===t.id?'on':''}" data-theme="${t.id}" onclick="setTheme('${t.id}')">
+  <div class="panel"><h2>🎨 ${cu?'Mon thème — '+esc(opNom(cu)):'Thème'}</h2>
+    ${cu?`<p class="muted" style="margin-top:0">Ce thème est lié à votre profil : il s'applique automatiquement à chaque fois que vous vous connectez, quel que soit l'ordinateur ou le navigateur.</p>`:''}
+    <div class="themes">${THEMES.map(t=>`<button class="theme-card ${TA===t.id?'on':''}" data-theme="${t.id}" onclick="setTheme('${t.id}')">
       <span><b>${t.nom}</b></span>
       <span class="muted" style="font-size:12px">${t.desc}</span>
-      <span class="demo">${S.theme===t.id?'✓ Actif':'Choisir'}</span></button>`).join('')}</div>
+      <span class="demo">${TA===t.id?'✓ Actif':'Choisir'}</span></button>`).join('')}</div>
+    ${opListe().length?`<h3>Thème par défaut</h3><p class="muted" style="margin-top:0">Affiché avant toute connexion (vitrine) et pour les profils qui n'ont pas choisi de thème.</p>
+    <label style="max-width:320px"><select onchange="setThemeDefaut(this.value)">${opts(THEMES.map(t=>[t.id,t.nom]),S.theme)}</select></label>`:''}
     <h3>Position du menu</h3>
     <div class="navchoice">
       <button class="btn ${S.nav!=='top'?'on':''}" onclick="setNav('side')"><span class="mini-layout"><i></i></span> Sur le côté</button>
