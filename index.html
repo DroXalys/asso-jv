@@ -1527,7 +1527,7 @@ function formLocation(id, preM, preI){
       <div class="grid3">
         <label id="lcc">Caution par console (€)<input type="number" step="0.01" min="0" id="cc" name="cc" value="${num(S.cautionConsole)}"></label>
         <label id="lcj">Caution par jeu (€)<input type="number" step="0.01" min="0" id="cj" name="cj" value="${num(S.cautionJeu)}"></label>
-        <div class="payinfo"><div id="cinfo"></div><label class="chk" style="margin-top:6px"><input type="checkbox" name="cautRecue" id="crec" checked> Caution reçue maintenant</label>
+        <div class="payinfo"><div id="cinfo"></div><label class="chk" style="margin-top:6px"><input type="checkbox" name="cautRecue" id="crec" checked> Caution reçue (obligatoire pour louer)</label>
           <label style="margin-top:6px">Mode<select name="cmode" id="cmode">${opts(MODES)}</select></label></div>
       </div><p class="muted" style="margin:6px 0 0">Somme gardée par le club pendant la location, rendue au retour (sauf dégâts). Elle n'est pas comptée comme une recette.</p></fieldset>
     <label>Notes (état au départ, accessoires prêtés…)<input name="notes"></label>
@@ -1622,6 +1622,7 @@ function formLocation(id, preM, preI){
     if(!d.debut) return toast('Date de début manquante', true);
     const fin=addDays(d.debut,(Number(S.dureeLocation)||7)*weeks); let grp=null, tot=0;
     const cautTot=[...sel.keys()].reduce((a,k)=>a+num(item(k).type==='console'?d.cc:d.cj),0);
+    if(cautTot>0 && !d.cautRecue) return toast(`Location impossible : la caution de ${eur(cautTot)} doit être encaissée (cochez « Caution reçue »). Sinon, mettez le montant à 0 pour en dispenser ce membre.`, true);
     const totalDu=[...sel.values()].reduce((a,b)=>a+b,0); let aPayer=num(d.pay);
     if(aPayer>totalDu+0.004) return toast(`La somme encaissée (${eur(aPayer)}) dépasse le total (${eur(totalDu)})`, true);
     for(const [k,prix] of sel){

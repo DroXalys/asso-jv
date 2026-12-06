@@ -252,8 +252,9 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
 CAUTIONS
 - Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
 - Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait avec le montant (modifiable) et la case
-  « Caution recue maintenant » (cochee par defaut) + le mode (especes, cheque...). Une caution est creee par console louee.
-  Si la case est decochee, la caution reste « a verser » et apparait sur le tableau de bord.
+  « Caution recue » (cochee par defaut) + le mode (especes, cheque...). Une caution est creee par console louee.
+  La location est REFUSEE tant que la caution n'est pas encaissee (case decochee). Pour dispenser un membre, mettre le montant a 0.
+  Un jeu n'exige de caution que si « Caution par jeu » est superieure a 0 dans les Parametres.
 - Retour d'une location : un bloc « Caution » propose de la rendre en totalite, d'en retenir une partie (somme + motif, ex. manette
   cassee) ou de la garder pour l'instant.
 - Bouton « 🛡️ Caution » sur chaque ligne de location : encaisser une caution a verser, la rendre ou en retenir une partie, ajouter une
