@@ -249,6 +249,19 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
   dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
   et signé séparément.
 
+RETOURS ET CONTROLE DES ARTICLES
+- Fenetre de retour : liste de controle de l'article (disque present, sans rayure, notice, boitier intact ; carte presente,
+  contacts propres ; manettes, cables et console intacte pour les consoles). L'etat est memorise sur l'article et repris au
+  retour suivant. Un defaut APPARU PENDANT LA LOCATION (case cochee puis decochee au retour) passe la caution en « retenir
+  une partie » avec le motif prerempli ; un defaut deja connu n'est pas impute au membre. Les defauts sont ajoutes aux notes.
+- RETOUR GROUPE : quand un membre rend plusieurs articles, bouton « Rendre plusieurs articles » dans la fenetre de retour,
+  « Retour groupe » sur sa fiche, ou « Tout » dans la liste « Retour d'un article ». Cocher les articles rendus : chacun garde
+  son etat, sa liste de controle et sa caution ; la date, l'encaissement du reste et la remarque sont communs.
+- Nouvelle location : dans l'onglet Consoles, les consoles compatibles avec les jeux choisis sont en surbrillance et en tete
+  (meme plateforme, puis retrocompatibles : Switch 2/Switch, Wii U/Wii, PS5/PS4, Xbox Series/One/360, 3DS/DS, Wii/GameCube).
+- Les confirmations (suppressions, restauration, effacement...) s'affichent dans une fenetre de l'appli qui bloque le reste
+  tant qu'on n'a pas repondu (Echap = annuler, Entree = valider).
+
 CAUTIONS
 - Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
 - Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait avec le montant (modifiable) et la case
