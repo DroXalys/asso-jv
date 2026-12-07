@@ -291,3 +291,80 @@ BOITES 3D GAMETDB (jeux Wii et GameCube)
 - Fonctionne uniquement quand l'appli est ouverte par le serveur (http://localhost:8765), hors ligne.
 - Le jeu est reconnu d'apres son titre (ex. « Mario Kart Wii », « Super Smash Bros. Melee »), de preference la version europeenne.
   Le bouton « Chercher la jaquette » relance la recherche. Les images ne sont pas copiees dans la base (elles restent dans « donnees »).
+
+CAUTIONS
+- Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
+- Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait avec le montant (modifiable) et la case
+  « Caution recue » (cochee par defaut) + le mode (especes, cheque...). Une caution est creee par console louee.
+  La location est REFUSEE tant que la caution n'est pas encaissee (case decochee). Pour dispenser un membre, mettre le montant a 0.
+  Un jeu n'exige de caution que si « Caution par jeu » est superieure a 0 dans les Parametres.
+- Retour d'une location : un bloc « Caution » propose de la rendre en totalite, d'en retenir une partie (somme + motif, ex. manette
+  cassee) ou de la garder pour l'instant.
+- Bouton « 🛡️ Caution » sur chaque ligne de location : encaisser une caution a verser, la rendre ou en retenir une partie, ajouter une
+  caution a une location qui n'en a pas, supprimer une caution, ou annuler une restitution faite par erreur.
+- Une etiquette sur chaque location indique l'etat : a verser / detenue / a rendre (article rendu mais caution pas encore rendue) / rendue.
+- Tableau de bord : tuile « Cautions detenues » et bloc « Cautions a traiter » (cautions a rendre et cautions jamais versees).
+- Comptabilite : une caution n'est PAS une recette. Les cautions recues et rendues apparaissent dans le journal et dans la caisse
+  (especes en caisse, cloture de caisse) mais pas dans le bilan, ni dans la tresorerie. Seule la somme retenue pour dommages est
+  comptee en recette (« Retenues sur caution »). La tuile « Cautions detenues » affiche ce que le club doit encore rendre.
+- Export locations (.csv) : colonnes caution (montant, etat, dates, retenue).
+
+OUTILS (menu "Outils", a la place de "Parametres")
+- Passer la souris sur "Outils" ouvre un sous-menu : Journal des actions, Statistiques, Parametres (en dernier). Un clic sur "Outils"
+  ouvre le journal ; des onglets en haut des trois pages permettent aussi de passer de l'une a l'autre.
+- Journal des actions : chaque action reussie (location, retour, paiement, caution, vente, membre, comptabilite, catalogue,
+  connexion/verrouillage) est notee avec la date, l'heure, l'utilisateur identifie et le detail. Filtres : recherche, type,
+  utilisateur, periode. Export CSV et bouton "Vider". Les 5000 dernieres actions sont conservees (dans la sauvegarde).
+  Avant de vider le journal, une copie CSV COMPLETE est enregistree automatiquement dans donnees\journal-archives (nom avec la
+  date et l'heure) ; si cette copie echoue, le journal n'est pas vide. Sans le serveur (fichier ouvert directement), la copie est
+  telechargee automatiquement (dossier Telechargements). Ces archives ne sont jamais effacees par l'appli.
+  Le journal commence a partir de cette mise a jour : l'historique deja existant n'y figure pas.
+- Statistiques (saison en cours, 12 derniers mois ou depuis le debut) : nombre de locations, recettes de location, duree moyenne,
+  taux de retard, occupation du parc, membres actifs, ventes ; graphiques par mois avec axe gradue (locations, recettes/depenses) ; articles les
+  plus loues, membres les plus actifs, locations par plateforme et par jour, cotisations a jour, articles jamais loues.
+
+CAISSE (ouverture / fermeture)
+- Ouverture AUTOMATIQUE : quand l'appli est ouverte et qu'on entre dans le creneau de la permanence (jour et heures des Parametres),
+  la caisse s'ouvre toute seule, avec comme fond la somme conservee a la derniere fermeture. Une seule ouverture auto par jour (si on
+  a ferme la caisse, elle ne se rouvre pas). A desactiver dans Parametres (« Ouvrir la caisse automatiquement… »).
+- Ouverture MANUELLE (avant ou apres l'heure) : tuile « Ouvrir la caisse » dans « Au comptoir » du tableau de bord, ou pastille
+  « Caisse fermee / ouverte » dans la barre de navigation. On y compte le fond ; l'ecart avec la derniere fermeture est note.
+- Fermeture : tuile « Fermer la caisse » (ou la pastille). L'appli affiche le fond de depart + les especes encaissees depuis l'ouverture
+  (recettes - depenses en especes, cautions comprises) = especes theoriques ; on saisit la somme comptee, l'ecart s'affiche, et on peut
+  indiquer une somme retiree (depot en banque...). Le fond conserve pour la prochaine fois = compte - retire.
+- Si une caisse est restee ouverte (oubli), elle est refermee automatiquement a la prochaine ouverture et marquee « Non fermee ».
+- Historique de toutes les sessions : bouton « Caisse » de la page Comptabilite ou clic sur la pastille. Les ecarts de caisse sont un
+  controle : ils ne sont pas enregistres en comptabilite. Les actions de caisse apparaissent dans le Journal des actions.
+
+IMPORT DE DONNEES (menu Outils > Import de donnees) - passer du papier a l'appli
+- Trois imports : Membres (avec leurs cotisations de la saison), Jeux & consoles, Locations en cours (prets non rendus le jour du passage).
+- Ordre conseille : 1) Parametres (tarifs, caution, permanence)  2) Membres  3) Jeux & consoles  4) Locations en cours  5) ouvrir la caisse avec
+  le vrai fond de depart.
+- Pour chaque type : « Telecharger le modele (CSV) » ou « Imprimer une fiche papier vierge » (tableau a remplir a la main puis a recopier).
+  Le classeur Excel pret a remplir se trouve dans le dossier modeles\ (Modele-import-club-JV.xlsx : un onglet par type, listes deroulantes,
+  mode d'emploi). On peut l'envoyer tel quel a l'appli (l'onglet correspondant au type choisi est lu) ou l'enregistrer en CSV.
+- Fichiers acceptes : .xlsx, .csv (separateur ; , ou tabulation ; UTF-8 ou Windows/Excel). Dates en jj/mm/aaaa. Colonnes oui/non.
+  Les lignes contenant « (exemple » sont ignorees. Les colonnes sont reconnues par leur titre (peu importe l'ordre).
+- Un APERCU s'affiche avant tout : nouveaux, mises a jour, doublons ignores, erreurs (avec la raison de chaque ligne). Rien n'est
+  enregistre avant le clic sur « Importer ». Les lignes en erreur ne sont pas importees. Doublons : membres (n° de carte ou meme nom + prenom),
+  articles (reference ou meme type + nom + plateforme) ; au choix : ignorer, ou mettre a jour l'existant.
+- Membres sans n° de carte : numero attribue automatiquement. Badge manquant : a completer plus tard. Telephones : le 0 perdu par Excel est retabli.
+- Option « Deja encaisse avant l'appli : ne pas compter en comptabilite » (cochee par defaut) : cotisations, paiements de locations et cautions
+  du papier sont enregistres (statuts « a jour », cautions detenues...) mais ne gonflent ni le bilan ni la caisse. A decocher pour un import
+  de donnees que l'on veut voir apparaitre dans la comptabilite.
+- Bouton « Sauvegarder avant d'importer » : telecharge une copie complete des donnees (conseille). L'import est note dans le Journal des actions.
+
+
+CHIFFREMENT DE LA BASE (Outils > Parametres > Chiffrement de la base)
+- Active : base.json, les copies quotidiennes et les exports .json sont chiffres (AES-256). Illisibles sans le mot de passe ou le code de recuperation.
+- MOT DE PASSE DU CLUB : demande a l'ouverture de l'appli (une fois par onglet). A CHANGER CHAQUE ANNEE : un bandeau rappelle l'echeance 30 jours avant.
+  Le bouton "Proposer un mot de passe" en genere un solide. Changer le mot de passe renouvelle aussi la cle de chiffrement.
+- CODE DE RECUPERATION : remis une seule fois a l'activation (format XXXXX-XXXXX-XXXXX-XXXXX-XXXXX). A imprimer et ranger dans un coffre.
+  Il se saisit a l'ouverture a la place du mot de passe ; l'appli demande alors de definir un nouveau mot de passe.
+  Il ouvre toutes les copies (anciennes et nouvelles). Si on pense qu'il a ete vu : "Nouveau code de recuperation".
+- ATTENTION : mot de passe ET code perdus = donnees definitivement irrecuperables.
+- Apres activation, l'appli propose de supprimer les anciennes copies restees en clair (donnees\sauvegardes et base.json.bak).
+- Redemarrez le serveur (fermez la fenetre noire, relancez) pour charger la nouvelle version de serveur.ps1.
+- Les exports CSV et les archives du journal ne sont PAS chiffres.
+- Les codes PIN des profils sont deja stockes sous forme d'empreinte (hash).
+- Le chiffrement exige http://localhost:8765 : un fichier ouvert directement peut ne pas le permettre selon le navigateur.

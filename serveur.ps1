@@ -12,6 +12,7 @@ $IndexFile    = Join-Path $Root 'index.html'
 $DataDir      = Join-Path $Root 'donnees'
 $BackupDir    = Join-Path $DataDir 'sauvegardes'
 $DbFile       = Join-Path $DataDir 'base.json'
+$JournalDir   = Join-Path $DataDir 'journal-archives'
 $KeepBackups  = 60
 $Url          = "http://localhost:$Port/"
 
@@ -96,6 +97,7 @@ Write-Host "   (a ouvrir dans n'importe quel navigateur de ce PC)"
 Write-Host ""
 Write-Host "   Base de donnees    : $DbFile"
 Write-Host "   Copies automatiques: $BackupDir"
+Write-Host "   Archives du journal: $JournalDir"
 Write-Host ""
 Write-Host "   >>> LAISSEZ CETTE FENETRE OUVERTE (vous pouvez la reduire)." -ForegroundColor Yellow
 Write-Host "   >>> Fermez-la pour arreter le serveur."
@@ -152,6 +154,35 @@ while ($listener.IsListening) {
       $gi = Get-Cover3dIndex
       if ($gid -match '^[A-Z0-9]{4,6}$' -and $gi.ContainsKey($gid)) { Send-Bytes $res 200 'image/png' ([System.IO.File]::ReadAllBytes($gi[$gid])) }
       else { Send-Text $res 404 'Image introuvable' }
+    }
+    elseif ($method -eq 'POST' -and $path -eq '/api/journal-archive') {
+      # Copie CSV du journal des actions, faite automatiquement avant qu'on le vide (le nom est choisi ici, jamais par le navigateur)
+      $ms = New-Object System.IO.MemoryStream
+      $req.InputStream.CopyTo($ms)
+      $bytes = $ms.ToArray()
+      if ($bytes.Length -eq 0 -or $bytes.Length -gt 20000000) {
+        Send-Text $res 400 'Donnees invalides'
+      } else {
+        New-Item -ItemType Directory -Force -Path $JournalDir | Out-Null
+        $base = 'journal-' + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss')
+        $name = $base + '.csv'; $n = 1
+        while (Test-Path -LiteralPath (Join-Path $JournalDir $name)) { $name = $base + '-' + $n + '.csv'; $n++ }
+        [System.IO.File]::WriteAllBytes((Join-Path $JournalDir $name), $bytes)
+        Send-Text $res 200 $name
+        Write-Host ((Get-Date -Format 'HH:mm:ss') + '  journal archive : ' + $name) -ForegroundColor DarkGray
+      }
+    }
+    elseif ($method -eq 'POST' -and $path -eq '/api/purge-backups') {
+      # Apres activation du chiffrement : supprime les anciennes copies restees EN CLAIR (jamais la base, ni les copies chiffrees)
+      $n = 0
+      $cands = @(Get-ChildItem -LiteralPath $BackupDir -Filter 'base-*.json' -ErrorAction SilentlyContinue)
+      if (Test-Path -LiteralPath ($DbFile + '.bak')) { $cands += Get-Item -LiteralPath ($DbFile + '.bak') }
+      foreach ($f in $cands) {
+        $head = [System.IO.File]::ReadAllText($f.FullName, $Utf8).TrimStart()
+        if (-not ($head -match '^\{\s*"enc"\s*:\s*[12]')) { Remove-Item -LiteralPath $f.FullName -Force; $n++ }
+      }
+      Send-Text $res 200 ([string]$n)
+      Write-Host ((Get-Date -Format 'HH:mm:ss') + '  copies en clair supprimees : ' + $n) -ForegroundColor DarkGray
     }
     elseif ($path -eq '/favicon.ico') {
       Send-Bytes $res 204 'text/plain' $null

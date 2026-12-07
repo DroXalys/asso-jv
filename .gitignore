@@ -6,3 +6,9 @@ donnees/
 *.tmp
 index.avant-compta.html
 message-commit.txt
+
+# Livrables generes (zip de production, guides)
+production/
+
+# Captures pouvant contenir des secrets (mot de passe, code de recuperation)
+password.png
