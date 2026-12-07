@@ -267,6 +267,10 @@ FICHE D'UN JEU OU D'UNE CONSOLE : boitier 3D + notice
 - Retour d'une location : la liste de controle est reprise de la notice. Un defaut APPARU PENDANT LA LOCATION (case cochee
   sur la notice, decochee au retour) passe la caution en « retenir une partie » avec le motif prerempli. Un defaut deja
   connu avant la location n'est pas impute au membre. Les defauts constates sont ajoutes aux notes de la location.
+- Recocher une case de controle sur la notice demande confirmation (le defaut a-t-il bien ete corrige ?).
+- RETOUR GROUPE : quand un membre rend plusieurs articles, bouton « Rendre plusieurs articles » dans la fenetre de retour,
+  « Retour groupe » sur sa fiche, ou « Tout » dans la liste « Retour d'un article ». Cocher les articles rendus : chacun garde
+  son etat, sa liste de controle et sa caution ; la date, l'encaissement du reste et la remarque sont communs.
 - Consoles : la fiche affiche la PHOTO DE L'EXEMPLAIRE DU CLUB (Modifier > Photo de la console : choisir un fichier,
   le glisser, ou coller une image avec Ctrl+V). Elle est reduite a 440 px (environ 20 a 40 Ko). Sans photo : vignette
   aux couleurs de la plateforme. Liste de controle : manettes, cables et alimentation, console intacte.

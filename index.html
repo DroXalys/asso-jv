@@ -363,6 +363,18 @@ select[size] option:checked{background:var(--accent);color:var(--on-accent)}
 #modal .box.wide{max-width:1000px}
 @keyframes pop{from{transform:scale(.97);opacity:0}}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--accent)}
+/* Fenêtre de confirmation : au-dessus de la fiche ouverte, elle bloque tout le reste tant qu'on n'a pas répondu */
+.cfm{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(5,4,15,.6);backdrop-filter:blur(2px)}
+.cfm-box{width:100%;max-width:470px;background:var(--panel);background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));border:var(--bw) solid var(--line);
+  border-radius:calc(var(--radius) + 2px);padding:20px 22px;box-shadow:var(--shadow),0 24px 70px rgba(0,0,0,.55);animation:pop .16s ease-out}
+.cfm-box.nudge{animation:cfmnudge .35s}
+@keyframes cfmnudge{20%{transform:translateX(-8px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+.cfm-box h2{margin:0;font-size:19px}
+.cfm-body{font-size:15px;line-height:1.55}
+.cfm-body p{margin:0 0 10px}
+.cfm-box .actions{margin-top:16px}
+.cfm-in{width:100%;margin-top:4px}
+.btn.danger-fill{background:var(--red);border-color:var(--red);color:#fff}
 .x{background:none;border:0;color:var(--muted);font-size:28px;cursor:pointer;line-height:1}
 .x:hover{color:var(--accent)}
 #toast{position:fixed;bottom:22px;right:22px;background:var(--green);color:#0b1a12;padding:11px 18px;border-radius:min(var(--radius),10px);font-weight:700;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.35)}
@@ -527,6 +539,18 @@ body.nav-top .side .foot{margin:0}
 .pick-row{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);user-select:none}
 .pick-row:hover{background:rgba(127,127,127,.14)}
 .pick-row.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.rm-list{display:grid;gap:8px;margin:4px 0 14px}
+.rm-row{border:1px solid var(--line);border-radius:min(var(--radius),10px);background:var(--panel2);padding:10px 12px}
+.rm-row.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.rm-row:not(.on){opacity:.7}
+.rm-head{flex-wrap:wrap;gap:6px 10px;cursor:pointer;margin:0}
+.rm-head input[type=checkbox]{width:18px;height:18px}
+.rm-t{flex:1 1 240px;min-width:0}
+.rm-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.rm-det{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.rm-row:not(.on) .rm-det{display:none}
+.rm-ck{display:flex;flex-wrap:wrap;gap:4px 18px}
+.rm-ck label.chk{margin-bottom:4px}
 .pick-row.match{box-shadow:inset 4px 0 0 var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}
 .pick-row.match.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .match-tag{display:block;font-size:12px;font-weight:600;color:var(--green);margin-top:1px}
@@ -950,14 +974,14 @@ function defaultDb(){
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
 async function loadLocalAsync(){
   try{ const raw=localStorage.getItem(KEY); if(raw) return normalizeDb(await encObj(raw)); }
-  catch(e){ alert('Erreur de lecture des données enregistrées : '+e.message); }
+  catch(e){ alertBox({titre:'⚠️ Lecture impossible', html:dlgP('Erreur de lecture des données enregistrées : '+e.message)}); }
   return defaultDb();
 }
 function loadLocal(){
   try{
     const raw = localStorage.getItem(KEY);
     if(raw){ return normalizeDb(JSON.parse(raw)); }
-  }catch(e){ alert('Erreur de lecture des données enregistrées : '+e.message); }
+  }catch(e){ alertBox({titre:'⚠️ Lecture impossible', html:dlgP('Erreur de lecture des données enregistrées : '+e.message)}); }
   return defaultDb();
 }
 let migratedFlag = false;
@@ -1164,7 +1188,8 @@ function formMigrer(){      // ancien format (mot de passe seul) -> format avec 
 }
 async function encPurgeOffer(){
   await encSaved();
-  if(!confirm("Les anciennes copies de sauvegarde (dossier donnees\\sauvegardes et base.json.bak) sont encore lisibles en clair.\n\nLes supprimer maintenant ? (La base actuelle est déjà chiffrée. Pensez à avoir une copie USB si vous voulez conserver l'historique.)")) return;
+  if(!await confirmBox({titre:'🔐 Anciennes copies en clair', danger:true, ok:'Supprimer les copies', annuler:'Les garder',
+    html:dlgP("Les anciennes copies de sauvegarde (dossier donnees\\sauvegardes et base.json.bak) sont encore lisibles en clair.\n\nLes supprimer maintenant ? (La base actuelle est déjà chiffrée. Pensez à avoir une copie USB si vous voulez conserver l'historique.)")})) return;
   try{ const r=await fetch('/api/purge-backups',{method:'POST'}); if(!r.ok) throw new Error('HTTP '+r.status); toast(`🗑 ${(await r.text()).trim()} ancienne(s) copie(s) en clair supprimée(s)`); }
   catch(e){ toast("Suppression impossible (serveur) : supprimez ces fichiers à la main", true); }
 }
@@ -1227,7 +1252,7 @@ async function fetchDb(){
 function save(){
   if(mode!=='serveur'){
     if(ENC.ask) return;
-    lsChain = lsChain.then(()=>encPack(db)).then(t=>localStorage.setItem(KEY,t)).catch(e=>alert("Impossible d'enregistrer les données : "+e.message));
+    lsChain = lsChain.then(()=>encPack(db)).then(t=>localStorage.setItem(KEY,t)).catch(e=>alertBox({titre:'⚠️ Enregistrement impossible', html:dlgP("Impossible d'enregistrer les données : "+e.message)}));
     applyLook(); return;
   }
   if(ENC.ask) return;
@@ -1252,7 +1277,7 @@ async function flush(){
 }
 async function conflict(){
   pending = false; saveErr = false; serverDown = false; clearTimeout(retryT);
-  alert("Les données ont été modifiées entre-temps depuis un autre navigateur.\nLa page va se mettre à jour avec la dernière version : refaites votre dernière action si besoin.");
+  await alertBox({titre:'🔄 Données modifiées ailleurs', ok:'Mettre à jour', html:dlgP("Les données ont été modifiées entre-temps depuis un autre navigateur.\nLa page va se mettre à jour avec la dernière version : refaites votre dernière action si besoin.")});
   try{ await fetchDb(); }catch(e){}
   currentFiche = null; $('#modal').classList.add('hidden'); setStatus(); render();
 }
@@ -1506,7 +1531,7 @@ const jCsv = rows => '\ufeff'+[['Date','Heure','Utilisateur','Type','Action'],..
    sinon téléchargement automatique). Si la copie échoue, le journal n'est pas vidé. */
 async function viderJournal(){
   const L=(db.journal||[]).slice().reverse(); if(!L.length) return toast('Le journal est déjà vide', true);
-  if(!confirm(`Vider le journal (${L.length} action(s)) ?\n\nUne copie CSV complète est enregistrée automatiquement avant.`)) return;
+  if(!await confirmBox({titre:'🗑️ Vider le journal', danger:true, ok:'Vider le journal', html:dlgP(`Vider le journal (${L.length} action(s)) ?\n\nUne copie CSV complète est enregistrée automatiquement avant.`)})) return;
   const csv=jCsv(L); let ou='';
   if(mode==='serveur'){
     try{ const r=await fetch('/api/journal-archive',{method:'POST',headers:{'Content-Type':'text/csv; charset=utf-8'},body:csv}); if(!r.ok) throw new Error('HTTP '+r.status); ou='donnees\\journal-archives\\'+(await r.text()).trim(); }
@@ -2118,6 +2143,7 @@ function ficheMembre(id){
     ${!el.ok||el.infos.length?`<div class="warn ${el.ok?'orange':'red'}" style="margin-top:12px">${[...el.bloq,...el.infos].map(esc).join('<br>')}</div>`:''}
     <div class="actions-left">
       <button class="btn primary" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formLocation(null,'${esc(id)}')">＋ Nouvelle location</button>
+      ${locsEnCours(id).length>1?`<button class="btn primary" onclick="currentFiche=()=>ficheMembre('${esc(id)}');retourMulti('${esc(id)}')">↩️ Retour groupé (${locsEnCours(id).length} articles)</button>`:''}
       <button class="btn" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formVente(null,'${esc(id)}')">🏷️ Vendre un jeu</button>
       <button class="btn" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formMembre('${esc(id)}')">Modifier les infos</button>
       <button class="btn" onclick="printMembre('${esc(id)}')" title="Imprimer la fiche, ou l'enregistrer en PDF">🖨️ Imprimer / PDF</button>
@@ -2149,16 +2175,16 @@ function ficheMembre(id){
   // Les boutons d'action dans les tableaux de la fiche reviennent à la fiche
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheMembre(id); },true));
 }
-function supprCotis(id, idx){
+async function supprCotis(id, idx){
   const m=membre(id), c=m.cotisations[idx];
-  if(!confirm(`Supprimer la cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} (${eur(c.montant)}) ?`)) return;
+  if(!await confirmBox({titre:'🗑️ Supprimer une cotisation', danger:true, ok:'Supprimer', html:dlgP(`Supprimer la cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} (${eur(c.montant)}) ?`)})) return;
   m.cotisations.splice(idx,1); save(); toast('Cotisation supprimée'); render(); ficheMembre(id);
 }
-function supprMembre(id){
+async function supprMembre(id){
   const m=membre(id), ls=locsDe(id);
   if(ls.some(l=>!l.retour)) return toast('Impossible : ce membre a une location en cours', true);
   if(ls.some(l=>!l.paye)) return toast('Impossible : ce membre a une location non payée', true);
-  if(!confirm(`Supprimer définitivement ${nomM(m)} (${id}) ?\nSon historique de locations et d'achats sera conservé.`)) return;
+  if(!await confirmBox({titre:'🗑️ Supprimer un membre', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement ${nomM(m)} (${id}) ?\nSon historique de locations et d'achats sera conservé.`)})) return;
   db.membres = db.membres.filter(x=>x.id!==id); save(); toast('Membre supprimé'); closeAll();
 }
 
@@ -2403,6 +2429,35 @@ function ntEdit(it,b){
   const sel=box.querySelector('select'); let done=false;
   sel.focus(); sel.onchange=()=>{ done=true; commit(sel.value); }; sel.onblur=()=>{ if(!done) back(); }; sel.onkeydown=esc1;
 }
+/* Fenêtres de dialogue dans le style de l'appli (remplacent alert, confirm et prompt du navigateur).
+   Elles s'ouvrent par-dessus tout, rien d'autre n'est cliquable tant qu'on n'a pas répondu ; Échap = annuler, Entrée = valider.
+   Renvoient une promesse : confirmBox -> true/false, promptBox -> texte saisi ou null, alertBox -> quand on a lu. */
+function dialogBox({titre='Confirmer', html='', ok='Confirmer', annuler='Annuler', danger=false, champ=null}={}){
+  return new Promise(resolve=>{
+    const back=document.activeElement, w=document.createElement('div');
+    w.className='cfm'; w.setAttribute('role','alertdialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-labelledby','cfmt');
+    w.innerHTML=`<div class="cfm-box"><div class="mhead"><h2 id="cfmt">${titre}</h2></div><div class="cfm-body">${html}</div>
+      ${champ?`<input class="cfm-in" type="${champ.type||'text'}" placeholder="${esc(champ.placeholder||'')}" autocomplete="off">`:''}
+      <div class="actions">${annuler?`<button type="button" class="btn" data-r="0">${annuler}</button>`:''}<button type="button" class="btn ${danger?'danger-fill':'primary'}" data-r="1">${ok}</button></div></div>`;
+    const box=w.querySelector('.cfm-box'), inp=w.querySelector('.cfm-in'), btns=[...w.querySelectorAll('button')], okB=w.querySelector('[data-r="1"]');
+    const foc=[inp,...btns].filter(Boolean);
+    const close=v=>{ window.removeEventListener('keydown',key,true); w.remove(); if(back&&back.focus) back.focus();
+      resolve(champ ? (v?inp.value:null) : v); };
+    const key=e=>{
+      if(e.key==='Escape'){ e.stopImmediatePropagation(); e.preventDefault(); close(false); }
+      else if(e.key==='Enter'){ e.stopImmediatePropagation(); e.preventDefault(); close(document.activeElement.dataset.r!=='0'); }
+      else if(e.key==='Tab'){ e.stopImmediatePropagation(); e.preventDefault(); const i=foc.indexOf(document.activeElement); foc[(i+(e.shiftKey?foc.length-1:1))%foc.length].focus(); } };
+    btns.forEach(b=>b.onclick=()=>close(b.dataset.r==='1'));
+    w.addEventListener('mousedown',e=>{ if(e.target===w){ e.preventDefault(); box.classList.remove('nudge'); void box.offsetWidth; box.classList.add('nudge'); } });
+    window.addEventListener('keydown',key,true);
+    document.body.appendChild(w); (inp||okB).focus();
+  });
+}
+const confirmBox = o => dialogBox(o);
+const promptBox = o => dialogBox(o);
+const alertBox = o => dialogBox(Object.assign({titre:'Information', ok:'OK', annuler:null}, o));
+// texte brut (avec retours à la ligne) -> paragraphes HTML
+const dlgP = s => String(s).split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
 function ntInit(it,P){
   const nt=$('#ntc'); if(!nt) return;
   const head=$('#nth'), cv=head.querySelector('canvas'), r=head.getBoundingClientRect(), sc=Math.max(2,window.devicePixelRatio||1);
@@ -2410,8 +2465,16 @@ function ntInit(it,P){
   const c=cv.getContext('2d'); jqDesign(c,cv.width,cv.height,{plat:it.type==='jeu'?jqKey(it.plateforme):jqKey(it.nom+' '+it.plateforme)});
   if(!P.light){ const gr=c.createLinearGradient(0,0,0,cv.height); gr.addColorStop(0,'rgba(0,0,0,.05)'); gr.addColorStop(1,'rgba(0,0,0,.55)'); c.fillStyle=gr; c.fillRect(0,0,cv.width,cv.height); }
   nt.addEventListener('click',e=>{ const b=e.target.closest('.nt-ed'); if(b) ntEdit(it,b); });
-  nt.querySelectorAll('.nt-ck input').forEach(inp=>inp.onchange=()=>{
+  nt.querySelectorAll('.nt-ck input').forEach(inp=>inp.onchange=async()=>{
     const k=inp.dataset.k, ok=inp.checked, c=jqChecks(it).find(x=>x.k===k);
+    // réactiver une case = déclarer le défaut corrigé : on demande confirmation (la case reste décochée en attendant)
+    if(ok){ inp.checked=false;
+      const oui=await confirmBox({titre:'🔍 Réactiver une case de contrôle',
+        html:`<p>Réactiver <b>« ${esc(c.t)} »</b> pour <b>${esc(it.nom)}</b> <span class="muted">(${esc(it.id)})</span> ?</p>
+          <p>Êtes-vous sûr que le défaut <b>« ${esc(c.d)} »</b> a bien été corrigé (élément retrouvé, réparé ou remplacé) ?</p>`,
+        ok:'✔ Oui, le défaut est corrigé'});
+      if(!oui || !document.body.contains(inp)) return;
+      inp.checked=true; }
     jqSetCheck(it,k,ok); inp.closest('.nt-ck').classList.toggle('ko',!ok); save();
     toast(`${it.nom} (${it.id}) · contrôle : ${ok?c.t.toLowerCase():c.d}`);
     if(window.__jq && __jq.it===it) __jq.set(k,ok);
@@ -3069,8 +3132,9 @@ function archiver(id, v){
   if(!v && db.items.some(x=>x!==it && !x.archive && x.type===it.type && norm(x.nom)===norm(it.nom) && norm(x.plateforme)===norm(it.plateforme))) return toast('Un article identique est déjà au catalogue', true);
   it.archive=v; save(); toast(v?'Article retiré du catalogue':'Article remis au catalogue'); render(); ficheItem(id);
 }
-function supprItem(id){
-  if(!confirm('Supprimer définitivement cet article ?')) return;
+async function supprItem(id){
+  const it=item(id);
+  if(!await confirmBox({titre:'🗑️ Supprimer un article', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement ${it?`« ${it.nom} » (${id})`:'cet article'} ?`)})) return;
   db.items=db.items.filter(i=>i.id!==id); save(); toast('Article supprimé'); closeAll();
 }
 
@@ -3280,7 +3344,7 @@ function formLocationEdit(id){
     <label>Date de retour effective (vide = toujours en cours)<input type="date" name="retour" value="${esc(l.retour||'')}"></label>
     <label>Notes<textarea name="notes" rows="2">${esc(l.notes)}</textarea></label>
     <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="del">Supprimer la location</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Enregistrer</button></div></div></form>`);
-  $('#del').onclick=()=>{ if(!confirm(`Supprimer définitivement la location ${l.id} ?`)) return; db.locations=db.locations.filter(x=>x!==l); save(); toast('Location supprimée'); finish(); };
+  $('#del').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une location', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement la location ${l.id} ?`)})) return; db.locations=db.locations.filter(x=>x!==l); save(); toast('Location supprimée'); finish(); };
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(d.finPrevue<d.debut) return toast('Le retour prévu doit être après le début', true);
@@ -3346,7 +3410,7 @@ function formCaution(id){
   }
   openModal('🛡️ Caution', `<form id="f">${body}</form>`);
   if($('#cact')){ const sync=()=>{ const v=$('#cact').value==='retenir'; $('#lret').style.display=v?'':'none'; $('#lmot').style.display=v?'':'none'; }; $('#cact').onchange=sync; sync(); }
-  if($('#cdel')) $('#cdel').onclick=()=>{ if(!confirm('Supprimer la caution de cette location ?'+(e==='detenue'?'\nLa somme reçue ne sera plus suivie : pensez à la rendre au membre.':''))) return; delete l.caution; save(); toast('Caution supprimée'); finish(); };
+  if($('#cdel')) $('#cdel').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une caution', danger:true, ok:'Supprimer la caution', html:dlgP('Supprimer la caution de cette location ?'+(e==='detenue'?'\nLa somme reçue ne sera plus suivie : pensez à la rendre au membre.':''))})) return; delete l.caution; save(); toast('Caution supprimée'); finish(); };
   if($('#cundo')) $('#cundo').onclick=()=>{ ['dateRendu','retenue','motifRetenue','modeRendu','parRendu'].forEach(k=>delete c[k]); save(); toast('Restitution annulée : la caution est de nouveau détenue'); finish(); };
   $('#f').onsubmit=ev=>{ ev.preventDefault(); const d=Object.fromEntries(new FormData(ev.target));
     if(e==='aucune'){ const mt=num(d.montant); if(mt<=0) return toast('Indiquez un montant', true);
@@ -3356,11 +3420,44 @@ function formCaution(id){
       cautionRendre(l,d.date,ret,(d.motif||'').trim(),d.mode); save(); toast(ret>0?`Caution : ${eur(num(c.montant)-ret)} rendus, ${eur(ret)} retenus`:`Caution de ${eur(c.montant)} rendue`); }
     finish(); };
 }
+/* Retour d'une location. Deux temps : tout est vérifié d'abord ({err}), puis go() applique et renvoie le complément du message.
+   o = {date, etat, rq, encaisser, mode, cact, cret, cmotif, cmode, cks:{clé:case cochée}} */
+function appliquerRetour(l, o){
+  const it=item(l.itemId), ck0=it?jqChecks(it):[], nomIt=it?` « ${it.nom} »`:'';
+  if(o.date<l.debut) return {err:`La date de retour ne peut pas être avant le début de la location${nomIt} (${fd(l.debut)})`};
+  const det=cautionEtat(l)==='detenue', act=det&&o.cact&&o.cact!=='garder'?o.cact:null;
+  const ret = act==='retenir' ? Math.min(num(o.cret),num(l.caution.montant)) : 0;
+  if(act==='retenir' && ret<=0) return {err:`Indiquez la somme retenue sur la caution${nomIt} (ou choisissez « La rendre en totalité »)`};
+  return {go:()=>{
+    l.retour=o.date; l.retourPar=operateur(); if(it) it.etat=o.etat||it.etat;
+    if((o.rq||'').trim()) l.notes=(l.notes?l.notes+' | ':'')+'Retour : '+o.rq.trim();
+    if(o.encaisser && !l.paye) setVerse(l,num(l.montant),today(),o.mode);
+    let msg='';
+    if(act){ cautionRendre(l, o.date, ret, (o.cmotif||'').trim(), o.cmode);
+      msg = ret>0 ? ` · caution : ${eur(num(l.caution.montant)-ret)} rendus, ${eur(ret)} retenus` : ` · caution de ${eur(l.caution.montant)} rendue`; }
+    else if(det) msg=` · caution de ${eur(l.caution.montant)} toujours détenue`;
+    if(it){ const nv=[]; ck0.forEach(c=>{ const ok=!!(o.cks||{})[c.k]; if(c.ok&&!ok) nv.push(c.d); jqSetCheck(it,c.k,ok); });
+      if(nv.length){ l.notes=(l.notes?l.notes+' | ':'')+'Contrôle au retour : '+nv.join(', '); msg+=' · '+nv.join(', '); } }
+    return msg;
+  }};
+}
+/* Un défaut apparu pendant la location (case cochée sur la notice, décochée au retour) passe la caution en retenue
+   avec le motif prérempli, tant que l'utilisateur n'a pas écrit son propre motif. */
+function retenueAuto(ck0, isOff, cact, mot, state){
+  if(!cact) return;
+  const nv=ck0.filter(c=>c.ok && isOff(c.k));
+  if(nv.length){ cact.value='retenir'; if(!state.manuel) mot.value=nv.map(c=>c.d).join(', ').replace(/^./,m=>m.toUpperCase()); }
+  else if(!state.manuel && cact.value==='retenir'){ cact.value='rendre'; mot.value=''; }
+  cact.dispatchEvent(new Event('change'));
+}
+const locsEnCours = mid => db.locations.filter(l=>l.membreId===mid && !l.retour).sort((a,b)=>a.finPrevue.localeCompare(b.finPrevue));
 function retourLoc(id){
   const l=db.locations.find(x=>x.id===id), it=item(l.itemId);
-  const late = diffDays(l.finPrevue,today());
+  const late = diffDays(l.finPrevue,today()), autres=locsEnCours(l.membreId).filter(x=>x.id!==l.id);
   openModal('Retour de location', `<form id="f">
     <p>${esc(nomM(membre(l.membreId)))} rend ${it?icon(it.type)+' <b>'+esc(it.nom)+'</b>':''}<br><span class="muted">Début le ${fd(l.debut)} · retour prévu le ${fd(l.finPrevue)}</span>${late>0?' '+badge(late+' jour(s) de retard','red'):''}</p>
+    ${autres.length?`<div class="warn orange">${esc(nomM(membre(l.membreId)))} a aussi <b>${autres.length} autre${autres.length>1?'s':''} article${autres.length>1?'s':''}</b> en cours : ${autres.map(x=>esc((item(x.itemId)||{}).nom||x.itemId)).join(', ')}.
+      <button type="button" class="btn sm" style="margin-left:6px" onclick="retourMulti('${esc(l.membreId)}',['${esc(l.id)}'])">↩️ Rendre plusieurs articles</button></div>`:''}
     <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<l.debut?l.debut:today()}" min="${l.debut}" required></label>
     <label>État de l'article au retour<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label></div>
     ${it?`<fieldset><legend>🔍 Contrôle de l'article <span class="muted">(repris de la notice)</span></legend><div class="grid2">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
@@ -3374,31 +3471,71 @@ function retourLoc(id){
     <label>Remarque (ajoutée aux notes)<textarea name="rq" rows="2"></textarea></label>
     <div class="actions">${cancelBtn}<button class="btn primary">Valider le retour</button></div></form>`);
   if($('#cact')){ const sync=()=>{ const v=$('#cact').value; $('#lret').style.display=v==='retenir'?'':'none'; $('#lmot').style.display=v==='retenir'?'':'none'; $('#lcm').style.display=v==='garder'?'none':''; }; $('#cact').onchange=sync; sync(); }
-  // seul un défaut apparu pendant la location (case cochée sur la notice, décochée ici) propose une retenue
-  const ck0=it?jqChecks(it):[], mot=$('#f [name=cmotif]'); let motAuto=true;
-  const nouveaux=()=>ck0.filter(c=>c.ok && !$(`#f input[data-k="${c.k}"]`).checked);
-  if(mot) mot.addEventListener('input',()=>{ motAuto=false; });
-  document.querySelectorAll('#f input[data-k]').forEach(inp=>inp.addEventListener('change',()=>{
-    if(!$('#cact')) return; const nv=nouveaux();
-    if(nv.length){ $('#cact').value='retenir'; if(motAuto) mot.value=nv.map(c=>c.d).join(', ').replace(/^./,m=>m.toUpperCase()); }
-    else if(motAuto && $('#cact').value==='retenir'){ $('#cact').value='rendre'; mot.value=''; }
-    $('#cact').onchange();
-  }));
+  const ck0=it?jqChecks(it):[], mot=$('#f [name=cmotif]'), st={manuel:false};
+  if(mot) mot.addEventListener('input',()=>{ st.manuel=true; });
+  document.querySelectorAll('#f input[data-k]').forEach(inp=>inp.addEventListener('change',()=>retenueAuto(ck0,k=>!$(`#f input[data-k="${k}"]`).checked,$('#cact'),mot,st)));
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
-    if(d.retour<l.debut) return toast(`La date de retour ne peut pas être avant le début de la location (${fd(l.debut)})`, true);
-    l.retour=d.retour; l.retourPar=operateur(); if(it) it.etat=d.etat;
-    if(d.rq.trim()) l.notes=(l.notes?l.notes+' | ':'')+'Retour : '+d.rq.trim();
-    if(d.paye){ setVerse(l,num(l.montant),today(),d.mode); }
-    let cmsg='';
-    if(cautionEtat(l)==='detenue' && d.cact && d.cact!=='garder'){
-      const ret = d.cact==='retenir' ? Math.min(num(d.cret),num(l.caution.montant)) : 0;
-      if(d.cact==='retenir' && ret<=0) return toast('Indiquez la somme retenue (ou choisissez « La rendre en totalité »)', true);
-      cautionRendre(l, d.retour, ret, (d.cmotif||'').trim(), d.cmode);
-      cmsg = ret>0 ? ` · caution : ${eur(num(l.caution.montant)-ret)} rendus, ${eur(ret)} retenus` : ` · caution de ${eur(l.caution.montant)} rendue`;
-    } else if(cautionEtat(l)==='detenue') cmsg=` · caution de ${eur(l.caution.montant)} toujours détenue`;
-    if(it){ const nv=[]; ck0.forEach(c=>{ const ok=!!d['ck_'+c.k]; if(c.ok&&!ok) nv.push(c.d); jqSetCheck(it,c.k,ok); });
-      if(nv.length){ l.notes=(l.notes?l.notes+' | ':'')+'Contrôle au retour : '+nv.join(', '); cmsg+=' · '+nv.join(', '); } }
-    save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible${cmsg}`,false,'retour'); finish(); };
+    const r=appliquerRetour(l,{date:d.retour, etat:d.etat, rq:d.rq, encaisser:!!d.paye, mode:d.mode, cact:d.cact, cret:d.cret, cmotif:d.cmotif, cmode:d.cmode,
+      cks:Object.fromEntries(ck0.map(c=>[c.k,!!d['ck_'+c.k]]))});
+    if(r.err) return toast(r.err,true);
+    const cmsg=r.go(); save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible${cmsg}`,false,'retour'); finish(); };
+}
+/* Retour groupé : un membre rend plusieurs articles (ou tous) en une seule fois.
+   Chaque article garde son état, sa liste de contrôle et sa caution ; la date, le paiement du reste et la remarque sont communs. */
+function retourMulti(mid, pre){
+  const m=membre(mid), ls=locsEnCours(mid);
+  if(!ls.length) return toast('Aucune location en cours pour ce membre', true);
+  const on0=new Set(pre&&pre.length?pre:ls.map(l=>l.id)), deb=ls.reduce((a,l)=>l.debut>a?l.debut:a,'');
+  const anyDet=ls.some(l=>cautionEtat(l)==='detenue'), anyDue=ls.some(l=>!l.paye);
+  const row=l=>{ const it=item(l.itemId), id=esc(l.id), late=diffDays(l.finPrevue,today()), det=cautionEtat(l)==='detenue';
+    return `<div class="rm-row${on0.has(l.id)?' on':''}" data-id="${id}">
+      <label class="chk rm-head"><input type="checkbox" name="sel_${id}" ${on0.has(l.id)?'checked':''}>
+        <span class="rm-t">${it?icon(it.type):''} <b>${esc(it?it.nom:l.itemId)}</b> <span class="muted">· ${esc(l.itemId)} · prévu le ${fd(l.finPrevue)}</span></span>
+        <span class="rm-meta">${late>0?badge(late+' j de retard','red'):''}${!l.paye?badge('Reste '+eur(reste(l)),'orange'):''}${badgeCaution(l)}</span></label>
+      <div class="rm-det">
+        <div class="grid2"><label>État au retour<select name="etat_${id}">${opts(ETATS, it?.etat||'Bon')}</select></label>
+          ${det?`<label>Caution de ${eur(l.caution.montant)}<select name="cact_${id}" class="rm-cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie</option><option value="garder">La garder pour l'instant</option></select></label>`:'<span></span>'}</div>
+        ${det?`<div class="grid2 rm-ret" style="display:none"><label>Somme retenue (€)<input type="number" step="0.01" min="0" max="${num(l.caution.montant)}" name="cret_${id}" value="0"></label><label>Motif de la retenue<input name="cmot_${id}" class="rm-mot" placeholder="Ex. manette cassée"></label></div>`:''}
+        ${it?`<div class="rm-ck">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${id}_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>`:''}
+      </div></div>`; };
+  openModal('↩️ Retour de plusieurs articles', `<form id="f">
+    <p><b>${esc(nomM(m))}</b> a <b>${ls.length}</b> article${ls.length>1?'s':''} en cours. Cochez ceux qui sont rendus.
+      <button type="button" class="btn sm" id="rmall">Tout cocher</button> <button type="button" class="btn sm" id="rmnone">Tout décocher</button></p>
+    <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<deb?deb:today()}" required></label>
+      <label>Remarque commune (ajoutée aux notes)<input name="rq" placeholder="Facultatif"></label></div>
+    <div class="rm-list">${ls.map(row).join('')}</div>
+    ${anyDue?`<fieldset id="rmpay"><legend>⚠️ Reste à payer : <span id="rmreste"></span></legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
+    ${anyDet?`<label id="rmcm" style="max-width:320px">Remboursement des cautions : mode<select name="cmode">${opts(MODES)}</select></label>`:''}
+    <div class="actions">${cancelBtn}<button class="btn primary" id="rmgo">Valider le retour</button></div></form>`, true);
+  const rows=[...document.querySelectorAll('#f .rm-row')], loc=r=>ls.find(l=>l.id===r.dataset.id);
+  const refresh=()=>{
+    const sel=rows.filter(r=>r.querySelector('[name^=sel_]').checked);
+    rows.forEach(r=>r.classList.toggle('on',sel.includes(r)));
+    $('#rmgo').textContent=sel.length?`Valider le retour (${sel.length} article${sel.length>1?'s':''})`:'Valider le retour';
+    if($('#rmpay')){ const du=sel.map(loc).filter(l=>!l.paye).reduce((a,l)=>a+reste(l),0); $('#rmpay').style.display=du>0?'':'none'; $('#rmreste').textContent=eur(du); }
+    if($('#rmcm')) $('#rmcm').style.display=sel.some(r=>{ const c=r.querySelector('.rm-cact'); return c&&c.value!=='garder'; })?'':'none';
+  };
+  rows.forEach(r=>{
+    r.querySelector('[name^=sel_]').addEventListener('change',refresh);
+    const cact=r.querySelector('.rm-cact'), mot=r.querySelector('.rm-mot'), st={manuel:false}, it=item(loc(r).itemId), ck0=it?jqChecks(it):[];
+    if(cact) cact.addEventListener('change',()=>{ r.querySelector('.rm-ret').style.display=cact.value==='retenir'?'':'none'; refresh(); });
+    if(mot) mot.addEventListener('input',()=>{ st.manuel=true; });
+    r.querySelectorAll('input[data-k]').forEach(inp=>inp.addEventListener('change',()=>retenueAuto(ck0,k=>!r.querySelector(`input[data-k="${k}"]`).checked,cact,mot,st)));
+  });
+  $('#rmall').onclick=()=>{ rows.forEach(r=>r.querySelector('[name^=sel_]').checked=true); refresh(); };
+  $('#rmnone').onclick=()=>{ rows.forEach(r=>r.querySelector('[name^=sel_]').checked=false); refresh(); };
+  refresh();
+  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    const sel=ls.filter(l=>d['sel_'+l.id]);
+    if(!sel.length) return toast('Cochez au moins un article rendu', true);
+    const plans=[];
+    for(const l of sel){ const it=item(l.itemId);
+      const r=appliquerRetour(l,{date:d.retour, etat:d['etat_'+l.id], rq:d.rq, encaisser:!!d.paye, mode:d.mode, cact:d['cact_'+l.id], cret:d['cret_'+l.id], cmotif:d['cmot_'+l.id], cmode:d.cmode,
+        cks:Object.fromEntries((it?jqChecks(it):[]).map(c=>[c.k,!!d[`ck_${l.id}_${c.k}`]]))});
+      if(r.err) return toast(r.err,true);
+      plans.push([it?it.nom:l.itemId,r]); }
+    const det=plans.map(([n,r])=>n+r.go());
+    save(); toast(`Retour enregistré — ${nomM(m)} rend ${sel.length} article${sel.length>1?'s':''} : ${det.join(' ; ')}`,false,'retour'); finish(); };
 }
 
 /* ================= Ventes ================= */
@@ -3517,9 +3654,9 @@ function formVenteEdit(id){
     ${v.membreId?'':`<label>Nom de l'acheteur (facultatif)<input name="nom" value="${esc(v.acheteurNom)}"></label>`}
     <label>Notes<textarea name="notes" rows="2">${esc(v.notes)}</textarea></label>
     <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="del">Annuler la vente</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Enregistrer</button></div></div></form>`);
-  $('#del').onclick=()=>{
+  $('#del').onclick=async()=>{
     if(it && db.items.some(x=>x!==it && !x.archive && x.type===it.type && norm(x.nom)===norm(it.nom) && norm(x.plateforme)===norm(it.plateforme))) return toast('Un article identique est déjà au catalogue : impossible de remettre ce jeu', true);
-    if(!confirm(`Annuler la vente ${v.id} ?\nLe jeu redeviendra disponible au catalogue et la vente sera supprimée.`)) return;
+    if(!await confirmBox({titre:'↩️ Annuler une vente', danger:true, ok:'Annuler la vente', annuler:'Garder la vente', html:dlgP(`Annuler la vente ${v.id} ?\nLe jeu redeviendra disponible au catalogue et la vente sera supprimée.`)})) return;
     if(it){ it.archive=false; it.aVendre=true; delete it.vendu; }
     db.ventes=db.ventes.filter(x=>x!==v); save(); toast('Vente annulée — le jeu est de nouveau à vendre'); finish();
   };
@@ -3853,7 +3990,7 @@ function formPicker(kind){
       `<table><thead><tr><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead><tbody>${rows.map(l=>{
         const m=membre(l.membreId), it=item(l.itemId);
         return `<tr class="picker-row ${statutLoc(l)==='retard'?'row-red':''}"><td><b>${esc(nomM(m))}</b><br><span class="muted">carte n° ${esc(l.membreId)}</span></td><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td><td>${retour?eur(l.montant):`<b>${eur(reste(l))}</b><br><span class="muted">sur ${eur(l.montant)}</span>`}</td>
-        <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button>${retour?`<button class="btn sm" onclick="currentFiche=()=>formPicker('retour');prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}</td></tr>`; }).join('')}</tbody></table>`;
+        <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button>${retour?`<button class="btn sm" onclick="currentFiche=()=>formPicker('retour');prolongerLoc('${l.id}')">⏩ Prolonger</button>${locsEnCours(l.membreId).length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="currentFiche=()=>formPicker('retour');retourMulti('${esc(l.membreId)}')">↩️ Tout (${locsEnCours(l.membreId).length})</button>`:''}`:''}</td></tr>`; }).join('')}</tbody></table>`;
   };
   $('#pq').oninput=draw; draw(); $('#pq').focus();
 }
@@ -4314,7 +4451,7 @@ function formBureau(id){
   $('#bph').onchange=e=>readImage(e.target.files[0],256,'image/jpeg',u=>{ photo=u; pv(); });
   $('#bphx').onclick=()=>{ photo=''; pv(); };
   document.querySelectorAll('.char-pick button').forEach(bt=>bt.onclick=()=>charPhoto(bt.dataset.c,u=>{ photo=u; pv(); }));
-  if(b) $('#bdel').onclick=()=>{ if(confirm('Supprimer le poste « '+b.role+' » ?')){ db.bureau=db.bureau.filter(x=>x!==b); save(); toast('Poste supprimé'); finish(); } };
+  if(b) $('#bdel').onclick=async()=>{ if(await confirmBox({titre:'🗑️ Supprimer un poste', danger:true, ok:'Supprimer', html:dlgP('Supprimer le poste « '+b.role+' » ?')})){ db.bureau=db.bureau.filter(x=>x!==b); save(); toast('Poste supprimé'); finish(); } };
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     const f={role:d.role.trim(), membreId:d.membreId||'', nom:d.membreId?'':d.nom.trim(), photo};
@@ -4545,7 +4682,7 @@ function formCompta(id, sens0){
     <label>Notes (n° de facture, remarque…)<textarea name="notes" rows="2">${esc(c?c.notes:'')}</textarea></label>
     ${c?`<p class="muted">Saisi par ${esc(c.par||'—')}${c.modifPar?' · modifié par '+esc(c.modifPar):''}</p>`:''}
     <div class="actions" style="justify-content:${c?'space-between':'flex-end'}">${c?'<button type="button" class="btn danger" id="del">Supprimer</button>':''}<div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Enregistrer</button></div></div></form>`);
-  if(c) $('#del').onclick=()=>{ if(!confirm('Supprimer définitivement cette ligne de comptabilité ?')) return; db.compta=db.compta.filter(x=>x!==c); save(); toast('Ligne supprimée'); finish(); };
+  if(c) $('#del').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une ligne', danger:true, ok:'Supprimer définitivement', html:dlgP('Supprimer définitivement cette ligne de comptabilité ?')})) return; db.compta=db.compta.filter(x=>x!==c); save(); toast('Ligne supprimée'); finish(); };
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)); const mt=num(d.montant);
     if(mt<=0) return toast('Indiquez un montant positif', true);
@@ -4731,11 +4868,12 @@ function importJSON(input){
     try{
       let d;
       if(encIs(r.result)){   // sauvegarde chiffrée : demander son mot de passe
-        const env=JSON.parse(r.result), pw=prompt('Cette sauvegarde est chiffrée. Mot de passe du club (ou code de récupération) :'); if(pw===null){ input.value=''; return; }
+        const env=JSON.parse(r.result), pw=await promptBox({titre:'🔐 Sauvegarde chiffrée', ok:'Ouvrir', champ:{type:'password', placeholder:'Mot de passe ou code de récupération'},
+          html:dlgP('Cette sauvegarde est chiffrée. Saisissez le mot de passe du club (ou le code de récupération) :')}); if(pw===null){ input.value=''; return; }
         try{ d=(await encOpenEnv(env, pw)).obj; }catch(e){ throw new Error('mot de passe incorrect'); }
       } else d=JSON.parse(r.result);
       if(!Array.isArray(d.membres)||!Array.isArray(d.items)||!Array.isArray(d.locations)) throw new Error('fichier non reconnu');
-      if(!confirm(`Restaurer cette sauvegarde ?\n${d.membres.length} membres, ${d.items.length} articles, ${d.locations.length} locations.\n\nATTENTION : les données actuelles seront remplacées.`)) return;
+      if(!await confirmBox({titre:'♻️ Restaurer une sauvegarde', danger:true, ok:'Remplacer les données', html:dlgP(`Restaurer cette sauvegarde ?\n${d.membres.length} membres, ${d.items.length} articles, ${d.locations.length} locations.\n\nATTENTION : les données actuelles seront remplacées.`)})){ input.value=''; return; }
       const look={theme:db.settings.theme,nav:db.settings.nav}; db=normalizeDb(d); Object.assign(db.settings,look); save(); toast('Sauvegarde restaurée'); render();
     }catch(e){ toast('Fichier invalide : '+e.message, true); }
     input.value='';
@@ -4760,9 +4898,10 @@ function exportCSV(kind){
     comptaRows(true).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([fd(x.date),x.saison,x.sens==='recette'?'Recette':'Dépense',x.cat,x.lib,x.mode,x.sens==='recette'?n(x.montant):'',x.sens==='depense'?n(x.montant):'',x.par,x.notes||''])); }
   download(`${kind==='compta'?'comptabilite-'+(ui.cpS||saisonCour()):kind}-${today()}.csv`, '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
-function resetAll(){
-  if(!confirm('Effacer TOUTES les données (membres, catalogue, locations, réglages) ?')) return;
-  if(prompt('Cette action est irréversible. Tapez EFFACER pour confirmer :')!=='EFFACER') return toast('Effacement annulé', true);
+async function resetAll(){
+  if(!await confirmBox({titre:'⚠️ Effacer toutes les données', danger:true, ok:'Continuer', html:dlgP('Effacer TOUTES les données (membres, catalogue, locations, réglages) ?')})) return;
+  if(await promptBox({titre:'⚠️ Dernière confirmation', danger:true, ok:'Effacer définitivement', champ:{placeholder:'EFFACER'},
+    html:dlgP('Cette action est irréversible. Tapez EFFACER pour confirmer :')})!=='EFFACER') return toast('Effacement annulé', true);
   const look={theme:db.settings.theme,nav:db.settings.nav}; db=defaultDb(); Object.assign(db.settings,look); save(); toast('Toutes les données ont été effacées'); go('dash');
 }
 function demo(){
@@ -4883,9 +5022,9 @@ function formPinChange(){
     c.pin=await makePin(p1); save(); closeAll(); toast('Code PIN modifié');
   };
 }
-function resetPin(id){
+async function resetPin(id){
   const c=opCourant(), b=bureauById(id); if(!c) return lockMsg(); if(!b||!b.pin) return;
-  if(!confirm(`Réinitialiser le code de ${opNom(b)} (${b.role}) ?\nIl devra en créer un nouveau à sa prochaine connexion.`)) return;
+  if(!await confirmBox({titre:'🔑 Réinitialiser un code', ok:'Réinitialiser', html:dlgP(`Réinitialiser le code de ${opNom(b)} (${b.role}) ?\nIl devra en créer un nouveau à sa prochaine connexion.`)})) return;
   delete b.pin; save(); toast(`Code de ${opNom(b)} réinitialisé`); render();
 }
 function setVerrou(v){ if(estVerrouille()) return lockMsg(); db.settings.verrouMinutes=Math.max(0,Math.min(240,parseInt(v,10)||0)); save(); toast('Délai de verrouillage enregistré'); render(); }
