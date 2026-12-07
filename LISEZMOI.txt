@@ -249,48 +249,24 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
   dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
   et signé séparément.
 
-JAQUETTE 3D ET MODELES DE CONSOLES (Jeux & consoles)
-- Cliquer sur un jeu ou une console ouvre sa fiche avec un objet 3D qui flotte a gauche.
+JAQUETTE 3D DES JEUX ET PHOTO DES CONSOLES (Jeux & consoles)
+- Cliquer sur un jeu ouvre sa fiche avec un boitier 3D qui flotte a gauche. Il est DESSINE PAR L'APPLI : aucune image
+  n'est telechargee ni stockee, tout fonctionne hors ligne et chaque jeu du catalogue a le sien.
 - Glisser avec la souris (ou le doigt) pour le faire tourner ; molette pour zoomer ; double-clic pour le recentrer.
-  Boutons : quart de tour a gauche / a droite, Retourner (face / dos), Rotation auto.
-
-JEUX : jaquette en boite 3D
-- Image fournie par vous : Modifier (ou Ajouter un jeu) > « Jaquette / photo » : choisir un fichier, le glisser dans la zone,
-  ou coller une image copiee (clic droit > Copier l'image, puis Ctrl+V). « Retirer » supprime l'image (et empeche la recherche automatique).
-- Illustration automatique : quand le PC est connecte, l'appli cherche sur Wikipedia (fr.wikipedia.org / en.wikipedia.org, sans compte)
-  une image qui correspond au jeu, d'apres son TITRE et sa PLATEFORME, et la place en facade de la boite. Le titre, la plateforme
-  et le nom du club restent affiches par-dessus : ce n'est pas la vraie jaquette, mais une illustration du jeu.
-  La recherche se lance a l'ouverture de la fiche, une seule fois par jeu (nouvel essai possible au bout de 30 jours),
-  ou a la demande avec le bouton « Chercher la jaquette ».
-  Seuls le titre et la plateforme du jeu sont envoyes a Wikipedia (aucune autre donnee du club).
-  Pour la desactiver : Reglages > « Chercher automatiquement une illustration ... ».
-  L'image est copiee dans la base : elle reste visible hors ligne.
-- Limites : un jeu peu connu, ou dont le titre differe de celui de Wikipedia, n'aura pas d'illustration, et une mauvaise
-  correspondance reste possible. Le lien « la retirer » (sous la boite 3D) supprime l'illustration et empeche une nouvelle recherche ;
-  « Modifier » permet de mettre votre propre image, qui remplace alors toute la facade (vraie jaquette).
-- Sans image (ou sans internet, ou titre introuvable) : jaquette generique dessinee aux couleurs de la plateforme.
-- Images reduites (440 px max) : compter environ 20 a 40 Ko par jeu. Surveillez la taille du dossier « donnees »
-  (les copies quotidiennes en contiennent chacune une version).
-
-CONSOLES : modeles 3D integres
-- Les consoles s'affichent en vrais modeles 3D (dessines pour l'appli, fonctionnent hors ligne) : Switch, PS1, PS2, PS3, PS4, PS5,
-  Xbox One, Xbox 360, Xbox Series, NES, SNES, N64, GameCube, Wii, Wii U, Mega Drive, Dreamcast, Game Boy, DS / 3DS, PC tour.
-  Le modele est choisi d'apres le nom et le champ « Modele / fabricant » (ex. « PlayStation 5 », « Switch OLED »).
-  Autre console : modele generique aux couleurs de la plateforme.
-- Si une photo a ete ajoutee a la console (Modifier), un lien « Voir ma photo » / « Voir le modele 3D » permet de basculer.
-- Ce ne sont pas les modeles officiels des fabricants (soumis a licence) mais des reproductions simplifiees.
-
-BOITES 3D GAMETDB (jeux Wii et GameCube)
-- Pour les jeux dont la plateforme est « Wii » ou « GameCube », la fiche affiche la boite 3D deja rendue de GameTDB (gametdb.com),
-  en francais quand elle existe. Elle suit la souris (legere inclinaison) ; ce n'est pas un objet qui tourne sur lui-meme.
-  Les liens sous l'image permettent de passer a la boite tournante (jaquette generique ou illustration) ou de retirer l'image.
-- Mise en place (une seule fois) : dans le dossier « donnees », mettre
-    1) wiitdb.txt (liste « code = titre », a telecharger sur la page Wii > Downloads de gametdb.com) ;
-    2) l'archive des images « cover3D » decompressee (n'importe quel sous-dossier de « donnees » convient).
-  Puis FERMER la fenetre noire du serveur et relancer Demarrer-Club-JV.bat (le serveur lit ces fichiers au demarrage).
-- Fonctionne uniquement quand l'appli est ouverte par le serveur (http://localhost:8765), hors ligne.
-- Le jeu est reconnu d'apres son titre (ex. « Mario Kart Wii », « Super Smash Bros. Melee »), de preference la version europeenne.
-  Le bouton « Chercher la jaquette » relance la recherche. Les images ne sont pas copiees dans la base (elles restent dans « donnees »).
+  Boutons : Ouvrir / Fermer, Notice, quart de tour a gauche / a droite, Retourner (face / dos), Rotation auto.
+- « Notice » : affiche a plat et en grand la fiche du jeu et la liste de controle au retour, pour les lire facilement.
+- Tranche : titre au milieu et reference du jeu en bas, a lire de bas en haut.
+- Chaque plateforme a son fond commun et les proportions de son vrai boitier (Switch plus petite, DS presque carree,
+  cartouche pour Game Boy et Retro). La plateforme est reconnue d'apres le champ « Plateforme » (PS2, Switch, Wii U...).
+  Plateforme inconnue : boitier generique gris avec le nom saisi.
+- Face : titre, genre et nombre de joueurs. Ces deux champs sont FACULTATIFS (Modifier > Genre / Joueurs) : vides, ils
+  ne s'affichent pas.
+- Dos : la fiche du jeu (reference, plateforme, genre, joueurs, etat, nombre de locations, disponibilite).
+- « Ouvrir » : le boitier s'ouvre en deux coques autour de la tranche et montre le disque (ou la carte de jeu Switch / DS) dans son logement. L'interieur du
+  couvercle porte la liste de controle au retour (disque present, sans rayure, notice, boitier intact).
+- Consoles : la fiche affiche la PHOTO DE L'EXEMPLAIRE DU CLUB (Modifier > Photo de la console : choisir un fichier,
+  le glisser, ou coller une image avec Ctrl+V). Elle est reduite a 440 px (environ 20 a 40 Ko). Sans photo : vignette
+  aux couleurs de la plateforme.
 
 CAUTIONS
 - Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
