@@ -295,6 +295,7 @@ tfoot td{font-weight:700;background:var(--panel2);border-top:1px solid var(--cel
 
 /* Badges */
 .badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;border:1px solid currentColor;background:var(--panel2)}
+.pay-caution{display:inline-block;margin-top:6px}
 [data-theme=arcade] .badge{border-radius:0}
 .badge.green{color:var(--green)} .badge.red{color:var(--red)} .badge.orange{color:var(--orange)}
 .badge.blue{color:var(--blue)} .badge.grey{color:var(--muted)} .badge.violet{color:var(--accent)}
@@ -2019,7 +2020,7 @@ function tableLocs(list, emptyMsg, total){
       <td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
       <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
-      <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'?'<br>'+badgeCaution(l):''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
+      <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'?'<br><span class="pay-caution">'+badgeCaution(l)+'</span>':''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
       <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
   }).join('');
