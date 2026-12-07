@@ -527,6 +527,10 @@ body.nav-top .side .foot{margin:0}
 .pick-row{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);user-select:none}
 .pick-row:hover{background:rgba(127,127,127,.14)}
 .pick-row.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.pick-row.match{box-shadow:inset 4px 0 0 var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}
+.pick-row.match.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.match-tag{display:block;font-size:12px;font-weight:600;color:var(--green);margin-top:1px}
+.match-n{color:var(--green)}
 .pick-row .ck{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:14px;font-weight:900;color:var(--on-accent)}
 .pick-row.on .ck{background:var(--accent);border-color:var(--accent)}
 .pick-row .pn{font-weight:600;flex:1}
@@ -3094,6 +3098,18 @@ function listLocations(){
   return tableLocs(list, 'Aucune location dans cette catégorie.', true);
 }
 
+/* Console capable de faire tourner les jeux choisis ? Même plateforme (reconnue comme pour les boîtiers 3D),
+   ou rétrocompatibilité. « Rétro » regroupe plusieurs machines : il faut alors que le nom de la plateforme corresponde. */
+const CONSOLE_RETRO = {switch2:['switch'], wiiu:['wii'], ps5:['ps4'], xseries:['xone','x360'], xone:['x360'], '3ds':['ds'], wii:['gc']};
+function consoleCompat(c, jeux){
+  if(!jeux.length) return null;
+  const txt=norm(c.nom+' '+c.plateforme), k=jqKey(c.nom+' '+c.plateforme); if(k==='autre') return null;
+  const pour=[], retro=[];
+  jeux.forEach(j=>{ const g=jqKey(j.plateforme);
+    if(g==='retro'||k==='retro'){ if(g===k && norm(j.plateforme) && !/^retro$/.test(norm(j.plateforme)) && txt.includes(norm(j.plateforme))) pour.push(j.nom); }
+    else if(g===k) pour.push(j.nom); else if((CONSOLE_RETRO[k]||[]).includes(g)) retro.push(j.nom); });
+  return pour.length||retro.length ? {jeux:pour.concat(retro), retro:!pour.length} : null;
+}
 function formLocation(id, preM, preI){
   if(id) return formLocationEdit(id);
   const S=db.settings;
@@ -3155,9 +3171,11 @@ function formLocation(id, preM, preI){
     }
     $('#warn').innerHTML=h;
   };
+  const jeuxSel=()=>[...sel.keys()].map(item).filter(i=>i&&i.type==='jeu');
   const fillTabs=()=>{
     const n=t=>[...sel.keys()].filter(k=>item(k)&&item(k).type===t).length, c=t=>libres().filter(i=>i.type===t).length;
-    $('#tabs').innerHTML=['jeu','console'].map(t=>`<button type="button" class="pick-tab ${t===tab?'on':''}" data-t="${t}">${icon(t)} ${t==='jeu'?'Jeux':'Consoles'} <span class="muted">(${c(t)} dispo)</span>${n(t)?` <span class="pick-n">${n(t)}</span>`:''}</button>`).join('');
+    const nc=libres().filter(i=>i.type==='console'&&consoleCompat(i,jeuxSel())).length;
+    $('#tabs').innerHTML=['jeu','console'].map(t=>`<button type="button" class="pick-tab ${t===tab?'on':''}" data-t="${t}">${icon(t)} ${t==='jeu'?'Jeux':'Consoles'} <span class="muted">(${c(t)} dispo${t==='console'&&nc?` · <b class="match-n">${nc} compatible${nc>1?'s':''}</b>`:''})</span>${n(t)?` <span class="pick-n">${n(t)}</span>`:''}</button>`).join('');
     document.querySelectorAll('#tabs .pick-tab').forEach(b=>b.onclick=()=>{ tab=b.dataset.t; $('#ip').value='tous'; fillPlat(); fillI(); fillTabs(); });
   };
   const fillPlat=()=>{
@@ -3167,8 +3185,11 @@ function formLocation(id, preM, preI){
   };
   const fillI=()=>{
     const keep=$('#ilist').scrollTop, pf=$('#ip').value||'tous';
-    const list=libres().filter(i=>i.type===tab && (pf==='tous'||i.plateforme===pf) && match($('#iq').value,i.id,i.nom,i.plateforme)).sort(byNomItem);
-    $('#ilist').innerHTML = list.length ? list.map(i=>`<div class="pick-row ${sel.has(i.id)?'on':''}" data-id="${esc(i.id)}"><span class="ck">${sel.has(i.id)?'✓':''}</span><span class="pn">${esc(i.nom)}</span>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}<span class="pid">${esc(i.id)}</span></div>`).join('') : `<p class="empty" style="margin:14px">Aucun${tab==='console'?'e console disponible':' jeu disponible'}</p>`;
+    // onglet Consoles : celles qui font tourner les jeux sélectionnés passent en tête, en surbrillance
+    const js=tab==='console'?jeuxSel():[], cp=i=>consoleCompat(i,js), rang=i=>{ const m=cp(i); return m?(m.retro?1:2):0; };   // plateforme exacte, puis rétrocompatible
+    const list=libres().filter(i=>i.type===tab && (pf==='tous'||i.plateforme===pf) && match($('#iq').value,i.id,i.nom,i.plateforme)).sort((a,b)=>rang(b)-rang(a)||byNomItem(a,b));
+    $('#ilist').innerHTML = list.length ? list.map(i=>{ const m=cp(i);
+      return `<div class="pick-row ${sel.has(i.id)?'on':''}${m?' match':''}" data-id="${esc(i.id)}"><span class="ck">${sel.has(i.id)?'✓':''}</span><span class="pn">${esc(i.nom)}${m?`<span class="match-tag">🎮 ${m.retro?'Rétrocompatible':'Pour'} : ${esc(m.jeux.join(', '))}</span>`:''}</span>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}<span class="pid">${esc(i.id)}</span></div>`; }).join('') : `<p class="empty" style="margin:14px">Aucun${tab==='console'?'e console disponible':' jeu disponible'}</p>`;
     $('#ilist').scrollTop=keep;
     document.querySelectorAll('#ilist .pick-row').forEach(r=>r.onclick=()=>{ const k=r.dataset.id; if(sel.has(k)) sel.delete(k); else sel.set(k,tarif(item(k).type)*weeks); fillI(); fillTabs(); fillBasket(); checkWarn(); });
   };
