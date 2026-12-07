@@ -146,6 +146,7 @@ a:hover{text-decoration:underline}
 .logo{width:44px;height:44px;flex-shrink:0;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:17px;letter-spacing:-.02em;font-weight:900;border-radius:var(--radius);box-shadow:var(--btn-shadow);font-family:var(--title-font)}
 [data-theme=sakura] .logo,[data-theme=matsuri] .logo,[data-theme=matsuri-clair] .logo{border-radius:50%}
 .brand b{display:block;font-size:16px;line-height:1.2;font-family:var(--title-font)}
+.brand .ver{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--panel2,rgba(128,128,128,.18));color:var(--muted);align-self:flex-start;margin-top:4px;cursor:pointer;white-space:nowrap}
 .brand small{display:block;color:var(--muted);font-size:11.5px;margin-top:3px}
 .nav button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:var(--bw) solid transparent;color:var(--txt);padding:9px 12px;border-radius:var(--radius);font-size:15px;cursor:pointer;text-align:left;margin-bottom:4px;font-family:inherit;transition:background .15s,transform .15s}
 .nav button:hover{background:var(--panel2)}
@@ -884,41 +885,70 @@ const SERVER = location.protocol==='http:' || location.protocol==='https:';
 let mode = SERVER ? 'serveur' : 'local';
 let dbReady = false, db = defaultDb(), rev = '', pending = false, saving = false, saveErr = false, serverDown = false, retryT = null;
 
-/* ================= Chiffrement de la base (AES-256-GCM, clé dérivée d'un mot de passe par PBKDF2) ================= */
-/* Quand il est activé, base.json, les copies quotidiennes et les exports ne contiennent que du texte chiffré. Le mot de passe n'est
-   jamais enregistré : seule la clé dérivée reste dans la session du navigateur (effacée à la fermeture de l'onglet). */
-const ENC = {key:null, salt:null, saltB:'', iter:600000, raw:'', ask:null};
+/* ================= Chiffrement de la base (AES-256-GCM) =================
+   Format "enc:2" : les données sont chiffrées avec une clé aléatoire (clé de données). Cette clé est enregistrée deux fois, protégée :
+   - par le MOT DE PASSE du club (changé chaque année : la clé de données est alors renouvelée) ;
+   - par le CODE DE RÉCUPÉRATION (unique, à ranger dans un coffre) via une paire de clés RSA : le code ouvre toutes les copies, anciennes comme nouvelles.
+   Rien de secret n'est enregistré : seule la clé de session reste dans l'onglet (effacée à sa fermeture). Le format "enc:1" (mot de passe seul) reste lisible. */
+const ENC = {key:null, v:2, id:'', iter:600000, raw:'', wp:null, rk:null, wr:'', saltB:'', ask:null, recFlag:false};
+const RSA = {name:'RSA-OAEP', modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256'};
 const b64 = u8 => { let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); };
 const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
-const encIs = txt => /^\s*\{\s*"enc"\s*:\s*1\b/.test(txt);
-async function encDerive(pw, salt, iter){
-  const base=await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+const encIs = txt => /^\s*\{\s*"enc"\s*:\s*[12]\b/.test(txt);
+const recNorm = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function recGen(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=rnd(25); let s=''; for(let i=0;i<25;i++){ s+=A[r[i]%32]; if(i%5===4 && i<24) s+='-'; } return s; }
+function pwGen(){ const A='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', r=rnd(16); let s=''; for(let i=0;i<16;i++){ s+=A[r[i]%A.length]; if(i%4===3 && i<15) s+='-'; } return s; }
+async function encDerive(secret, salt, iter){
+  const base=await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, true, ['encrypt','decrypt']);
 }
-async function encSet(key, salt, iter){
-  ENC.key=key; ENC.salt=salt; ENC.saltB=b64(salt); ENC.iter=iter; ENC.raw=b64(new Uint8Array(await crypto.subtle.exportKey('raw',key)));
-  try{ sessionStorage.setItem('assojv_k', JSON.stringify({salt:ENC.saltB, iter, k:ENC.raw})); }catch(e){}
+async function wrapSecret(secret, bytes, iter){ const salt=rnd(16), iv=rnd(12), k=await encDerive(secret,salt,iter);
+  return {salt:b64(salt), iv:b64(iv), data:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,bytes)))}; }
+async function unwrapSecret(secret, w, iter){ const k=await encDerive(secret,unb64(w.salt),iter);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(w.iv)},k,unb64(w.data))); }
+const aesKey = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', true, ['encrypt','decrypt']);
+async function encMake({pw, code, keep}){      // nouvelle clé de données (+ nouvelle paire de récupération si "code")
+  const iter=ENC.iter, dek=rnd(32); let rk=keep;
+  if(code){ const kp=await crypto.subtle.generateKey(RSA,true,['encrypt','decrypt']);
+    rk={pub:b64(new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey))), priv:await wrapSecret(recNorm(code), new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey)), iter)}; }
+  const pub=await crypto.subtle.importKey('spki', unb64(rk.pub), {name:'RSA-OAEP',hash:'SHA-256'}, false, ['encrypt']);
+  return {v:2, key:await aesKey(dek), raw:b64(dek), id:b64(rnd(8)), iter, wp:await wrapSecret(pw,dek,iter), rk, wr:b64(new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'},pub,dek)))};
 }
-function encClear(){ ENC.key=null; ENC.salt=null; ENC.saltB=''; ENC.raw=''; try{ sessionStorage.removeItem('assojv_k'); }catch(e){} }
+function encApply(o){
+  Object.assign(ENC, {key:o.key, v:o.v, raw:o.raw, id:o.id, iter:o.iter, wp:o.wp||null, rk:o.rk||null, wr:o.wr||'', saltB:o.saltB||''});
+  try{ sessionStorage.setItem('assojv_k', JSON.stringify({id:ENC.id, k:ENC.raw})); }catch(e){}
+}
+function encClear(){ Object.assign(ENC,{key:null,id:'',raw:'',wp:null,rk:null,wr:'',saltB:'',recFlag:false}); try{ sessionStorage.removeItem('assojv_k'); }catch(e){} }
+const envId = env => env.enc===2 ? env.id : env.salt;
 async function encPack(obj, indent){      // objet -> texte à écrire (chiffré si activé)
   const plain = JSON.stringify(obj, null, ENC.key ? 0 : indent);
   if(!ENC.key) return plain;
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv}, ENC.key, new TextEncoder().encode(plain)));
-  return JSON.stringify({enc:1, kdf:'PBKDF2-SHA256', iter:ENC.iter, salt:ENC.saltB, iv:b64(iv), data:b64(ct)});
+  const iv=rnd(12), data=b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv}, ENC.key, new TextEncoder().encode(plain))));
+  if(ENC.v===1) return JSON.stringify({enc:1, kdf:'PBKDF2-SHA256', iter:ENC.iter, salt:ENC.saltB, iv:b64(iv), data});
+  return JSON.stringify({enc:2, kdf:'PBKDF2-SHA256', iter:ENC.iter, id:ENC.id, wp:ENC.wp, rk:ENC.rk, wr:ENC.wr, iv:b64(iv), data});
 }
-async function encOpen(env, key){ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)}, key, unb64(env.data)); return JSON.parse(new TextDecoder().decode(pt)); }
+async function encDecrypt(env, key){ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(env.iv)}, key, unb64(env.data)))); }
+async function encOpenEnv(env, secret){   // mot de passe OU code de récupération -> {obj,key,raw,via}
+  let raw=null, via='pw';
+  if(env.enc===1){ const k=await encDerive(secret, unb64(env.salt), env.iter); return {obj:await encDecrypt(env,k), key:k, raw:b64(new Uint8Array(await crypto.subtle.exportKey('raw',k))), via};}
+  try{ raw=await unwrapSecret(secret, env.wp, env.iter); }catch(e){}
+  if(!raw){ try{ const pk8=await unwrapSecret(recNorm(secret), env.rk.priv, env.iter), priv=await crypto.subtle.importKey('pkcs8',pk8,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+      raw=new Uint8Array(await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,unb64(env.wr))); via='rec'; }catch(e){ throw new Error('BAD_SECRET'); } }
+  const key=await aesKey(raw); return {obj:await encDecrypt(env,key), key, raw:b64(raw), via};
+}
+const encAdopt = (env, r) => encApply({v:env.enc, key:r.key, raw:r.raw, id:envId(env), iter:env.iter, wp:env.wp, rk:env.rk, wr:env.wr, saltB:env.salt});
 async function encUnpack(txt){            // texte lu -> objet ; lève 'ENC_LOCKED' si le mot de passe est nécessaire
   if(!encIs(txt)) return JSON.parse(txt);
   const env=JSON.parse(txt);
   if(!subtleOK()) throw new Error('Ce navigateur ne permet pas le chiffrement (ouvrez l\'appli via http://localhost:8765)');
-  if(!ENC.key || ENC.saltB!==env.salt){
+  if(!ENC.key || ENC.id!==envId(env)){
     ENC.key=null;
     try{ const c=JSON.parse(sessionStorage.getItem('assojv_k')||'null');
-      if(c && c.salt===env.salt) await encSet(await crypto.subtle.importKey('raw',unb64(c.k),'AES-GCM',true,['encrypt','decrypt']), unb64(env.salt), env.iter); }catch(e){}
+      if(c && c.id===envId(env)){ const key=await aesKey(unb64(c.k)); encAdopt(env,{key,raw:c.k}); } }catch(e){}
     if(!ENC.key) throw new Error('ENC_LOCKED');
   }
-  try{ return await encOpen(env, ENC.key); }catch(e){ encClear(); throw new Error('ENC_LOCKED'); }
+  try{ const o=await encDecrypt(env, ENC.key); ENC.wp=env.wp||ENC.wp; ENC.rk=env.rk||ENC.rk; ENC.wr=env.wr||ENC.wr; return o; }catch(e){ encClear(); throw new Error('ENC_LOCKED'); }
 }
 async function encObj(txt){               // comme encUnpack, mais demande le mot de passe si besoin
   try{ return await encUnpack(txt); }
@@ -928,35 +958,73 @@ function encPrompt(txt){
   if(ENC.ask) return ENC.ask;
   const env=JSON.parse(txt); document.body.classList.add('enclocked');
   ENC.ask=new Promise(resolve=>{
-    $('#main').innerHTML=`<div class="splash panel">${logoHtml()}<h1>🔐 Base chiffrée</h1><p>Saisissez le mot de passe du club pour ouvrir les données.</p>
-      <form id="encf" style="max-width:340px;margin:0 auto"><input type="password" id="encpw" autocomplete="current-password" placeholder="Mot de passe" required style="margin-bottom:8px">
+    $('#main').innerHTML=`<div class="splash panel">${logoHtml()}<h1>🔐 Base chiffrée</h1><p>Saisissez le mot de passe du club pour ouvrir les données.<br><span class="muted">En cas d'oubli : saisissez ici le <b>code de récupération</b> (coffre).</span></p>
+      <form id="encf" style="max-width:340px;margin:0 auto"><input type="password" id="encpw" autocomplete="current-password" placeholder="Mot de passe ou code de récupération" required style="margin-bottom:8px">
       <div id="encerr" style="color:var(--red);font-weight:700;min-height:22px"></div><button class="btn primary">Déverrouiller</button></form></div>`;
     $('#encpw').focus();
-    $('#encf').onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector('button'); btn.disabled=true; $('#encerr').textContent='';
-      try{ const salt=unb64(env.salt), key=await encDerive($('#encpw').value, salt, env.iter), obj=await encOpen(env,key); await encSet(key,salt,env.iter);
-        document.body.classList.remove('enclocked'); ENC.ask=null; resolve(obj); }
-      catch(err){ $('#encerr').textContent='Mot de passe incorrect.'; btn.disabled=false; $('#encpw').select(); } };
+    $('#encf').onsubmit=async e=>{ e.preventDefault(); const btn=e.target.querySelector('button'); btn.disabled=true; $('#encerr').textContent='Vérification…';
+      try{ const r=await encOpenEnv(env, $('#encpw').value); encAdopt(env,r); ENC.recFlag=(r.via==='rec'&&env.enc===2);
+        document.body.classList.remove('enclocked'); ENC.ask=null; resolve(r.obj); }
+      catch(err){ $('#encerr').textContent='Mot de passe ou code incorrect.'; btn.disabled=false; $('#encpw').select(); } };
   });
   return ENC.ask;
 }
 let lsChain = Promise.resolve();
 const encSaved = async () => { for(let i=0;i<100 && (pending||saving);i++) await new Promise(r=>setTimeout(r,100)); };
-async function encPwOk(pw){ try{ const k=await encDerive(pw, ENC.salt, ENC.iter); return b64(new Uint8Array(await crypto.subtle.exportKey('raw',k)))===ENC.raw; }catch(e){ return false; } }
-function pwForm(title, intro, fields, okLabel, onOk){
+async function encPwOk(pw){
+  try{ if(ENC.v===1){ const k=await encDerive(pw, unb64(ENC.saltB), ENC.iter); return b64(new Uint8Array(await crypto.subtle.exportKey('raw',k)))===ENC.raw; }
+    await unwrapSecret(pw, ENC.wp, ENC.iter); return true; }catch(e){ return false; }
+}
+const encDue = () => ENC.key && db.settings.encDate ? addDays(db.settings.encDate, 365) : '';
+function encBanner(){
+  const due=encDue(); if(!due || estVerrouille()) return '';
+  const left=Math.round((new Date(due)-new Date(today()))/864e5);
+  if(left>30) return '';
+  return `<div class="banner red"><span>🔐 <b>${left<0?'Le mot de passe du club aurait dû être changé le '+fd(due):'Le mot de passe du club doit être changé avant le '+fd(due)}</b> (renouvellement annuel).</span><button class="btn sm" onclick="go('params')">Changer…</button></div>`;
+}
+function pwForm(title, intro, fields, okLabel, onOk, gen){
   openModal(title, `<form id="f"><p style="margin-top:0">${intro}</p>${fields.map(([n,l,ph])=>`<label>${l}<input type="password" name="${n}" placeholder="${ph||''}" autocomplete="${n==='cur'?'current-password':'new-password'}" required></label>`).join('')}
+    ${gen?`<p><button type="button" class="btn sm" onclick="pwPropose()">🎲 Proposer un mot de passe</button> <span class="muted" style="font-size:12px">(il s'affichera : notez-le)</span></p>`:''}
     <div id="pwmsg" class="muted" style="min-height:20px"></div><div class="actions">${cancelBtn}<button class="btn primary">${okLabel}</button></div></form>`);
-  $('#f').onsubmit=async e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), btn=e.target.querySelector('.btn.primary'); btn.disabled=true;
-    const err=await onOk(d); if(err){ $('#pwmsg').innerHTML=`<b class="amt-neg">${esc(err)}</b>`; btn.disabled=false; } };
+  $('#f').onsubmit=async e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), btn=e.target.querySelector('.btn.primary'); btn.disabled=true; $('#pwmsg').textContent='Calcul en cours…';
+    let err; try{ err=await onOk(d); }catch(x){ err='Erreur : '+x.message; }
+    if(err){ $('#pwmsg').innerHTML=`<b class="amt-neg">${esc(err)}</b>`; btn.disabled=false; } };
+}
+function pwPropose(){ const p=pwGen(); ['p1','p2'].forEach(n=>{ const i=document.querySelector(`#f input[name=${n}]`); if(i){ i.type='text'; i.value=p; } }); }
+function showCode(code, intro, onDone){      // affiche le code de récupération ; rien n'est appliqué tant que « Terminer » n'est pas cliqué
+  openModal('🗝️ Code de récupération', `<p style="margin-top:0">${intro}</p>
+    <div id="reccode" style="font:700 22px/1.4 ui-monospace,Consolas,monospace;letter-spacing:1px;text-align:center;padding:14px;border:2px dashed var(--line,#999);border-radius:10px;user-select:all">${esc(code)}</div>
+    <div class="actions-left" style="margin:10px 0;justify-content:center"><button type="button" class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${code}').then(()=>toast('Code copié',false,null,true))">Copier</button><button type="button" class="btn sm" onclick="recPrint('${code}')">🖨 Imprimer la fiche</button></div>
+    <p class="amt-neg" style="font-weight:700">Ce code ne sera plus jamais affiché. Rangez-le dans un coffre (pas dans l'ordinateur ni dans le même dossier que les sauvegardes).</p>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="recok" onchange="$('#recgo').disabled=!this.checked"> J'ai noté ce code dans un endroit sûr</label>
+    <div class="actions">${cancelBtn}<button class="btn primary" id="recgo" disabled>Terminer</button></div>`);
+  $('#recgo').onclick=async ()=>{ $('#recgo').disabled=true; await onDone(); };
+}
+function recPrint(code){
+  const w=window.open('','_blank'); if(!w) return toast("Autorisez les fenêtres pop-up pour imprimer, ou recopiez le code à la main", true);
+  w.document.write(`<html><head><title>Code de récupération</title></head><body style="font-family:sans-serif;padding:40px"><h1>${esc(db.settings.nomAsso||'Club jeux vidéo')} — Code de récupération de la base</h1>
+    <p>À conserver dans un coffre. Il permet de rouvrir la base si le mot de passe du club est perdu.</p><p style="font:700 28px monospace;letter-spacing:2px;border:2px dashed #555;padding:20px;display:inline-block">${esc(code)}</p>
+    <p>Généré le ${fd(today())}. Ne pas communiquer, ne pas photographier.</p></body></html>`); w.document.close(); w.focus(); w.print();
 }
 function formChiffrer(){
   if(ENC.key) return;
   if(!subtleOK()) return toast("Chiffrement indisponible dans ce navigateur : ouvrez l'appli via http://localhost:8765", true);
-  pwForm('🔐 Activer le chiffrement de la base', `Choisissez un <b>mot de passe du club</b> (8 caractères minimum). Il sera demandé à l'ouverture de l'application.<br><b class="amt-neg">Il n'est enregistré nulle part : s'il est perdu, les données sont définitivement irrécupérables.</b> Notez-le en lieu sûr (coffre, président).`,
-    [['p1','Mot de passe'],['p2','Confirmer le mot de passe']], 'Chiffrer la base', async d=>{
+  pwForm('🔐 Activer le chiffrement de la base', `Choisissez le <b>mot de passe du club</b> (8 caractères minimum), à <b>changer chaque année</b>. Un <b>code de récupération</b> unique vous sera ensuite remis pour le coffre.`,
+    [['p1','Mot de passe'],['p2','Confirmer le mot de passe']], 'Continuer', async d=>{
       if(d.p1.length<8) return 'Le mot de passe doit comporter au moins 8 caractères.'; if(d.p1!==d.p2) return 'Les deux mots de passe ne sont pas identiques.';
-      const salt=crypto.getRandomValues(new Uint8Array(16)); await encSet(await encDerive(d.p1,salt,ENC.iter), salt, ENC.iter);
-      save(); toast('🔐 Base chiffrée : le mot de passe sera demandé à la prochaine ouverture'); finish();
-      if(mode==='serveur') setTimeout(encPurgeOffer, 400);
+      const code=recGen(), o=await encMake({pw:d.p1, code});
+      showCode(code, `Voici le <b>code de récupération</b> du club. Si le mot de passe est perdu ou si la personne qui le connaît est partie, ce code (saisi à l'ouverture à la place du mot de passe) permet de rouvrir la base, y compris les anciennes sauvegardes.`, async ()=>{
+        encApply(o); db.settings.encDate=today(); save(); toast('🔐 Base chiffrée : le mot de passe sera demandé à la prochaine ouverture'); finish();
+        if(mode==='serveur') setTimeout(encPurgeOffer, 400); });
+    }, true);
+}
+function formMigrer(){      // ancien format (mot de passe seul) -> format avec code de récupération
+  if(!ENC.key || ENC.v!==1) return;
+  pwForm('⬆ Ajouter un code de récupération', `Votre base est chiffrée sans code de récupération. Saisissez le mot de passe actuel : il sera conservé, et un code de récupération vous sera remis.`,
+    [['cur','Mot de passe actuel']], 'Continuer', async d=>{
+      if(!await encPwOk(d.cur)) return 'Mot de passe incorrect.';
+      const code=recGen(), o=await encMake({pw:d.cur, code});
+      showCode(code, `Voici le <b>code de récupération</b> du club.`, async ()=>{ encApply(o); db.settings.encDate=today(); save(); toast('🗝️ Code de récupération créé'); finish(); });
     });
 }
 async function encPurgeOffer(){
@@ -965,28 +1033,52 @@ async function encPurgeOffer(){
   try{ const r=await fetch('/api/purge-backups',{method:'POST'}); if(!r.ok) throw new Error('HTTP '+r.status); toast(`🗑 ${(await r.text()).trim()} ancienne(s) copie(s) en clair supprimée(s)`); }
   catch(e){ toast("Suppression impossible (serveur) : supprimez ces fichiers à la main", true); }
 }
+async function encRotate(pw){      // nouvelle clé de données + nouveau mot de passe ; le code de récupération reste valable
+  encApply(await encMake({pw, keep:ENC.rk})); db.settings.encDate=today(); save();
+}
 function formChangerMdp(){
   if(!ENC.key) return;
-  pwForm('🔐 Changer le mot de passe', `Les nouvelles données seront chiffrées avec le nouveau mot de passe. Les autres navigateurs ouverts le demanderont.`,
+  if(ENC.v===1) return formMigrer();
+  pwForm('🔐 Changer le mot de passe (renouvellement annuel)', `La clé de chiffrement est renouvelée avec le nouveau mot de passe : l'ancien mot de passe n'ouvrira plus les <b>nouvelles</b> données. Le code de récupération reste inchangé. Les autres navigateurs ouverts demanderont le nouveau mot de passe.`,
     [['cur','Mot de passe actuel'],['p1','Nouveau mot de passe'],['p2','Confirmer le nouveau mot de passe']], 'Changer le mot de passe', async d=>{
       if(!await encPwOk(d.cur)) return 'Mot de passe actuel incorrect.'; if(d.p1.length<8) return 'Le nouveau mot de passe doit comporter au moins 8 caractères.'; if(d.p1!==d.p2) return 'Les deux nouveaux mots de passe ne sont pas identiques.';
-      const salt=crypto.getRandomValues(new Uint8Array(16)); await encSet(await encDerive(d.p1,salt,ENC.iter), salt, ENC.iter);
-      save(); toast('🔐 Mot de passe changé (les anciennes copies restent ouvrables avec l\'ancien mot de passe)'); finish();
+      if(d.p1===d.cur) return "Le nouveau mot de passe doit être différent de l'actuel.";
+      await encRotate(d.p1); toast('🔐 Mot de passe changé pour 12 mois'); finish();
+    }, true);
+}
+function formNouveauMdp(){      // après déverrouillage par le code de récupération
+  if(!ENC.key || ENC.v!==2) return;
+  pwForm('🔐 Définir un nouveau mot de passe', `Vous avez ouvert la base avec le <b>code de récupération</b>. Définissez maintenant un nouveau mot de passe du club (le code de récupération reste valable).`,
+    [['p1','Nouveau mot de passe'],['p2','Confirmer le mot de passe']], 'Enregistrer', async d=>{
+      if(d.p1.length<8) return 'Le mot de passe doit comporter au moins 8 caractères.'; if(d.p1!==d.p2) return 'Les deux mots de passe ne sont pas identiques.';
+      await encRotate(d.p1); ENC.recFlag=false; toast('🔐 Nouveau mot de passe enregistré'); finish(); }, true);
+}
+function formNouveauCode(){
+  if(!ENC.key || ENC.v!==2) return;
+  pwForm('🗝️ Nouveau code de récupération', `À utiliser si le code actuel est perdu ou a été vu par quelqu'un. L'ancien code ne fonctionnera plus sur les nouvelles données (les anciennes copies restent ouvrables avec lui).`,
+    [['cur','Mot de passe actuel']], 'Continuer', async d=>{
+      if(!await encPwOk(d.cur)) return 'Mot de passe incorrect.';
+      const code=recGen(), kp=await crypto.subtle.generateKey(RSA,true,['encrypt','decrypt']),
+        rk={pub:b64(new Uint8Array(await crypto.subtle.exportKey('spki',kp.publicKey))), priv:await wrapSecret(recNorm(code), new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey)), ENC.iter)},
+        wr=b64(new Uint8Array(await crypto.subtle.encrypt({name:'RSA-OAEP'}, kp.publicKey, unb64(ENC.raw))));
+      showCode(code, `Voici le <b>nouveau code de récupération</b>.`, async ()=>{ ENC.rk=rk; ENC.wr=wr; save(); toast('🗝️ Nouveau code de récupération enregistré'); finish(); });
     });
 }
 function formDechiffrer(){
   if(!ENC.key) return;
   pwForm('🔓 Désactiver le chiffrement', `La base sera de nouveau enregistrée <b>en clair</b> (lisible par n'importe qui ayant accès au dossier).`, [['cur','Mot de passe actuel']], 'Désactiver le chiffrement', async d=>{
-    if(!await encPwOk(d.cur)) return 'Mot de passe incorrect.'; encClear(); save(); toast('🔓 Chiffrement désactivé : la base est de nouveau en clair'); finish(); });
+    if(!await encPwOk(d.cur)) return 'Mot de passe incorrect.'; encClear(); delete db.settings.encDate; save(); toast('🔓 Chiffrement désactivé : la base est de nouveau en clair'); finish(); });
 }
 function panelChiffrement(){
-  const on=!!ENC.key;
+  const on=!!ENC.key, due=encDue(), left=due?Math.round((new Date(due)-new Date(today()))/864e5):null;
   return `<div class="panel"><h2>🔐 Chiffrement de la base</h2>
-    ${on?`<p>✅ <b>Activé.</b> Le fichier <b>donnees\\base.json</b>, ses copies quotidiennes et les exports <b>.json</b> sont chiffrés (AES-256) : sans le mot de passe du club, ils sont illisibles.</p>
-      <div class="actions-left"><button class="btn" onclick="formChangerMdp()">Changer le mot de passe</button><button class="btn danger" onclick="formDechiffrer()">Désactiver</button>${mode==='serveur'?`<button class="btn" onclick="encPurgeOffer()" title="Supprime les anciennes copies restées en clair">🗑 Supprimer les anciennes copies en clair</button>`:''}</div>`
+    ${on?`<p>✅ <b>Activé.</b> Le fichier <b>donnees\\base.json</b>, ses copies quotidiennes et les exports <b>.json</b> sont chiffrés (AES-256) : sans le mot de passe du club ou le code de récupération, ils sont illisibles.</p>
+      ${ENC.v===2?`<p>🔑 Mot de passe changé le <b>${fd(db.settings.encDate)}</b> · à renouveler avant le <b>${fd(due)}</b> ${left<0?'<b class="amt-neg">(en retard)</b>':left<=30?`<b class="amt-neg">(dans ${left} jour${left>1?'s':''})</b>`:''}.</p>`
+        :`<p class="amt-neg"><b>Aucun code de récupération</b> : si le mot de passe est perdu, les données sont irrécupérables. <button class="btn sm" onclick="formMigrer()">Ajouter un code de récupération</button></p>`}
+      <div class="actions-left"><button class="btn" onclick="formChangerMdp()">Changer le mot de passe</button>${ENC.v===2?`<button class="btn" onclick="formNouveauCode()">Nouveau code de récupération</button>`:''}<button class="btn danger" onclick="formDechiffrer()">Désactiver</button>${mode==='serveur'?`<button class="btn" onclick="encPurgeOffer()" title="Supprime les anciennes copies restées en clair">🗑 Supprimer les anciennes copies en clair</button>`:''}</div>`
     :`<p>⚠️ <b>Non activé</b> : les données (noms, téléphones, emails, dates de naissance…) sont enregistrées <b>en clair</b> dans ${mode==='serveur'?'<b>donnees\\base.json</b>':'ce navigateur'}. Activez le chiffrement pour qu'elles soient illisibles sans mot de passe, y compris sur les copies et la clé USB.</p>
       <div class="actions-left"><button class="btn primary" onclick="formChiffrer()">🔐 Activer le chiffrement</button></div>`}
-    <p class="muted" style="margin-bottom:0">Le mot de passe est demandé à chaque ouverture de l'application (une fois par onglet). Il n'est jamais enregistré : <b>s'il est perdu, les données sont irrécupérables</b>. Les codes PIN des profils sont déjà stockés sous forme d'empreinte (hash). Les fichiers CSV (exports, archives du journal) ne sont pas chiffrés.</p></div>`;
+    <p class="muted" style="margin-bottom:0">Le <b>mot de passe du club</b> est demandé à l'ouverture (une fois par onglet) et doit être <b>changé chaque année</b> (rappel automatique). Le <b>code de récupération</b>, remis une seule fois à l'activation, se range dans un coffre : il rouvre la base (et toutes les anciennes copies) si le mot de passe est perdu. <b>Sans mot de passe ni code, les données sont irrécupérables.</b> Les codes PIN des profils sont déjà stockés sous forme d'empreinte (hash). Les fichiers CSV (exports, archives du journal) ne sont pas chiffrés.</p></div>`;
 }
 
 async function fetchDb(){
@@ -1680,7 +1772,7 @@ function render(){
   document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('active', b.dataset.v===view || (b.dataset.v==='outils' && ['journal','stats','import','params'].includes(view))));
   document.querySelectorAll('.nav button[data-sv]').forEach(b=>b.classList.toggle('active', b.dataset.sv===view));
   applyLook();
-  $('#brand').innerHTML = `${logoHtml()}<span><b>${esc(db.settings.nomAsso)}</b><small>Saison ${saisonCour()}</small></span>`;
+  $('#brand').innerHTML = `${logoHtml()}<span><b>${esc(db.settings.nomAsso)}</b><small>Saison ${saisonCour()}</small></span>${versionTag()}`;
   document.title = db.settings.nomAsso+' — Gestion';
   const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, journal:vJournal, stats:vStats, import:vImport, vitrine:vVitrine}[view];
   $('#main').innerHTML = banner() + fn() + appFoot();
@@ -1704,9 +1796,11 @@ async function init(){
   if(migratedFlag){ migratedFlag = false; save(); }
   dbReady = true;
   render();
+  if(ENC.recFlag) setTimeout(formNouveauMdp, 500);
+  if(db.settings.versionVue!==APP_VERSION){ const maj=!!db.settings.versionVue; db.settings.versionVue=APP_VERSION; save(); if(maj) toast(`🆕 Application mise à jour en version ${APP_VERSION} : voir les nouveautés dans Paramètres`, false, null, true); }
 }
 function refreshList(){ const f={membres:listMembres,catalogue:listCatalogue,locations:listLocations,ventes:()=>ui.vView==='stock'?listStock():listVentes(), compta:listCompta, vitrine:listVitrine}[view]; if(f) $('#list').innerHTML=f(); }
-function banner(){ return estVerrouille() ? lockBanner() : maintBanner()+lockBanner()+bannerBase(); }
+function banner(){ return estVerrouille() ? lockBanner() : maintBanner()+lockBanner()+encBanner()+bannerBase(); }
 function bannerBase(){
   const hasData = db.membres.length||db.items.length||db.locations.length;
   const last = db.settings.lastExport;
@@ -3611,6 +3705,28 @@ function printCompta(){
   setTimeout(()=>window.print(),60);
 }
 
+/* ================= Version & nouveautés ================= */
+const APP_VERSION = '1.0';
+/* À chaque mise à jour : ajouter une entrée EN TÊTE de la liste et changer APP_VERSION (1.1, 1.2…). */
+const CHANGELOG = [
+  {v:'1.0', date:'2026-12-06', titre:'Première version de production', items:[
+    'Membres : fiches, cotisations (asso + club), badges, historique, import depuis papier (CSV / Excel).',
+    'Catalogue : jeux et consoles, états, photos, jaquettes, archivage.',
+    'Locations : durées, prolongations, retours (y compris avant la date prévue), caution obligatoire encaissée avant la location.',
+    'Ventes : stock, mise en vente depuis le catalogue, paiements.',
+    'Comptabilité : mouvements, trésorerie, export CSV, caution suivie à part.',
+    'Caisse : ouverture automatique sur le créneau de permanence ou manuelle, fond de caisse repris, clôture avec écart.',
+    'Bureau : profils avec code PIN (stocké sous forme d\'empreinte), thème personnel par profil.',
+    'Outils : journal des actions (avec archive CSV automatique avant vidage), statistiques, import, paramètres.',
+    'Sécurité : chiffrement optionnel de la base (mot de passe du club à renouveler chaque année + code de récupération).',
+    'Sauvegardes : copie quotidienne automatique, export JSON, rappel de copie sur clé USB.']}
+];
+function versionTag(){ return `<em class="ver" title="Version de l'application — cliquez pour voir les nouveautés" onclick="go('params');setTimeout(()=>{const e=$('#nouveautes');if(e)e.scrollIntoView({behavior:'smooth'})},50)">v${esc(APP_VERSION)}</em>`; }
+function panelVersion(){
+  return `<div class="panel" id="nouveautes"><h2>ℹ️ Version de l'application : ${esc(APP_VERSION)}</h2>
+    <p class="muted" style="margin-top:0">Nouveautés de chaque version, de la plus récente à la plus ancienne.</p>
+    ${CHANGELOG.map((c,i)=>`<details ${i===0?'open':''} style="margin:6px 0"><summary><b>Version ${esc(c.v)}</b> — ${esc(c.titre)} <span class="muted">(${fd(c.date)})</span></summary><ul style="margin:6px 0 0 18px">${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>`).join('')}</div>`;
+}
 /* ================= Paramètres & sauvegarde ================= */
 function vParams(){
   const S=db.settings, TA=themeActif(), cu=opCourant(), mois=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
@@ -3660,6 +3776,7 @@ function vParams(){
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
   ${panelChiffrement()}
+  ${panelVersion()}
   <div class="panel"><h2>💾 Sauvegarde des données</h2>
     ${mode==='serveur'
       ? `<p>✅ Les données sont enregistrées dans le fichier <b>donnees\\base.json</b> du dossier de l'appli : elles sont accessibles depuis <b>n'importe quel navigateur</b> de ce PC à l'adresse <b>http://localhost:8765</b>.<br>
@@ -3715,8 +3832,8 @@ function importJSON(input){
     try{
       let d;
       if(encIs(r.result)){   // sauvegarde chiffrée : demander son mot de passe
-        const env=JSON.parse(r.result), pw=prompt('Cette sauvegarde est chiffrée. Mot de passe du club :'); if(pw===null){ input.value=''; return; }
-        try{ d=await encOpen(env, await encDerive(pw, unb64(env.salt), env.iter)); }catch(e){ throw new Error('mot de passe incorrect'); }
+        const env=JSON.parse(r.result), pw=prompt('Cette sauvegarde est chiffrée. Mot de passe du club (ou code de récupération) :'); if(pw===null){ input.value=''; return; }
+        try{ d=(await encOpenEnv(env, pw)).obj; }catch(e){ throw new Error('mot de passe incorrect'); }
       } else d=JSON.parse(r.result);
       if(!Array.isArray(d.membres)||!Array.isArray(d.items)||!Array.isArray(d.locations)) throw new Error('fichier non reconnu');
       if(!confirm(`Restaurer cette sauvegarde ?\n${d.membres.length} membres, ${d.items.length} articles, ${d.locations.length} locations.\n\nATTENTION : les données actuelles seront remplacées.`)) return;
@@ -3892,7 +4009,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formChangerMdp','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });

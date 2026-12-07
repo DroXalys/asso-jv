@@ -153,7 +153,7 @@ while ($listener.IsListening) {
       if (Test-Path -LiteralPath ($DbFile + '.bak')) { $cands += Get-Item -LiteralPath ($DbFile + '.bak') }
       foreach ($f in $cands) {
         $head = [System.IO.File]::ReadAllText($f.FullName, $Utf8).TrimStart()
-        if (-not ($head -match '^\{\s*"enc"\s*:\s*1')) { Remove-Item -LiteralPath $f.FullName -Force; $n++ }
+        if (-not ($head -match '^\{\s*"enc"\s*:\s*[12]')) { Remove-Item -LiteralPath $f.FullName -Force; $n++ }
       }
       Send-Text $res 200 ([string]$n)
       Write-Host ((Get-Date -Format 'HH:mm:ss') + '  copies en clair supprimees : ' + $n) -ForegroundColor DarkGray

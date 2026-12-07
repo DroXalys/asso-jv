@@ -313,11 +313,15 @@ IMPORT DE DONNEES (menu Outils > Import de donnees) - passer du papier a l'appli
 
 
 CHIFFREMENT DE LA BASE (Outils > Parametres > Chiffrement de la base)
-- Active : base.json, les copies quotidiennes et les exports .json sont chiffres (AES-256). Sans le mot de passe du club, ils sont illisibles.
-- Le mot de passe est demande a l'ouverture de l'appli (une fois par onglet). Il n'est enregistre nulle part.
-- ATTENTION : mot de passe perdu = donnees definitivement irrecuperables. Notez-le en lieu sur (president, coffre).
-- Apres activation, l'appli propose de supprimer les anciennes copies restees en clair (dossier donnees\sauvegardes et base.json.bak).
+- Active : base.json, les copies quotidiennes et les exports .json sont chiffres (AES-256). Illisibles sans le mot de passe ou le code de recuperation.
+- MOT DE PASSE DU CLUB : demande a l'ouverture de l'appli (une fois par onglet). A CHANGER CHAQUE ANNEE : un bandeau rappelle l'echeance 30 jours avant.
+  Le bouton "Proposer un mot de passe" en genere un solide. Changer le mot de passe renouvelle aussi la cle de chiffrement.
+- CODE DE RECUPERATION : remis une seule fois a l'activation (format XXXXX-XXXXX-XXXXX-XXXXX-XXXXX). A imprimer et ranger dans un coffre.
+  Il se saisit a l'ouverture a la place du mot de passe ; l'appli demande alors de definir un nouveau mot de passe.
+  Il ouvre toutes les copies (anciennes et nouvelles). Si on pense qu'il a ete vu : "Nouveau code de recuperation".
+- ATTENTION : mot de passe ET code perdus = donnees definitivement irrecuperables.
+- Apres activation, l'appli propose de supprimer les anciennes copies restees en clair (donnees\sauvegardes et base.json.bak).
 - Redemarrez le serveur (fermez la fenetre noire, relancez) pour charger la nouvelle version de serveur.ps1.
 - Les exports CSV et les archives du journal ne sont PAS chiffres.
 - Les codes PIN des profils sont deja stockes sous forme d'empreinte (hash).
-- Le chiffrement exige http://localhost:8765 (ou le mode serveur) : un fichier ouvert directement peut ne pas le permettre selon le navigateur.
+- Le chiffrement exige http://localhost:8765 : un fichier ouvert directement peut ne pas le permettre selon le navigateur.
