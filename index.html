@@ -796,6 +796,7 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
 /* ===== Jaquette 3D : boîtier dessiné par l'appli (rien n'est stocké) ===== */
 .fi-grid{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:stretch;margin-bottom:6px}
 .fi-main{min-width:0;display:flex;flex-direction:column;gap:12px}
+.fi-grid.solo{grid-template-columns:minmax(0,1fr)}
 /* Notice : source unique des informations de l'exemplaire (papier imprimé, couleurs fixes) */
 .nt{position:relative;background:#f7f6f2;color:#15171b;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
 .nt.flash{animation:ntflash 1.3s}
@@ -967,7 +968,7 @@ const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','GameCu
 
 function defaultDb(){
   return {version:2,
-    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
+    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
     membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
 }
@@ -2375,8 +2376,9 @@ function ficheItem(id){
     vendable(it)?`<button class="btn" onclick="toggleVente('${E}',false,true)">↩ Remettre en location</button><button class="btn" onclick="${keep}prixItem('${E}')">Prix de vente</button>`:'',
     it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${E}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${E}',true)">Retirer du catalogue</button>`,
     !locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${E}')">Supprimer</button>`:''].join('');
+  const vis=viewer3d(it);
   openModal(`${icon(it.type)} ${esc(it.nom)} <span class="muted">· ${E}</span>`, `
-    <div class="fi-grid"><div class="fi-3d">${viewer3d(it)}</div><div class="fi-main">
+    <div class="fi-grid${vis?'':' solo'}">${vis?`<div class="fi-3d">${vis}</div>`:''}<div class="fi-main">
       <article class="nt" id="ntc" style="--ac:${P.accent}">
         <header class="nt-head${P.light?' light':''}" id="nth"><canvas></canvas><div><div class="nt-plat">${esc(it.plateforme||P.long||typeLabel(it.type))}</div><div class="nt-title">${esc(it.nom)}</div></div></header>
         <div class="nt-bar"></div>
@@ -2389,7 +2391,7 @@ function ficheItem(id){
           <div class="nt-f nt-notes" id="ntf-notes">${ntField(it,'notes')}</div>
           <div><p class="nt-h">Contrôle de l'exemplaire</p>
             <div class="nt-ck-list">${ck.map(c=>`<label class="nt-ck${c.ok?'':' ko'}"><input type="checkbox" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
-            <p class="nt-hint">Décochez ce qui manque ou est abîmé${jeu?' : le boîtier se met à jour':''}. La liste est reprise à l'enregistrement du retour.</p></div>
+            <p class="nt-hint">Décochez ce qui manque ou est abîmé${jeu&&db.settings.jaquette3d!==false?' : le boîtier se met à jour':''}. La liste est reprise à l'enregistrement du retour.</p></div>
         </div>
         <footer class="nt-foot"><span>${esc(jqClub())}</span><span>Réf. ${E}</span></footer>
       </article>
@@ -2414,7 +2416,7 @@ function ntEdit(it,b){
     if((it[f]||'')===v) return back();
     if(v) it[f]=v; else delete it[f];
     save(); toast(`${it.nom} (${it.id}) · ${NT_LBL[f]} : ${ntText(it,f)||'—'}`); back();
-    if((f==='genre'||f==='joueurs') && window.__jq && __jq.it===it) __jq.rebuild();
+    if(f==='genre'||f==='joueurs'){ if(window.__jq && __jq.it===it) __jq.rebuild(); }
   };
   const esc1=e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); back(); } };
   if(f==='notes'){
@@ -3033,6 +3035,7 @@ function viewer3d(it){
       <p class="muted jq-hint">${it.cover?'Photo de l\'exemplaire du club':'Pas encore de photo : ajoutez-en une avec « Modifier »'}</p>`;
   }
   const cart=jqKind(it)==='cart';
+  if(db.settings.jaquette3d===false) return '';   // jaquette désactivée (Paramètres) : la notice prend toute la largeur
   return `<div class="jq-stage" id="jqs" tabindex="0" title="Glissez pour tourner"><div class="jq-floor"></div><div class="jq-holder" id="jqh"></div></div>
     <div class="jq-tools" id="jqt">${cart?'':'<button type="button" class="btn sm" data-a="open" id="jqopen" aria-pressed="false">📖 Ouvrir</button>'}<button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="jqspin">▶ Rotation auto</button></div>
     <p class="muted jq-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${cart?'':'<br>Cliquez sur la notice du boîtier ouvert pour la retrouver à droite'}</p>`;
@@ -3057,6 +3060,7 @@ function init3d(it){
   window.__jq=null;
   if(!it) return;
   if(it.type==='console') return jqConsoleVignette(it);
+  if(db.settings.jaquette3d===false) return;
   const st=$('#jqs'), holder=$('#jqh'); if(!st||!holder) return;
   const REST={rx:-8,ry:-28}, OPEN={rx:-6,ry:-10}, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const S={rx:REST.rx, ry:REST.ry, z:1, open:false, spin:false, drag:null};
@@ -4809,6 +4813,7 @@ function vParams(){
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="caisseAuto" ${S.caisseAuto!==false?'checked':''}> Ouvrir la <b>caisse automatiquement</b> au début de la permanence (fond repris de la dernière fermeture)</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
+    <label class="chk"><input type="checkbox" name="jaquette3d" ${S.jaquette3d!==false?'checked':''}> Afficher la <b>jaquette 3D</b> sur la fiche des jeux (décoché : la fiche n'affiche que la notice, plus léger pour un PC modeste)</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
   ${panelChiffrement()}
@@ -4847,7 +4852,7 @@ document.addEventListener('submit', e=>{
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
     tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), cautionConsole:num(d.cautionConsole), cautionJeu:num(d.cautionJeu), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
-    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto});
+    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto, jaquette3d:!!d.jaquette3d});
   save(); toast('Réglages enregistrés'); render();
 });
 
