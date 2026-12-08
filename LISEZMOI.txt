@@ -54,7 +54,10 @@ PREMIERS PAS
    mois de début de saison (septembre par défaut), règles pour pouvoir louer.
 2. Jeux & consoles : ajoutez le catalogue (un seul exemplaire par article, les doublons sont refusés).
    La référence d'un jeu = nom de sa console + un numéro (ex. « Switch 3 », « PS5 1 »), proposée
-   automatiquement. Les consoles sont numérotées « Console 1 », « Console 2 »…
+   automatiquement : premier numéro libre (jamais déjà utilisé, même par un article supprimé qui a un historique),
+   mis à jour quand on change la plateforme. Format réglable dans Paramètres › Réglages : séparateur (« PS5 1 » ou
+   « PS5-1 ») et nombre de chiffres (« PS5 1 », « PS5 01 », « PS5 001 »…). Les consoles sont numérotées « Console 1 »…
+   Changer le format ne renomme pas les références existantes : il s'applique aux nouveaux articles.
    Le n° de série éventuel se note dans les notes.
 3. Membres : créez les membres. Le n° de carte est un simple numéro (1, 2, 3… proposé
    automatiquement) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
@@ -303,8 +306,8 @@ CAUTIONS
 - Export locations (.csv) : colonnes caution (montant, etat, dates, retenue).
 
 OUTILS (menu "Outils", a la place de "Parametres")
-- Passer la souris sur "Outils" ouvre un sous-menu : Journal des actions, Statistiques, Parametres (en dernier). Un clic sur "Outils"
-  ouvre le journal ; des onglets en haut des trois pages permettent aussi de passer de l'une a l'autre.
+- Passer la souris sur "Outils" ouvre un sous-menu : Journal des actions, Statistiques, Idees d'achat, Import, Parametres (en dernier). Un clic sur "Outils"
+  ouvre le journal ; des onglets en haut des trois pages permettent aussi de passer de l'une a l'autre. Le sous-menu se referme des qu'on a clique un choix.
 - Journal des actions : chaque action reussie (location, retour, paiement, caution, vente, membre, comptabilite, catalogue,
   connexion/verrouillage) est notee avec la date, l'heure, l'utilisateur identifie et le detail. Filtres : recherche, type,
   utilisateur, periode. Export CSV et bouton "Vider". Les 5000 dernieres actions sont conservees (dans la sauvegarde).
@@ -315,6 +318,51 @@ OUTILS (menu "Outils", a la place de "Parametres")
 - Statistiques (saison en cours, 12 derniers mois ou depuis le debut) : nombre de locations, recettes de location, duree moyenne,
   taux de retard, occupation du parc, membres actifs, ventes ; graphiques par mois avec axe gradue (locations, recettes/depenses) ; articles les
   plus loues, membres les plus actifs, locations par plateforme et par jour, cotisations a jour, articles jamais loues.
+- Idees d'achat (« on achete quoi ? ») : propose des jeux qui ne sont pas encore au catalogue, adaptes au club.
+  . « Ce que le club aime » : part de chaque genre et de chaque plateforme dans les locations des 12 derniers mois, avec
+    l'ecart par rapport a la moyenne (+100 % = loue deux fois plus que si tous etaient loues autant ; moins de 10 locations :
+    calcul d'apres le catalogue). Aussi : part des jeux joues a plusieurs, et jeux tres demandes (loues au moins la moitie
+    du temps sur 90 jours, ou 10 fois dans l'annee) : un 2e exemplaire ?
+    Ces parts pilotent les propositions : la recherche porte sur les plateformes qui font au moins 5 % des locations et les
+    genres qui en font au moins 8 %.
+  . Score club (sur 100) : chaque jeu propose recoit un score, et les jeux sont affiches du plus haut au plus bas score
+    (rang #1, #2... sur l'image), dans tous les onglets.
+      Genre      40 pts : part du meilleur genre du jeu / part du genre le plus loue (le genre le plus loue donne 40).
+      Plateforme 30 pts : meme calcul avec la plateforme du club la plus louee parmi celles du jeu.
+      Notes RAWG 30 pts : moyenne de la note des joueurs (sur 5, ramenee vers 3 quand il y a peu d'avis) et de la note presse
+                          Metacritic (sur 100, ramenee sur 5) ; 2,5/5 ou moins = 0 pt, 4,75/5 ou plus = 30 pts.
+                          Jeu pas encore sorti : jusqu'a 15 pts selon le nombre de joueurs qui l'attendent sur RAWG.
+      Bonus     +5 pts maxi si le jeu se joue en multijoueur local et que le club loue beaucoup de jeux a plusieurs (total plafonne a 100).
+    La carte affiche le score (vert 75+, orange 50+, rouge en dessous), une barre par critere et le detail des points.
+    Renseigner le genre et le nombre de joueurs des jeux (fiche) rend les propositions plus justes.
+  . Les jeux viennent de la base en ligne RAWG (rawg.io). Il faut une cle API gratuite : creer un compte sur rawg.io/apidocs,
+    « Get API key », puis coller la cle dans Parametres › « Idees d'achat : source RAWG » et Enregistrer (un test de connexion se
+    lance tout seul ; bouton « Tester la connexion » pour le refaire, avec la cle saisie). Seuls des criteres de recherche (plateformes, genres, dates)
+    sont envoyes, jamais les donnees des membres. Avec le serveur, la recherche passe par lui (redemarrer le serveur apres la mise a jour).
+  . En haut de la page Idees d'achat, un bandeau indique l'etat de la connexion : vert « Connecte a RAWG » (via le serveur du
+    club ou en direct), « Source non configuree » ou rouge « Pas de connexion » (cle refusee, pas d'internet...), avec un
+    bouton vers les Parametres pour configurer / tester.
+  . Onglets : Pour le club (jeux recents des genres et plateformes du club), Tendances, A venir, Incontournables (note presse
+    85+), Multijoueur local. Les jeux deja au catalogue sont masques. « En savoir plus » ouvre la page du jeu sur RAWG.
+    Environ 120 jeux sont pre-charges par recherche (3 pages RAWG) pour un classement plus fiable ; les 12 meilleurs scores
+    s'affichent d'abord, « Afficher N jeux de plus » montre la suite (et « Chercher plus de jeux » interroge davantage
+    RAWG quand tous ont ete vus). Jeux pas encore sortis : bulle « Sortie le ... · J-N » (jours restants) sur l'image (« a confirmer »
+    si RAWG n'a pas de date ferme).
+  . « Pas pour nous » sur une carte ecarte le jeu : il disparait et le jeu suivant du classement prend sa place (si besoin, l'appli
+    va chercher plus de jeux sur RAWG). Les jeux ecartes sont enregistres dans la base (pour tout le bureau) et ne sont plus
+    proposes, dans aucun onglet, jusqu'a ce qu'on les reaffiche : panneau « Jeux ecartes » sous les suggestions (↺ par jeu,
+    ou « Tout reafficher »).
+  . Quand les suggestions changent-elles ? Les statistiques du club sont recalculees a chaque affichage. Les resultats RAWG sont
+    gardes 6 heures pour ne pas refaire la meme recherche : ils sont recharges apres 6 h, en rechargeant la page (F5), en
+    changeant de cle, ou tout de suite avec le bouton « Actualiser ». Les periodes de recherche (sorties recentes, a venir)
+    suivent la date du jour.
+  . Liste du bureau : « + Liste du bureau » garde une idee ; chacun vote (selon le profil connecte), « Achete »
+    ouvre l'ajout au catalogue prerempli : nom, plateforme (la plus louee au club si le jeu sort sur plusieurs), reference
+    (format des Parametres), date d'acquisition, et d'apres RAWG le genre et le nombre de joueurs (estime grace aux etiquettes
+    « local multiplayer », « split screen », « singleplayer »...). Ce que RAWG ne fournit pas est signale : a choisir a la main.
+    Tout reste modifiable avant d'enregistrer. Le jeu n'est marque « achete » qu'une fois enregistre au catalogue. Si on annule
+    (Annuler, croix, Echap), l'appli demande : « Supprimer de la liste » ou « Annuler » pour revenir au formulaire et terminer
+    l'ajout (la saisie est conservee). Sans internet, la liste et les statistiques restent disponibles.
 
 CAISSE (ouverture / fermeture)
 - Ouverture AUTOMATIQUE : quand l'appli est ouverte et qu'on entre dans le creneau de la permanence (jour et heures des Parametres),

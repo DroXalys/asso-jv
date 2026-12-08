@@ -42,6 +42,7 @@ Remplacer les fiches papier et les tableurs du club par un outil unique, simple 
 - **Comptabilité** : recettes et dépenses, trésorerie, export pour tableur. Les cautions sont suivies à part, car ce ne sont pas des recettes.
 - **Le bureau** : les membres du bureau, avec un profil et un code PIN pour chacun, et un thème personnel par profil.
 - **Outils** : journal des actions, statistiques, import depuis des fichiers Excel ou CSV (des modèles sont fournis dans `modeles/`).
+- **Idées d'achat** : des suggestions de jeux pas encore au catalogue, classées par un score club sur 100 (genres et plateformes les plus loués, notes de la base en ligne [RAWG](https://rawg.io)), avec une liste d'achats où le bureau vote. Une clé API RAWG gratuite est nécessaire ; seuls des critères de recherche sont envoyés, jamais les données des membres.
 
 ### Un outil agréable à utiliser
 - **10 thèmes** : Pro clair et Pro sombre, Néo-Tokyo, Sakura, Manga, Arcade 8-bit, Matsuri, Matsuri clair, Pixel Jour et Pixel Nuit.

@@ -158,6 +158,22 @@ while ($listener.IsListening) {
       Send-Text $res 200 ([string]$n)
       Write-Host ((Get-Date -Format 'HH:mm:ss') + '  copies en clair supprimees : ' + $n) -ForegroundColor DarkGray
     }
+    elseif ($method -eq 'GET' -and $path -eq '/api/rawg/games') {
+      # Relais vers la base de jeux RAWG (Outils > Idees d'achat). Seule la liste des jeux est accessible ;
+      # la requete ne contient que la cle RAWG et des criteres de recherche (plateformes, genres, dates).
+      try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $wc = New-Object System.Net.WebClient
+        $wc.Headers.Add('User-Agent', 'ClubJV-Gestion')
+        $bytes = $wc.DownloadData('https://api.rawg.io/api/games' + $req.Url.Query)
+        Send-Bytes $res 200 'application/json; charset=utf-8' $bytes
+      }
+      catch [System.Net.WebException] {
+        $code = 502
+        if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
+        Send-Text $res $code 'RAWG indisponible'
+      }
+    }
     elseif ($path -eq '/favicon.ico') {
       Send-Bytes $res 204 'text/plain' $null
     }
