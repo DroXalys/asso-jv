@@ -409,6 +409,22 @@ th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
 .fchip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:17px;line-height:1;padding:1px 6px;border-radius:50%}
 .fchip button:hover{color:var(--red)}
 .tabs.big button{font-size:15.5px;padding:8px 18px}
+/* Idées d'achat */
+.idp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.7fr);gap:22px}.idp .l{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips a.badge{cursor:pointer}
+.idtabs{flex-wrap:wrap;margin:6px 0 14px;width:fit-content;max-width:100%}.idtabs .cnt{background:var(--sec2,var(--accent2));color:#fff;border-radius:20px;padding:0 7px;font-size:12px}
+.idees{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.idee{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}.idee:hover{transform:translateY(-3px)}
+.idee-img{aspect-ratio:3/2;background:var(--panel2) center/cover;position:relative}
+.idee-mc{position:absolute;right:8px;top:8px;background:#16a34a;color:#fff;font-weight:800;font-size:13px;padding:2px 7px;border-radius:6px}
+.idee-rg{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px}
+.idee-date{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:var(--accent);color:#fff;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.idee-sc{display:flex;align-items:center;gap:8px}.idee-sb{flex:1;display:flex;gap:3px}.idee-sb span{flex:1;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.idee-sb i{display:block;height:100%;background:var(--accent)}
+.idee-b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.idee-pl{display:flex;flex-wrap:wrap;gap:4px}.idee-pl span{font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}.idee-pl span.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.idee-why{margin:0;padding-left:18px;font-size:12.5px;color:var(--txt)}.idee-why li{margin:1px 0}
+.idee-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px;align-items:center}
+@media (max-width:900px){.idp{grid-template-columns:1fr}}
 .dd-menu{max-height:80vh;overflow:auto}
 
 th.sortable:hover{color:var(--accent)}
@@ -956,6 +972,7 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
       <div class="subnav">
         <button data-sv="journal" onclick="go('journal')"><span class="ic">📜</span><span class="lb">Journal des actions</span></button>
         <button data-sv="stats" onclick="go('stats')"><span class="ic">📈</span><span class="lb">Statistiques</span></button>
+        <button data-sv="idees" onclick="go('idees')"><span class="ic">💡</span><span class="lb">Idées d'achat</span></button>
         <button data-sv="import" onclick="go('import')"><span class="ic">📥</span><span class="lb">Import de données</span></button>
         <button data-sv="params" onclick="go('params')"><span class="ic">⚙️</span><span class="lb">Paramètres</span></button>
       </div></div>
@@ -989,8 +1006,8 @@ const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','GameCu
 function defaultDb(){
   return {version:2,
     settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
-      exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',spriteStyle:'16',logoMode:'auto',logoPreset:'manette',logoImg:''},
-    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
+      exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',spriteStyle:'16',rawgKey:'',logoMode:'auto',logoPreset:'manette',logoImg:''},
+    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],idees:[],ideesEcartees:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
 async function loadLocalAsync(){
@@ -1016,6 +1033,8 @@ function normalizeDb(d){
     if(!Array.isArray(l.paiements)){ const v=Number(l.verse)||0; l.paiements = v>0 ? [{date:l.datePaiement||l.debut, montant:v, mode:l.mode||'', par:''}] : []; }
     if(!Array.isArray(l.prolongations)) l.prolongations=[]; });
   d.caisse = Array.isArray(d.caisse)?d.caisse:[];
+  d.idees = Array.isArray(d.idees)?d.idees:[];
+  d.ideesEcartees = Array.isArray(d.ideesEcartees)?d.ideesEcartees:[];
   d.journal = (Array.isArray(d.journal)?d.journal:[]).filter(e=>e && !/^Données mises à jour depuis un autre navigateur/.test(e.txt||''));   // message de synchronisation, pas une action
   d.compta = d.compta||[]; if(!Array.isArray(d.settings.benevoles)) d.settings.benevoles=[];
   if(!Array.isArray(d.bureau)) d.bureau = defaultBureau();
@@ -1539,7 +1558,7 @@ function logJ(txt, fx){
     clearTimeout(jT); jT=setTimeout(save,80);
   }catch(e){}
 }
-const OUTILS = [['journal','📜','Journal des actions'],['stats','📈','Statistiques'],['import','📥','Import de données'],['params','⚙️','Paramètres']];
+const OUTILS = [['journal','📜','Journal des actions'],['stats','📈','Statistiques'],['idees','💡','Idées d\'achat'],['import','📥','Import de données'],['params','⚙️','Paramètres']];
 const outilsTabs = () => `<div class="otabs"><span class="muted">🧰 Outils</span>${OUTILS.map(([v,ic,l])=>`<button class="${view===v?'on':''}" onclick="go('${v}')">${ic} ${l}</button>`).join('')}</div>`;
 
 function jRows(){
@@ -1971,6 +1990,224 @@ function vStats(){
   </div>`;
 }
 
+/* ================= Idées d'achat =================
+   Croise les statistiques du club (plateformes possédées et louées, genres préférés, nombre de joueurs, articles très demandés)
+   avec la base en ligne RAWG (rawg.io) pour proposer des jeux qui ne sont pas encore au catalogue.
+   Seuls des critères de recherche (plateformes, genres, dates) sont envoyés à RAWG : aucune donnée du club ne quitte le PC.
+   La liste d'achats du bureau (db.idees) permet de garder des idées et de voter. */
+const RAWG_PLAT = {switch:[7,'Switch'], switch2:[7,'Switch'], ps5:[187,'PS5'], ps4:[18,'PS4'], ps3:[16,'PS3'], ps2:[15,'PS2'], xseries:[186,'Xbox Series'], xone:[1,'Xbox One'],
+  x360:[14,'Xbox 360'], wiiu:[10,'Wii U'], wii:[11,'Wii'], gc:[105,'GameCube'], '3ds':[8,'3DS'], ds:[9,'DS'], pc:[4,'PC']};
+const RAWG_ACTUELLES = [7,187,18,186,1,4];   // plateformes où sortent encore des nouveautés
+const RAWG_GENRE = {course:'racing', combat:'fighting', plateforme:'platformer', rpg:'role-playing-games-rpg', sport:'sports', tir:'shooter', aventure:'adventure',
+  reflexion:'puzzle', party:'family', simulation:'simulation', strategie:'strategy'};
+const RAWG_GENRE_FR = {racing:'Course', fighting:'Combat', platformer:'Plateforme', 'role-playing-games-rpg':'Jeu de rôle', sports:'Sport', shooter:'Tir', adventure:'Aventure',
+  puzzle:'Réflexion', family:'Party game', simulation:'Simulation', strategy:'Stratégie', action:'Action', indie:'Indépendant', casual:'Détente', arcade:'Arcade',
+  'massively-multiplayer':'En ligne massif', 'board-games':'Jeu de plateau', educational:'Éducatif', card:'Cartes'};
+const IDEES_TABS = [['club','🎯','Pour le club'],['tendances','🔥','Tendances'],['avenir','📅','À venir'],['incontournables','🏆','Incontournables'],['multi','👥','Multijoueur local'],['liste','📝','Liste du bureau']];
+const nomCle = s => norm(s).replace(/[^a-z0-9]+/g,'');
+const multiJ = it => /[2-8]/.test(it.joueurs||'');
+
+/* Profil du club tiré de l'appli : poids par plateforme RAWG, par genre, part des locations à plusieurs, articles très demandés */
+function clubProfil(){
+  const t=today(), d0=addDays(t,-365), locs=db.locations.filter(l=>l.debut>=d0), actifs=db.items.filter(i=>!i.archive&&!i.vendu);
+  const pk=it=>RAWG_PLAT[jqKey(it.type==='console'?it.nom+' '+it.plateforme:it.plateforme)];
+  const plat={}, genre={}, add=(o,k,v=1)=>{ if(k!=null) o[k]=(o[k]||0)+v; };
+  let multi=0, jeuxLoues=0, nG=0, nP=0; const parItem={};
+  locs.forEach(l=>{ const it=item(l.itemId); if(!it) return; add(parItem,it.id);
+    const P=pk(it); if(P){ add(plat,P[0]); nP++; }
+    if(it.type==='jeu'){ jeuxLoues++; if(it.genre){ add(genre,it.genre); nG++; } if(multiJ(it)) multi++; } });
+  // Moins de 10 locations utilisables : on se base sur le catalogue (une console compte comme 4 jeux)
+  const srcG=nG>=10?'loc':'cat', srcP=nP>=10?'loc':'cat';
+  if(srcG==='cat'){ for(const k in genre) delete genre[k]; actifs.filter(i=>i.type==='jeu'&&i.genre).forEach(i=>add(genre,i.genre)); }
+  if(srcP==='cat'){ for(const k in plat) delete plat[k]; actifs.forEach(i=>{ const P=pk(i); if(P) add(plat,P[0],i.type==='console'?4:1); }); }
+  // part de chaque genre / plateforme, et écart avec une répartition égale (moyenne) : +100 % = deux fois plus loué que la moyenne
+  const parts=o=>{ const tot=Object.values(o).reduce((a,b)=>a+b,0)||1, L=Object.entries(o).map(([k,v])=>[k,v/tot]).sort((a,b)=>b[1]-a[1]), moy=1/(L.length||1);
+    return L.map(([k,p])=>({k,p,ecart:p/moy-1})); };
+  const genres=parts(genre), plats=parts(plat).map(x=>Object.assign(x,{k:Number(x.k)}));
+  const gR={}; genres.forEach(g=>{ const r=RAWG_GENRE[g.k]; if(r) gR[r]=(gR[r]||0)+g.p; });   // part par genre RAWG, pour noter les jeux
+  // un jeu loué au moins la moitié du temps sur 90 jours, ou 10 fois dans l'année, mériterait un 2e exemplaire
+  const d90=addDays(t,-89), occ=it=>db.locations.filter(l=>l.itemId===it.id).reduce((a,l)=>{ const a0=l.debut>d90?l.debut:d90, a1=(l.retour||t)<t?(l.retour||t):t; return a+(a1>=a0?diffDays(a0,a1)+1:0); },0)/90;
+  const demandes=actifs.filter(i=>i.type==='jeu').map(it=>({it,occ:occ(it),n:parItem[it.id]||0})).filter(x=>x.occ>=.5 || x.n>=10).sort((a,b)=>b.occ-a.occ||b.n-a.n).slice(0,6);
+  const nomPlat=id=>(Object.values(RAWG_PLAT).find(p=>p[0]===id)||[0,'?'])[1];
+  const actu=plats.filter(x=>RAWG_ACTUELLES.includes(x.k) && x.p>=.05).slice(0,4).map(x=>x.k);
+  return {plats, genres, gR, srcG, srcP, pw:Object.fromEntries(plats.map(x=>[x.k,x.p])), actu:actu.length?actu:[7,187],
+    multi:jeuxLoues?multi/jeuxLoues:0, jeuxLoues, demandes, nomPlat, nbLocs:locs.length,
+    cat:new Set(db.items.filter(i=>i.type==='jeu'&&!i.vendu).map(i=>nomCle(i.nom)))};
+}
+const pctTxt = p => Math.round(p*100)+' %';
+const ecartTxt = e => (e>=0?'+':'−')+Math.abs(Math.round(e*100))+' % par rapport à la moyenne';
+
+const _rawgCache={};
+async function rawgGames(params){
+  const key=(db.settings.rawgKey||'').trim(); if(!key) throw new Error('nokey');
+  const q=new URLSearchParams(Object.assign({key, page_size:'40'}, params)).toString();
+  const c=_rawgCache[q]; if(c && Date.now()-c.t<6*3600e3) return c.r;
+  let r=null;
+  if(mode==='serveur'){ try{ r=await fetch('/api/rawg/games?'+q); if(r.status===404) r=null; }catch(e){ r=null; } }   // passe par le serveur du club
+  if(!r) r=await fetch('https://api.rawg.io/api/games?'+q);
+  if(r.status===401) throw new Error('badkey');
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  const j=await r.json(); _rawgCache[q]={t:Date.now(), r:j.results||[]}; return _rawgCache[q].r;
+}
+function ideesRequete(tab,P){
+  // plateformes actuelles du club ; genres qui pèsent au moins 8 % (jusqu'à 5)
+  const t=today(), plats=P.actu.join(','), gen=Object.entries(P.gR).filter(([,p])=>p>=.08).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]).join(',');
+  if(tab==='club') return Object.assign({platforms:plats, dates:addDays(t,-540)+','+t, ordering:'-added'}, gen?{genres:gen}:{});
+  if(tab==='tendances') return {platforms:plats, dates:addDays(t,-120)+','+t, ordering:'-added'};
+  if(tab==='avenir') return {platforms:plats, dates:addDays(t,1)+','+addDays(t,240), ordering:'-added'};
+  if(tab==='incontournables') return {platforms:plats, metacritic:'85,100', ordering:'-metacritic'};
+  if(tab==='multi') return {platforms:plats, tags:'local-multiplayer,local-co-op,split-screen', dates:addDays(t,-1460)+','+t, ordering:'-added'};
+}
+/* Score club d'un jeu, sur 100, avec le détail et les raisons affichés sur la carte.
+   Genre      : 40 pts × part du meilleur genre du jeu / part du genre le plus loué.
+   Plateforme : 30 pts × part de la meilleure plateforme du club / part de la plateforme la plus louée.
+   Notes RAWG : 30 pts. Note des joueurs (sur 5, ramenée vers 3 quand il y a peu d'avis) et note presse
+                Metacritic (sur 100 → sur 5), moyennées ; 2,5/5 ou moins = 0 pt, 4,75/5 ou plus = 30 pts.
+                Jeu pas encore sorti : jusqu'à 15 pts selon le nombre de joueurs qui l'attendent.
+   Bonus      : jusqu'à +5 pts pour le multijoueur local si le club loue beaucoup de jeux à plusieurs (total plafonné à 100). */
+const SCORE_MAX={genre:40, plat:30, note:30};
+function ideeScore(g,P){
+  const why=[], d={genre:0, plat:0, note:0, bonus:0}, src=P.srcG==='loc'?'des locations':'du catalogue';
+  const topG=Math.max(.01,...Object.values(P.gR)), gm=(g.genres||[]).map(x=>[x.slug,P.gR[x.slug]||0]).sort((a,b)=>b[1]-a[1])[0];
+  if(gm && gm[1]>0){ d.genre=SCORE_MAX.genre*Math.min(1,gm[1]/topG); const G=P.genres.find(x=>RAWG_GENRE[x.k]===gm[0]);
+    why.push(`${RAWG_GENRE_FR[gm[0]]||gm[0]} : ${pctTxt(gm[1])} ${src} du club${G&&P.genres.length>1?' ('+ecartTxt(G.ecart)+')':''}`); }
+  const topP=Math.max(.01,...P.plats.map(x=>x.p)), ps=(g.platforms||[]).map(p=>p.platform.id).filter(id=>P.pw[id]).sort((a,b)=>P.pw[b]-P.pw[a]);
+  if(ps.length){ d.plat=SCORE_MAX.plat*Math.min(1,P.pw[ps[0]]/topP); const autres=ps.slice(1).map(P.nomPlat).filter((v,i,a)=>v!==P.nomPlat(ps[0])&&a.indexOf(v)===i).slice(0,2);
+    why.push(`${P.nomPlat(ps[0])} : ${pctTxt(P.pw[ps[0]])} ${P.srcP==='loc'?'des locations':'du parc'}${autres.length?' · aussi sur '+autres.join(', '):''}`); }
+  // notes : joueurs (pondérée par le nombre d'avis) + presse
+  const n=g.ratings_count||0, joueurs=g.rating>0&&n>0 ? (g.rating*n+3*30)/(n+30) : null, presse=g.metacritic>0 ? g.metacritic/20 : null;
+  const notes=[joueurs,presse].filter(x=>x!=null), sorti=!g.released || g.released<=today();
+  const v2=x=>String(Math.round(x*10)/10).replace('.',',');
+  if(notes.length){ const m=notes.reduce((a,b)=>a+b,0)/notes.length; d.note=SCORE_MAX.note*Math.max(0,Math.min(1,(m-2.5)/2.25));
+    why.push('Notes : '+[joueurs!=null?`joueurs ${v2(g.rating)}/5 (${n} avis)`:'',presse!=null?`presse ${g.metacritic}/100`:''].filter(Boolean).join(' · ')); }
+  else if(!sorti){ d.note=Math.min(15,(g.added||0)/200); why.push(`Pas encore noté : ${g.added||0} joueur(s) l'attendent sur RAWG`); }
+  else why.push('Pas encore de note sur RAWG');
+  const loc=(g.tags||[]).some(x=>/local-(multiplayer|co-op)|split-screen/.test(x.slug));
+  if(loc){ d.bonus=5*Math.min(1,P.multi/.5); why.push('Multijoueur local'+(P.multi>.4?' : très loué à plusieurs au club':'')); }
+  const s=Math.min(100, d.genre+d.plat+d.note+d.bonus);
+  return {s, d, why};
+}
+const scoreCls = s => s>=75?'green':s>=50?'orange':'red';
+const rawgImg = u => u ? u.replace('/media/games/','/media/crop/600/400/games/').replace('/media/screenshots/','/media/crop/600/400/screenshots/') : '';
+function ideeDeja(g,P){ const k=nomCle(g.name); return k.length>2 && [...P.cat].some(c=>c===k || (c.length>5 && (k.startsWith(c)||c.startsWith(k)))); }
+function ideeCarte(g,P,rang){
+  const {s,d,why}=ideeScore(g,P), pw=P.pw, inL=(db.idees||[]).some(x=>x.rawgId===g.id);
+  const plats=(g.platforms||[]).map(p=>p.platform).filter(p=>Object.values(RAWG_PLAT).some(r=>r[0]===p.id));
+  const seg=(k,lbl)=>`<span title="${lbl} : ${Math.round(d[k])} / ${SCORE_MAX[k]} pts"><i style="width:${Math.round(d[k]/SCORE_MAX[k]*100)}%"></i></span>`;
+  const detail=`Genre ${Math.round(d.genre)}/${SCORE_MAX.genre} · Plateforme ${Math.round(d.plat)}/${SCORE_MAX.plat} · Notes ${Math.round(d.note)}/${SCORE_MAX.note}${d.bonus>=.5?' · Bonus +'+Math.round(d.bonus):''}`;
+  return `<div class="idee"><div class="idee-img" style="${g.background_image?`background-image:url('${esc(rawgImg(g.background_image))}')`:''}"><span class="idee-rg">#${rang}</span>${g.released&&g.released>today()?`<span class="idee-date" title="Date de sortie prévue (RAWG)${g.tba?', à confirmer':' : dans '+diffDays(today(),g.released)+' jour(s)'}">📅 Sortie le ${fd(g.released)}${g.tba?' (à confirmer)':` · J-${diffDays(today(),g.released)}`}</span>`:''}${g.metacritic?`<span class="idee-mc" title="Note presse Metacritic">${g.metacritic}</span>`:''}</div>
+    <div class="idee-b"><b>${esc(g.name)}</b><div class="muted" style="font-size:12px">${g.released>today()?'À venir':g.released?'Sorti le '+fd(g.released):'Date de sortie inconnue'}${(g.genres||[]).length?' · '+esc(g.genres.slice(0,2).map(x=>RAWG_GENRE_FR[x.slug]||x.name).join(', ')):''}</div>
+    <div class="idee-sc" title="${esc(detail)}"><span class="badge ${scoreCls(s)}">Score club ${Math.round(s)}/100</span><div class="idee-sb">${seg('genre','Genre')}${seg('plat','Plateforme')}${seg('note','Notes RAWG')}</div></div>
+    <div class="muted" style="font-size:11.5px">${esc(detail)}</div>
+    <div class="idee-pl">${plats.slice(0,6).map(p=>`<span class="${pw[p.id]?'on':''}" title="${pw[p.id]?'Plateforme présente au club':''}">${esc((Object.values(RAWG_PLAT).find(r=>r[0]===p.id)||[0,p.name])[1])}</span>`).join('')}</div>
+    ${why.length?`<ul class="idee-why">${why.slice(0,4).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+    <div class="idee-act">${inL?`<span class="badge green">✓ Dans la liste</span>`:`<button class="btn sm primary" onclick="ideeAjout(${g.id})">＋ Liste du bureau</button>`}
+      <a class="btn sm" href="https://rawg.io/games/${encodeURIComponent(g.slug)}" target="_blank" rel="noopener noreferrer">En savoir plus ↗</a>
+      ${inL?'':`<button class="btn sm" onclick="ideeEcarter(${g.id})" title="Écarter cette suggestion : le jeu suivant du classement prend sa place">✕ Pas pour nous</button>`}</div></div></div>`;
+}
+const ideeEcartee = id => (db.ideesEcartees||[]).some(x=>x.rawgId===id);
+function ideeEcarter(gid){
+  const g=_ideesVus[gid]; if(!g || ideeEcartee(gid)) return; const c=opCourant();
+  db.ideesEcartees=db.ideesEcartees||[]; db.ideesEcartees.push({rawgId:g.id, nom:g.name, slug:g.slug, le:today(), par:c?opNom(c):''});
+  save(); toast(`« ${g.name} » écarté des suggestions`); ideesLoad();
+}
+function ideeRetablir(gid){
+  const n=gid==='tous' ? (db.ideesEcartees||[]).length : 1;
+  db.ideesEcartees=gid==='tous' ? [] : (db.ideesEcartees||[]).filter(x=>x.rawgId!==gid);
+  save(); toast(n>1?`${n} jeux réaffichés dans les suggestions`:'Jeu réaffiché dans les suggestions'); ideesLoad();
+}
+function ideesActualiser(){ for(const k in _rawgCache) delete _rawgCache[k]; ideesLoad(); }
+let _ideesVus={};   // jeux affichés (pour l'ajout à la liste)
+async function ideesLoad(){
+  const box=$('#idres'), tab=ui.idT||'club'; if(!box || tab==='liste') return;
+  if(!(db.settings.rawgKey||'').trim()) return;   // pas de clé : le message d'aide reste affiché
+  const P=clubProfil(); if(!box.querySelector('.idees')) box.innerHTML='<p class="muted">Recherche des jeux en cours…</p>';
+  try{
+    // ~120 jeux pré-chargés (3 pages RAWG de 40, en parallèle) pour un classement plus fiable ; « Chercher plus » ajoute 2 pages
+    const req=ideesRequete(tab,P), nbPg=ui.idPg||3;
+    const pages=await Promise.allSettled(Array.from({length:nbPg},(_,i)=>rawgGames(i?Object.assign({},req,{page:String(i+1)}):req)));
+    if(pages[0].status==='rejected') throw pages[0].reason;   // la 1re page doit répondre ; les suivantes peuvent ne pas exister
+    let res=[], suite=false; pages.forEach((p,i)=>{ if(p.status!=='fulfilled') return; p.value.forEach(g=>{ if(!res.some(x=>x.id===g.id)) res.push(g); }); if(i===nbPg-1) suite=p.value.length>=40; });
+    const garde=r=>r.filter(g=>!ideeDeja(g,P) && !ideeEcartee(g.id));
+    const N=ui.idN||12;   // nombre de cartes affichées (« Afficher plus » en ajoute 12)
+    if(view!=='idees' || (ui.idT||'club')!==tab) return;
+    res.forEach(g=>_ideesVus[g.id]=g);
+    // tous les onglets : du plus haut score club au plus bas (à égalité, le plus populaire d'abord)
+    const L=garde(res).map(g=>[g,ideeScore(g,P).s]).sort((a,b)=>b[1]-a[1]||(b[0].added||0)-(a[0].added||0)).map(x=>x[0]);
+    const caches=res.filter(g=>ideeDeja(g,P)).length, E=db.ideesEcartees||[];
+    const actu=`<button class="btn sm" style="margin-left:8px" onclick="ideesActualiser()" title="Relancer la recherche sur RAWG sans attendre">↻ Actualiser</button>`;
+    const ecartes=E.length?`<details class="panel" style="margin-top:14px"><summary><b>✕ Jeux écartés</b> <span class="muted">· ${E.length} · ne sont plus proposés tant qu'ils ne sont pas réaffichés</span></summary>
+      <div class="chips" style="margin-top:10px">${E.slice().reverse().map(x=>`<span class="badge" title="Écarté le ${fd(x.le)}${x.par?' par '+esc(x.par):''}">${esc(x.nom)} <a style="cursor:pointer" onclick="ideeRetablir(${x.rawgId})" title="Réafficher dans les suggestions">↺</a></span>`).join('')}</div>
+      <div style="margin-top:10px"><button class="btn sm" onclick="ideeRetablir('tous')">↺ Tout réafficher</button></div></details>`:'';
+    box.innerHTML = (L.length ? `<p class="muted" style="margin:0 0 10px">${L.length>N?`Les ${N} meilleurs sur ${L.length} jeux proposés`:`${L.length} jeu(x) proposé(s)`}, classés par <b>score club</b> sur 100 : genre ${SCORE_MAX.genre} pts + plateforme ${SCORE_MAX.plat} pts (d'après les locations) + notes RAWG ${SCORE_MAX.note} pts${caches?` · ${caches} déjà au catalogue, masqué(s)`:''}${E.length?` · ${E.length} écarté(s)`:''}.${actu}</p><div class="idees">${L.slice(0,N).map((g,i)=>ideeCarte(g,P,i+1)).join('')}</div>${L.length>N?`<div style="text-align:center;margin-top:14px"><button class="btn" onclick="ui.idN=${N+12};ideesLoad()">Afficher ${Math.min(12,L.length-N)} jeu(x) de plus (${L.length-N} restant(s))</button></div>`
+      : suite?`<div style="text-align:center;margin-top:14px"><button class="btn" onclick="ui.idPg=${nbPg+2};ui.idN=${N+12};ideesLoad()">Chercher plus de jeux sur RAWG</button></div>`:''}`
+      : `<p class="empty">Aucun jeu trouvé pour ces critères${caches||E.length?' (tous sont déjà au catalogue ou écartés)':''}.${actu}</p>`) + ecartes;
+  }catch(e){
+    box.innerHTML = e.message==='badkey' ? `<div class="banner red"><span>🔑 La clé RAWG est refusée. Vérifiez-la ci-dessous (« Source des idées »).</span></div>`
+      : `<div class="banner"><span>📡 Impossible de joindre RAWG (pas de connexion internet ?). Les statistiques du club restent disponibles ci-dessus.</span><button class="btn sm" onclick="ideesLoad()">Réessayer</button></div>`;
+  }
+}
+function vIdees(){
+  const P=clubProfil(), tab=ui.idT||'club', key=(db.settings.rawgKey||'').trim(), L=db.idees||[], aFaire=L.filter(x=>x.statut!=='achete');
+  const parts=(L,lbl,src)=>L.length ? barsH(L.slice(0,8).map(x=>[lbl(x.k), Math.round(x.p*100), L.length>1?ecartTxt(x.ecart).replace(' par rapport à la moyenne',' vs moyenne'):'']), v=>v+' %')
+      + (src==='cat'?`<div class="muted" style="font-size:12px;margin-top:4px">Moins de 10 locations : répartition calculée d'après le catalogue.</div>`:'')
+    : '<p class="muted">Pas encore de données.</p>';
+  const profil=`<div class="panel"><h2>📊 Ce que le club aime <span class="muted" style="font-size:13px;font-weight:400">· ${P.nbLocs} location(s) sur 12 mois</span></h2>
+    <p class="muted" style="margin:-4px 0 12px;font-size:13px">Part de chaque genre et de chaque plateforme dans les locations. « +100 % par rapport à la moyenne » = loué deux fois plus que si tous étaient loués autant. Les jeux proposés sont classés avec ces parts.</p>
+    <div class="idp">
+      <div><span class="l">Genres loués</span>${parts(P.genres,k=>JQ_GENRES[k]||k,P.srcG)}
+        ${db.items.some(i=>i.type==='jeu'&&!i.archive&&!i.vendu&&!i.genre)?`<div class="muted" style="font-size:12px;margin-top:4px">Astuce : renseignez le genre des jeux (fiche › Genre) pour affiner.</div>`:''}</div>
+      <div><span class="l">Plateformes louées</span>${parts(P.plats,P.nomPlat,P.srcP)}</div>
+      <div><span class="l">Jeu à plusieurs</span><div>${P.jeuxLoues?`<b>${Math.round(P.multi*100)} %</b> <span class="muted">des jeux loués se jouent à plusieurs</span>`:'<span class="muted">—</span>'}</div></div>
+    </div>
+    ${P.demandes.length?`<h3 style="margin-bottom:6px">🔥 Très demandés : un 2e exemplaire ?</h3><div class="chips">${P.demandes.map(d=>`<a class="badge orange" onclick="ficheItem('${d.it.id}')" title="${d.n} location(s) sur 12 mois">${esc(d.it.nom)} · ${esc(d.it.plateforme||'')} · loué ${Math.round(d.occ*100)} % du temps</a>`).join('')}</div>`:''}
+  </div>`;
+  const source=`<details class="panel" ${key?'':'open'}><summary><b>🔑 Source des idées : RAWG</b> <span class="muted">${key?'· clé enregistrée':'· à configurer (2 minutes, gratuit)'}</span></summary>
+    ${key?'':`<ol style="margin:10px 0"><li>Créez un compte gratuit sur <a href="https://rawg.io/apidocs" target="_blank" rel="noopener noreferrer">rawg.io/apidocs</a>.</li><li>Cliquez sur « Get API key » et remplissez le petit formulaire (usage : association, non commercial).</li><li>Copiez la clé et collez-la ici.</li></ol>`}
+    <div class="actions-left" style="align-items:flex-end"><label style="flex:1;max-width:420px;margin:0">Clé API RAWG<input id="rawgk" type="password" autocomplete="off" value="${esc(key)}" placeholder="Collez la clé ici"></label>
+      <button class="btn primary" onclick="setRawgKey($('#rawgk').value)">Enregistrer</button>${key?`<button class="btn" onclick="setRawgKey('')">Retirer</button>`:''}</div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Seuls des critères de recherche (plateformes, genres, dates) sont envoyés à RAWG, jamais les données des membres. Données de jeux fournies par <a href="https://rawg.io" target="_blank" rel="noopener noreferrer">RAWG</a>.</p></details>`;
+  const liste = tab==='liste' ? ideesListe() : `<div id="idres">${key?'':'<p class="empty">Configurez la source ci-dessus pour voir les jeux du moment adaptés au club.</p>'}</div>`;
+  return `${outilsTabs()}<div class="head"><div><h1>Idées d'achat</h1><p class="sub" style="margin:0">Des jeux qui plairaient au club et qui ne sont pas encore au catalogue</p></div></div>
+    ${profil}${source}
+    <div class="tabs idtabs">${IDEES_TABS.map(([k,ic,l])=>`<button class="${tab===k?'on':''}" onclick="ui.idT='${k}';ui.idN=0;ui.idPg=0;render()">${ic} ${l}${k==='liste'&&aFaire.length?` <span class="cnt">${aFaire.length}</span>`:''}</button>`).join('')}</div>
+    ${liste}`;
+}
+function ideesListe(){
+  const L=(db.idees||[]).slice().sort((a,b)=>(a.statut==='achete')-(b.statut==='achete') || (b.votes||[]).length-(a.votes||[]).length || (b.ajoutLe||'').localeCompare(a.ajoutLe||''));
+  if(!L.length) return `<p class="empty">La liste est vide : ajoutez des jeux depuis les autres onglets (bouton « ＋ Liste du bureau »).</p>`;
+  const moi=voteurId();
+  return `<div class="tscroll"><table><thead><tr><th>Jeu</th><th>Plateformes</th><th>Ajouté par</th><th>Votes</th><th></th></tr></thead><tbody>${L.map(x=>{ const v=x.votes||[], aVote=v.includes(moi), ach=x.statut==='achete';
+    return `<tr class="${ach?'muted':''}"><td><div style="display:flex;gap:10px;align-items:center">${x.img?`<img src="${esc(x.img)}" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px">`:''}<div><b>${esc(x.nom)}</b>${x.score!=null?` <span class="badge ${scoreCls(x.score)}" title="Score club au moment de l'ajout">${x.score}/100</span>`:''}<div class="muted" style="font-size:12px">${x.sortie?(x.sortie>today()?'Sortie prévue le ':'Sorti le ')+fd(x.sortie):''}</div></div></div></td>
+      <td>${esc((x.plats||[]).join(', '))}</td><td>${esc(x.par||'—')}<div class="muted" style="font-size:12px">${x.ajoutLe?fd(x.ajoutLe):''}</div></td>
+      <td>${ach?`<span class="badge green">Acheté${x.acheteLe?' le '+fd(x.acheteLe):''}</span>`:`<button class="btn sm ${aVote?'primary':''}" onclick="ideeVote('${x.id}')" title="${esc(v.map(voteurNom).join(', '))}">👍 ${v.length}</button>`}</td>
+      <td style="text-align:right;white-space:nowrap">${ach?'':`<button class="btn sm" onclick="ideeAchete('${x.id}')">🛒 Acheté</button> `}<a class="btn sm" href="https://rawg.io/games/${encodeURIComponent(x.slug||'')}" target="_blank" rel="noopener noreferrer">↗</a> <button class="btn sm" onclick="ideeRetirer('${x.id}')" title="Retirer de la liste">✕</button></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+const voteurId = () => { const c=opCourant(); return c?c.id:'poste'; };
+const voteurNom = id => { if(id==='poste') return 'Sans profil'; const b=(db.bureau||[]).find(x=>x.id===id); return b?(opNom(b)||b.role):'?'; };
+function setRawgKey(v){ db.settings.rawgKey=String(v||'').trim(); save(); toast(db.settings.rawgKey?'Clé RAWG enregistrée':'Clé RAWG retirée', false, null, true); render(); }
+function ideeAjout(gid){
+  const g=_ideesVus[gid]; if(!g) return; db.idees=db.idees||[]; if(db.idees.some(x=>x.rawgId===gid)) return;
+  const c=opCourant(), P=clubProfil(), pw=P.pw;
+  const plats=(g.platforms||[]).map(p=>p.platform.id).filter(id=>pw[id]).map(P.nomPlat).filter((v,i,a)=>a.indexOf(v)===i);
+  db.idees.push({id:'I'+Date.now().toString(36), rawgId:g.id, slug:g.slug, nom:g.name, img:rawgImg(g.background_image), sortie:g.released||'', plats,
+    genres:(g.genres||[]).map(x=>RAWG_GENRE_FR[x.slug]||x.name).slice(0,3), score:Math.round(ideeScore(g,P).s), ajoutLe:today(), par:c?opNom(c):'', votes:[voteurId()], statut:'idee'});
+  save(); toast(`💡 « ${g.name} » ajouté à la liste d'achats du bureau`); render();
+}
+function ideeVote(id){ const x=(db.idees||[]).find(i=>i.id===id); if(!x) return; const v=x.votes=x.votes||[], me=voteurId(), k=v.indexOf(me);
+  if(k>=0) v.splice(k,1); else v.push(me); save(); render(); }
+async function ideeAchete(id){
+  const x=(db.idees||[]).find(i=>i.id===id); if(!x) return;
+  if(!await confirmBox({titre:'🛒 Jeu acheté', html:dlgP(`Marquer « ${x.nom} » comme acheté ?\n\nVous pourrez ensuite l'ajouter au catalogue (le nom est prérempli).`), ok:'Acheté, l\'ajouter au catalogue'})) return;
+  x.statut='achete'; x.acheteLe=today(); save(); toast(`🛒 « ${x.nom} » marqué comme acheté`);
+  formItem(null,'jeu'); const f=$('#f'); if(f){ if(f.nom) f.nom.value=x.nom; if(f.plateforme && x.plats && x.plats.length===1) f.plateforme.value=x.plats[0]; }
+}
+async function ideeRetirer(id){
+  const x=(db.idees||[]).find(i=>i.id===id); if(!x) return;
+  if(!await confirmBox({titre:'Retirer de la liste', html:dlgP(`Retirer « ${x.nom} » de la liste d'achats ?`), ok:'Retirer', danger:true})) return;
+  db.idees=db.idees.filter(i=>i.id!==id); save(); toast(`« ${x.nom} » retiré de la liste d'achats`); render();
+}
+
 /* ================= Navigation ================= */
 let view = 'dash';
 const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
@@ -1979,16 +2216,17 @@ function render(){
   if(ENC.ask) return;
   const vr=estVerrouille(); document.body.classList.toggle('verrou',vr);
   if(vr) view='vitrine'; else if(view==='vitrine') view='dash';
-  document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('active', b.dataset.v===view || (b.dataset.v==='outils' && ['journal','stats','import','params'].includes(view))));
+  document.querySelectorAll('.nav button[data-v]').forEach(b=>b.classList.toggle('active', b.dataset.v===view || (b.dataset.v==='outils' && ['journal','stats','idees','import','params'].includes(view))));
   document.querySelectorAll('.nav button[data-sv]').forEach(b=>b.classList.toggle('active', b.dataset.sv===view));
   applyLook();
   $('#brand').innerHTML = `${logoHtml()}<span><b>${esc(db.settings.nomAsso)}</b><small>Saison ${saisonCour()}</small></span>${versionTag()}`;
   document.title = db.settings.nomAsso+' — Gestion';
-  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, journal:vJournal, stats:vStats, import:vImport, vitrine:vVitrine}[view];
+  const fn = {dash:vDash, membres:vMembres, catalogue:vCatalogue, locations:vLocations, ventes:vVentes, compta:vCompta, bureau:vBureau, params:vParams, journal:vJournal, stats:vStats, idees:vIdees, import:vImport, vitrine:vVitrine}[view];
   $('#main').innerHTML = banner() + fn() + appFoot();
   setStatus(); updateOpChip(); updateCaisseChip();
   updateClock();
   if(view==='bureau') initBureau(); else stopBureau();
+  if(view==='idees') ideesLoad();
   if(!scene.timer && !scene.started){ scene.started=true; setTimeout(initScene,0); }
   else scene16Bg();   // le thème a pu passer du jour à la nuit
 }
@@ -5413,7 +5651,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['setRawgKey','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
