@@ -419,6 +419,7 @@ th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
 .idee-img{aspect-ratio:3/2;background:var(--panel2) center/cover;position:relative}
 .idee-mc{position:absolute;right:8px;top:8px;background:#16a34a;color:#fff;font-weight:800;font-size:13px;padding:2px 7px;border-radius:6px}
 .idstat{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:var(--bw) solid var(--line);border-radius:20px;background:var(--panel);font-size:13px;font-weight:600}.idstat.ok{border-color:var(--green)}
+.idee-px{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;font-size:13px;font-weight:700;padding:5px 8px;border-radius:8px;background:var(--panel2)}.idee-px .muted{font-weight:400;font-size:11.5px}.idee-px a{font-size:12px;font-weight:700;white-space:nowrap}
 .idee-rg{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;font-size:13px;padding:2px 8px;border-radius:6px}
 .idee-date{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:var(--accent);color:#fff;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 .idee-sc{display:flex;align-items:center;gap:8px}.idee-sb{flex:1;display:flex;gap:3px}.idee-sb span{flex:1;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.idee-sb i{display:block;height:100%;background:var(--accent)}
@@ -1007,7 +1008,7 @@ const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','GameCu
 
 function defaultDb(){
   return {version:2,
-    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,refSep:' ',refPad:1,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
+    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,refSep:' ',refPad:1,comparateur:'idealo',prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',spriteStyle:'16',rawgKey:'',logoMode:'auto',logoPreset:'manette',logoImg:''},
     membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],idees:[],ideesEcartees:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
 }
@@ -2107,7 +2108,8 @@ function rawgPanel(){
     <div class="actions-left" style="align-items:flex-end"><label style="flex:1;max-width:420px;margin:0">Clé API RAWG ${key?'<span class="muted">· enregistrée</span>':''}<input id="rawgk" type="password" autocomplete="off" value="${esc(key)}" placeholder="Collez la clé ici"></label>
       <button class="btn primary" onclick="setRawgKey($('#rawgk').value)">Enregistrer</button>${key?`<button class="btn" onclick="setRawgKey('')">Retirer</button>`:''}</div>
     <div class="actions-left" style="margin-top:10px;align-items:center"><button class="btn" onclick="rawgTester()">🔌 Tester la connexion</button><span id="rawgtest" class="muted" style="font-size:13px">Vérifie que la clé saisie fonctionne et que RAWG est joignable.</span></div>
-    <p class="muted" style="font-size:12px;margin:10px 0 0">Seuls des critères de recherche (plateformes, genres, dates) sont envoyés à RAWG, jamais les données des membres.</p></div>`;
+    <label style="max-width:420px;margin:14px 0 0">Comparateur de prix (lien « Comparer les prix » des suggestions)<select onchange="setComparateur(this.value)">${opts(Object.entries(COMPARATEURS).map(([k,v])=>[k,v[0]]),db.settings.comparateur||'idealo')}</select></label>
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Seuls des critères de recherche (plateformes, genres, dates) sont envoyés à RAWG, et seuls le titre et la plateforme du jeu au comparateur : jamais les données des membres. Le prix affiché sur les suggestions est une estimation (prix neuf habituel selon la plateforme et l'âge du jeu).</p></div>`;
 }
 function ideesRequete(tab,P){
   // plateformes actuelles du club ; genres qui pèsent au moins 8 % (jusqu'à 5)
@@ -2148,6 +2150,23 @@ function ideeScore(g,P){
   return {s, d, why};
 }
 const scoreCls = s => s>=75?'green':s>=50?'orange':'red';
+/* Prix indicatif (RAWG ne donne pas de prix, et il n'existe pas d'API de prix gratuite pour les jeux console).
+   Estimation du prix neuf habituel en France : prix de sortie selon la plateforme, puis baisse avec l'âge du jeu ;
+   jeux indépendants ≈ 40 % du prix d'un grand jeu. Arrondi à 5 €. Le comparateur donne le vrai prix. */
+const PRIX_SORTIE = {187:80, 186:80, 7:60, 18:70, 1:70, 4:60, 16:40, 14:40, 10:40, 11:30, 8:40, 9:30, 15:30, 105:30};
+function prixEstime(g, platId){
+  let p=PRIX_SORTIE[platId]||60;
+  if((g.genres||[]).some(x=>x.slug==='indie')) p*=.4;
+  const mois = g.released ? diffDays(g.released, today())/30.4 : 0;
+  p *= mois<=6 ? 1 : mois<=12 ? .8 : mois<=24 ? .65 : mois<=48 ? .5 : .4;
+  return Math.max(10, Math.round(p/5)*5);
+}
+/* Comparateurs de prix (réglage dans Paramètres) : seuls le titre et la plateforme du jeu sont envoyés */
+const COMPARATEURS = {idealo:['Idealo','https://www.idealo.fr/prechcat.html?q='], ledenicheur:['LeDénicheur','https://ledenicheur.fr/search?search='], google:['Google Shopping','https://www.google.com/search?tbm=shop&q=']};
+const comparateur = () => COMPARATEURS[db.settings.comparateur]||COMPARATEURS.idealo;
+const comparUrl = (nom, plat) => comparateur()[1]+encodeURIComponent((nom+' '+(plat||'')).trim());
+/* Plateforme retenue pour un jeu : celle du club la plus louée parmi les siennes */
+const ideePlat = (g,P) => (g.platforms||[]).map(p=>p.platform.id).filter(id=>P.pw[id]).sort((a,b)=>P.pw[b]-P.pw[a])[0];
 const rawgImg = u => u ? u.replace('/media/games/','/media/crop/600/400/games/').replace('/media/screenshots/','/media/crop/600/400/screenshots/') : '';
 function ideeDeja(g,P){ const k=nomCle(g.name); return k.length>2 && [...P.cat].some(c=>c===k || (c.length>5 && (k.startsWith(c)||c.startsWith(k)))); }
 function ideeCarte(g,P,rang){
@@ -2159,6 +2178,7 @@ function ideeCarte(g,P,rang){
     <div class="idee-b"><b>${esc(g.name)}</b><div class="muted" style="font-size:12px">${g.released>today()?'À venir':g.released?'Sorti le '+fd(g.released):'Date de sortie inconnue'}${(g.genres||[]).length?' · '+esc(g.genres.slice(0,2).map(x=>RAWG_GENRE_FR[x.slug]||x.name).join(', ')):''}</div>
     <div class="idee-sc" title="${esc(detail)}"><span class="badge ${scoreCls(s)}">Score club ${Math.round(s)}/100</span><div class="idee-sb">${seg('genre','Genre')}${seg('plat','Plateforme')}${seg('note','Notes RAWG')}</div></div>
     <div class="muted" style="font-size:11.5px">${esc(detail)}</div>
+    ${(()=>{ const pid=ideePlat(g,P), pn=pid?P.nomPlat(pid):'', px=prixEstime(g,pid); return `<div class="idee-px"><span title="Estimation du prix neuf habituel${pn?' sur '+esc(pn):''} d'après la plateforme et l'âge du jeu : vérifiez le vrai prix avec le comparateur">💶 ≈ ${px} € <span class="muted">${pn?esc(pn)+' · ':''}estimation</span></span><a href="${esc(comparUrl(g.name,pn))}" target="_blank" rel="noopener noreferrer" title="Comparer les offres sur ${esc(comparateur()[0])}">Comparer les prix ↗</a></div>`; })()}
     <div class="idee-pl">${plats.slice(0,6).map(p=>`<span class="${pw[p.id]?'on':''}" title="${pw[p.id]?'Plateforme présente au club':''}">${esc((Object.values(RAWG_PLAT).find(r=>r[0]===p.id)||[0,p.name])[1])}</span>`).join('')}</div>
     ${why.length?`<ul class="idee-why">${why.slice(0,4).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
     <div class="idee-act">${inL?`<span class="badge green">✓ Dans la liste</span>`:`<button class="btn sm primary" onclick="ideeAjout(${g.id})">＋ Liste du bureau</button>`}
@@ -2237,14 +2257,15 @@ function ideesListe(){
   const L=(db.idees||[]).slice().sort((a,b)=>(a.statut==='achete')-(b.statut==='achete') || (b.votes||[]).length-(a.votes||[]).length || (b.ajoutLe||'').localeCompare(a.ajoutLe||''));
   if(!L.length) return `<p class="empty">La liste est vide : ajoutez des jeux depuis les autres onglets (bouton « ＋ Liste du bureau »).</p>`;
   const moi=voteurId();
-  return `<div class="tscroll"><table><thead><tr><th>Jeu</th><th>Plateformes</th><th>Ajouté par</th><th>Votes</th><th></th></tr></thead><tbody>${L.map(x=>{ const v=x.votes||[], aVote=v.includes(moi), ach=x.statut==='achete';
+  return `<div class="tscroll"><table><thead><tr><th>Jeu</th><th>Plateformes</th><th>Prix indicatif</th><th>Ajouté par</th><th>Votes</th><th></th></tr></thead><tbody>${L.map(x=>{ const v=x.votes||[], aVote=v.includes(moi), ach=x.statut==='achete';
     return `<tr class="${ach?'muted':''}"><td><div style="display:flex;gap:10px;align-items:center">${x.img?`<img src="${esc(x.img)}" alt="" style="width:64px;height:40px;object-fit:cover;border-radius:6px">`:''}<div><b>${esc(x.nom)}</b>${x.score!=null?` <span class="badge ${scoreCls(x.score)}" title="Score club au moment de l'ajout">${x.score}/100</span>`:''}<div class="muted" style="font-size:12px">${x.sortie?(x.sortie>today()?'Sortie prévue le ':'Sorti le ')+fd(x.sortie):''}</div></div></div></td>
-      <td>${esc((x.plats||[]).join(', '))}</td><td>${esc(x.par||'—')}<div class="muted" style="font-size:12px">${x.ajoutLe?fd(x.ajoutLe):''}</div></td>
+      <td>${esc((x.plats||[]).join(', '))}</td><td style="white-space:nowrap">${x.prix?`≈ ${x.prix} €${x.platPrix?` <span class="muted" style="font-size:12px">(${esc(x.platPrix)})</span>`:''}`:'<span class="muted">—</span>'}<div style="font-size:12px"><a href="${esc(comparUrl(x.nom,x.platPrix||(x.plats||[])[0]||''))}" target="_blank" rel="noopener noreferrer" title="Comparer les offres sur ${esc(comparateur()[0])}">Comparer ↗</a></div></td><td>${esc(x.par||'—')}<div class="muted" style="font-size:12px">${x.ajoutLe?fd(x.ajoutLe):''}</div></td>
       <td>${ach?`<span class="badge green">Acheté${x.acheteLe?' le '+fd(x.acheteLe):''}</span>`:`<button class="btn sm ${aVote?'primary':''}" onclick="ideeVote('${x.id}')" title="${esc(v.map(voteurNom).join(', '))}">👍 ${v.length}</button>`}</td>
-      <td style="text-align:right;white-space:nowrap">${ach?'':`<button class="btn sm" onclick="ideeAchete('${x.id}')">🛒 Acheté</button> `}<a class="btn sm" href="https://rawg.io/games/${encodeURIComponent(x.slug||'')}" target="_blank" rel="noopener noreferrer">↗</a> <button class="btn sm" onclick="ideeRetirer('${x.id}')" title="Retirer de la liste">✕</button></td></tr>`; }).join('')}</tbody></table></div>`;
+      <td style="text-align:right;white-space:nowrap">${ach?'':`<button class="btn sm" onclick="ideeAchete('${x.id}')">🛒 Acheté</button> `}<a class="btn sm" href="https://rawg.io/games/${encodeURIComponent(x.slug||'')}" target="_blank" rel="noopener noreferrer">↗</a> <button class="btn sm" onclick="ideeRetirer('${x.id}')" title="Retirer de la liste">✕</button></td></tr>`; }).join('')}</tbody></table></div>${(()=>{ const af=L.filter(x=>x.statut!=='achete'), tot=af.reduce((a,x)=>a+(num(x.prix)||0),0), sans=af.filter(x=>!x.prix).length; return af.length?`<p class="muted" style="margin:10px 0 0">💶 Budget estimé des ${af.length} idée(s) pas encore achetée(s) : <b>≈ ${tot} €</b>${sans?` (${sans} sans estimation)`:''}. Prix neufs indicatifs : vérifiez avec le comparateur (${esc(comparateur()[0])}, réglable dans Paramètres).</p>`:''; })()}`;
 }
 const voteurId = () => { const c=opCourant(); return c?c.id:'poste'; };
 const voteurNom = id => { if(id==='poste') return 'Sans profil'; const b=(db.bureau||[]).find(x=>x.id===id); return b?(opNom(b)||b.role):'?'; };
+function setComparateur(v){ db.settings.comparateur=COMPARATEURS[v]?v:'idealo'; save(); toast('Comparateur de prix : '+comparateur()[0], false, null, true); }
 function setRawgKey(v){ db.settings.rawgKey=String(v||'').trim(); _rawgEtat=null; for(const k in _rawgCache) delete _rawgCache[k]; save(); toast(db.settings.rawgKey?'Clé RAWG enregistrée':'Clé RAWG retirée', false, null, true); render();
   if(db.settings.rawgKey && view==='params') rawgTester(); }   // test automatique après l'enregistrement
 function ideeAjout(gid){
@@ -2254,6 +2275,7 @@ function ideeAjout(gid){
   const rc=rawgVersClub(g);
   db.idees.push({id:'I'+Date.now().toString(36), rawgId:g.id, slug:g.slug, nom:g.name, img:rawgImg(g.background_image), sortie:g.released||'', plats,
     genres:(g.genres||[]).map(x=>RAWG_GENRE_FR[x.slug]||x.name).slice(0,3), genreCle:rc.genre, joueurs:rc.joueurs,
+    prix:prixEstime(g,ideePlat(g,P)), platPrix:ideePlat(g,P)?P.nomPlat(ideePlat(g,P)):'',
     score:Math.round(ideeScore(g,P).s), ajoutLe:today(), par:c?opNom(c):'', votes:[voteurId()], statut:'idee'});
   save(); toast(`💡 « ${g.name} » ajouté à la liste d'achats du bureau`); render();
 }
@@ -2755,6 +2777,7 @@ function ficheItem(id){
   // 3. actions secondaires, « Supprimer » à l'écart
   const more=[
     `<button class="btn" onclick="${keep}formItem('${E}')">✏️ Modifier</button>`,
+    `<button class="btn" onclick="printItem('${E}')" title="Imprimer la fiche, ou l'enregistrer en PDF">🖨️ Imprimer / PDF</button>`,
     jeu&&!it.vendu&&!it.archive&&!l&&!it.aVendre?`<button class="btn" onclick="toggleVente('${E}',true,true)">🏷️ Mettre en vente</button>`:'',
     vendable(it)?`<button class="btn" onclick="toggleVente('${E}',false,true)">↩ Remettre en location</button><button class="btn" onclick="${keep}prixItem('${E}')">Prix de vente</button>`:'',
     it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${E}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${E}',true)">Retirer du catalogue</button>`,
@@ -4024,6 +4047,55 @@ function formVenteEdit(id){
     if(!v.membreId) v.acheteurNom=(d.nom||'').trim();
     save(); toast('Vente modifiée'); finish();
   };
+}
+
+/* ================= Impression / PDF de la fiche d'un jeu ou d'une console ================= */
+function printItem(id){
+  const it=item(id); if(!it) return;
+  const S=db.settings, jeu=it.type==='jeu', l=locActive(id), vt=it.vendu&&vente(it.vendu);
+  const locs=db.locations.filter(x=>x.itemId===id).sort((a,b)=>b.debut.localeCompare(a.debut)||b.id.localeCompare(a.id));
+  const total=locs.reduce((a,x)=>a+verse(x),0), imp=locs.filter(x=>!x.paye), sumImp=imp.reduce((a,x)=>a+reste(x),0);
+  const jours=locs.reduce((a,x)=>{ const fin=typeof x.retour==='string'?x.retour:today(); return a+Math.max(1,diffDays(x.debut,fin)+1); },0);
+  const statut = it.vendu ? `Vendu${vt?` le ${fd(vt.date)} à ${esc(acheteur(vt))} (${eur(vt.montant)})`:''}`
+    : it.archive ? 'Retiré du catalogue'
+    : it.aVendre ? `À vendre (${eur(prixVente(it))})`
+    : l ? `${statutLoc(l)==='retard'?'EN RETARD':'En location'} : ${esc(nomM(membre(l.membreId)))}, depuis le ${fd(l.debut)}, retour prévu le ${fd(l.finPrevue)}`
+    : 'Disponible';
+  const row=(k,v)=>`<div><b>${k}</b> ${v}</div>`;
+  const tbl=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="pz-empty">${empty}</p>`;
+  const statLoc=x=>{ const t=statutLoc(x); return t==='rendu'?`Rendu le ${fd(x.retour)}`:t==='retard'?`EN RETARD (${diffDays(x.finPrevue,today())} j)`:'En cours'; };
+  const ck=jqChecks(it);
+  const html=`
+    <div class="pz-head"><div><h1>Fiche ${jeu?'jeu':'console'}</h1><div>Réf. ${esc(it.id)} · ${esc(it.nom)}</div></div>
+      <div class="pz-club"><b>${esc(S.nomAsso)}</b><br>Édité le ${fd(today())}</div></div>
+    ${!jeu&&it.cover?`<img src="${esc(it.cover)}" alt="" style="float:right;max-width:52mm;max-height:40mm;margin:0 0 6px 12px;border:1px solid #777">`:''}
+    <h2>Identification</h2>
+    <div class="pz-grid">
+      ${row(jeu?'Titre':'Console','<b style="min-width:0">'+esc(it.nom)+'</b>')}${row(jeu?'Plateforme':'Modèle',esc(it.plateforme)||'—')}
+      ${row('Référence',esc(it.id))}${row('État',esc(it.etat)||'—')}
+      ${jeu?row('Genre',esc(it.genre?JQ_GENRES[it.genre]||it.genre:'')||'—')+row('Joueurs',esc(it.joueurs)||'—'):''}
+      ${row('Acquis le',fd(it.dateAchat))}${row('Valeur',it.valeur!==''&&it.valeur!=null?eur(it.valeur):'—')}
+      ${jeu&&!it.vendu?row('Prix de vente',eur(prixVente(it))):''}${row('Tarif de location',eur(num(jeu?S.tarifJeu:S.tarifConsole))+' / semaine')}
+      ${it.notes?`<div class="full"><b>${jeu?'Notes':'Contenu, accessoires, notes'}</b> ${esc(it.notes)}</div>`:''}
+    </div>
+    <h2>Situation au ${fd(today())}</h2>
+    <div class="pz-grid">${row('Statut',statut)}${row('Locations',`${locs.length} (${jours} jour(s) au total)`)}
+      ${row('Encaissé',eur(total))}${row('Impayés',imp.length?`<b style="min-width:0">${eur(sumImp)}</b> (${imp.length} location(s))`:'Aucun')}</div>
+    ${l&&statutLoc(l)==='retard'?`<div class="pz-alert">⚠ Location en retard de ${diffDays(l.finPrevue,today())} jour(s).</div>`:''}
+    <h2>Contrôle de l'exemplaire</h2>
+    <div class="pz-grid">${ck.map(c=>`<div>${c.ok?'☑':'☒ <b style="min-width:0">À vérifier :</b>'} ${c.t}</div>`).join('')}</div>
+    ${vt?`<h2>Vente</h2>${tbl(['N°','Date','Acheteur','Prix','Mode'],[`<tr><td>${esc(vt.id)}</td><td>${fd(vt.date)}</td><td>${esc(acheteur(vt))}</td><td class="r">${eur(vt.montant)}</td><td>${esc(vt.mode||'')}</td></tr>`],'')}`:''}
+    <h2>Historique des locations (${locs.length})</h2>
+    ${tbl(['N°','Membre','Début','Retour prévu','Statut','Montant','Paiement'],locs.map(x=>`<tr><td>${esc(x.id)}</td><td>${esc(nomM(membre(x.membreId)))}</td><td>${fd(x.debut)}</td><td>${fd(x.finPrevue)}</td><td>${statLoc(x)}</td><td class="r">${eur(x.montant)}</td><td>${x.paye?'Payé'+(x.datePaiement?' le '+fd(x.datePaiement):''):`<b style="min-width:0">Reste ${eur(reste(x))}</b>`}</td></tr>`),'Jamais loué.')}
+    <div class="pz-foot">Document généré par la gestion du club « ${esc(S.nomAsso)} » le ${fd(today())}.</div>`;
+  let z=$('#printzone'); if(!z){ z=document.createElement('div'); z.id='printzone'; document.body.appendChild(z); }
+  z.innerHTML=html;
+  const oldTitle=document.title;
+  document.title=`Fiche ${jeu?'jeu':'console'} ${it.id} - ${it.nom}`;   // nom proposé pour le fichier PDF
+  document.body.classList.add('printing');
+  const done=()=>{ document.body.classList.remove('printing'); z.innerHTML=''; document.title=oldTitle; window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done);
+  setTimeout(()=>window.print(),60);
 }
 
 /* ================= Impression de la fiche membre ================= */
@@ -5763,7 +5835,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['setRawgKey','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['setRawgKey','setComparateur','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
