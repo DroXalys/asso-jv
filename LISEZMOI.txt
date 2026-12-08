@@ -151,21 +151,26 @@ JEUX A VENDRE
 - Seuls les jeux a vendre peuvent etre vendus. Une vente annulee remet le jeu "a vendre".
 - L'onglet "Historique des ventes" garde la liste des ventes realisees.
 
-COMPAGNONS 8-BIT
+COMPAGNONS (16 BITS OU 8 BITS)
 - Dans l'espace libre du menu, de petits personnages (chat, slime, robot, chevalier, mage) se
   promenent. Cliquer sur l'un d'eux le fait sauter. Ils sautent aussi quand une action est validee.
 - Parametres > Theme > Animations : les desactiver ou choisir un seul personnage.
 - Menu en haut : la scene apparait seulement sur grand ecran (au moins 1780 px de large).
+- Parametres > Theme > "Style des personnages" : 16 bits (par defaut) ou 8 bits (original).
+  En 16 bits, les personnages, le stand, le decor de la scene du menu, le decor du mini-jeu
+  (ciel, montagnes, collines, parallaxe) et les logos du club sont redessines en 16 bits.
+  Le decor passe en version jour ou nuit selon que le theme est clair ou sombre.
 
 PAGE LE BUREAU (ludique)
 - Cartes animees, petit compagnon sur chaque carte, clic = confettis, personnages qui courent en bas de page.
-- Mini-jeu "La course du bureau" : Espace / fleche haut / clic pour sauter. Le record est enregistre.
-- Les personnages de la page se desactivent dans Parametres > Animations (Compagnons 8-bit).
+- Mini-jeu "La course du bureau" : Espace / fleche haut / clic pour sauter. Le record du club est enregistre
+  avec le profil connecte qui l'a fait (ou "un visiteur"), le personnage et la date.
+- Les personnages de la page se desactivent dans Parametres > Animations (Compagnons dans le menu).
 
 STAND DU CLUB
 - Pendant les permanences (jour et heures definis dans Parametres), un petit stand apparait dans la scene
   du menu, avec un vendeur qui reagit : vente, location, retour, paiement, nouveau membre, ajout d'article.
-- Il disparait en dehors des horaires. Il suit la case "Compagnons 8-bit" des Parametres.
+- Il disparait en dehors des horaires. Il suit la case "Compagnons dans le menu" des Parametres.
 
 MODE MAINTENANCE (tests)
 - Parametres > "Mode maintenance (tests)" : simuler l'heure du club (ouvert, dernieres minutes,
