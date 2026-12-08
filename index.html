@@ -5426,9 +5426,19 @@ function printCompta(){
 }
 
 /* ================= Version & nouveautés ================= */
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 /* À chaque mise à jour : ajouter une entrée EN TÊTE de la liste et changer APP_VERSION (1.1, 1.2…). */
 const CHANGELOG = [
+  {v:'1.2', date:'2026-12-08', titre:'Idées d\'achat : on achète quoi ?', items:[
+    'Nouvel outil « Idées d\'achat » (Outils) : propose des jeux qui ne sont pas encore au catalogue, d\'après les locations du club et la base en ligne RAWG.',
+    '« Ce que le club aime » : part de chaque genre et de chaque plateforme dans les locations, écart avec la moyenne, jeux très demandés (2e exemplaire ?).',
+    'Score club sur 100 pour chaque jeu (genre 40, plateforme 30, notes RAWG 30, bonus multijoueur local), jeux classés du meilleur au moins bon.',
+    'Onglets Pour le club, Tendances, À venir (date de sortie sur l\'image), Incontournables, Multijoueur local ; environ 120 jeux pré-chargés, « Afficher plus ».',
+    '« Pas pour nous » pour écarter une suggestion (le jeu suivant prend sa place, réaffichage possible) et bouton « Actualiser ».',
+    'Liste d\'achats du bureau avec votes ; « Acheté » ouvre l\'ajout au catalogue prérempli (plateforme, genre et nombre de joueurs d\'après RAWG).',
+    'Clé API RAWG dans Paramètres avec « Tester la connexion » ; état de la connexion affiché sur la page.',
+    'Références des articles : premier numéro libre proposé automatiquement, format réglable dans Paramètres (PS5 1, PS5 01, PS5-001…).',
+    'Le sous-menu Outils se referme après un clic.']},
   {v:'1.1', date:'2026-12-08', titre:'Fiches en 3D, retours groupés et compagnons 16 bits', items:[
     'Fiche d\'un jeu ou d\'une console : boîtier 3D dessiné par l\'appli (hors ligne), à faire tourner, ouvrir, retourner, avec les proportions du vrai boîtier de chaque plateforme.',
     'Notice de la fiche : état de l\'exemplaire et action principale (louer, rendre, vendre) ; état, genre, joueurs et notes modifiables d\'un clic.',
