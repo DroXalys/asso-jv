@@ -793,6 +793,131 @@ body.nav-top .side .nav{flex:0 1 auto;flex-wrap:nowrap;min-width:0}
   .nav button .ic,body.nav-top .nav button[data-tip]::after,body.nav-top .nav button[data-tip]::before{transition:none!important}
   .nav button:hover .ic{transform:none}
 }
+/* ===== Jaquette 3D : boîtier dessiné par l'appli (rien n'est stocké) ===== */
+.fi-grid{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:stretch;margin-bottom:6px}
+.fi-main{min-width:0;display:flex;flex-direction:column;gap:12px}
+.fi-grid.solo{grid-template-columns:minmax(0,1fr)}
+/* Notice : source unique des informations de l'exemplaire (papier imprimé, couleurs fixes) */
+.nt{position:relative;background:#f7f6f2;color:#15171b;border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column}
+.nt.flash{animation:ntflash 1.3s}
+@keyframes ntflash{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.35)}25%,60%{box-shadow:0 0 0 4px var(--accent),0 8px 24px rgba(0,0,0,.35)}}
+.nt-head{position:relative;min-height:86px;padding:14px 18px 12px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.nt-head.light{color:#14161b}
+.nt-head canvas{position:absolute;inset:0;width:100%;height:100%}
+.nt-head>div{position:relative}
+.nt-plat{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.nt-title{font-size:22px;font-weight:900;line-height:1.1;text-transform:uppercase;text-wrap:balance}
+.nt-bar{height:5px;background:var(--ac)}
+.nt-body{padding:14px 18px 16px;display:grid;gap:14px}
+.nt-st{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;border-radius:8px;
+  background:color-mix(in srgb,var(--st) 12%,#fff);border:1px solid color-mix(in srgb,var(--st) 50%,#fff)}
+.nt-st .st-txt{flex:1 1 220px;min-width:0}
+.nt-st .st-lbl{font-size:18px;font-weight:800;line-height:1.2;color:color-mix(in srgb,var(--st) 72%,#000)}
+.nt-st .st-sub{font-size:14px;color:#3d434d;margin-top:2px}
+.nt-st .st-act{display:flex;gap:8px;flex-wrap:wrap}
+.nt-h{font:800 12px Consolas,"Lucida Console",monospace;letter-spacing:.1em;text-transform:uppercase;color:#4a5260;margin:0 0 7px}
+.nt-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:10px 14px}
+@media (max-width:1100px){.nt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nt-f{min-width:0}
+.nt-f>span{display:block;font:700 11px Consolas,"Lucida Console",monospace;letter-spacing:.06em;text-transform:uppercase;color:#5a6372;margin-bottom:2px}
+.nt-f>b{display:block;font-size:15.5px;overflow-wrap:anywhere}
+.nt-ed{all:unset;box-sizing:border-box;display:inline-block;max-width:100%;cursor:pointer;font-size:15.5px;font-weight:700;color:#15171b;border-bottom:1px dashed #9aa3b2;overflow-wrap:anywhere}
+.nt-ed:hover{border-bottom-color:var(--accent);color:color-mix(in srgb,var(--accent) 60%,#000)}
+.nt-ed:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nt-ed i{font-style:normal;font-size:12px;opacity:.55;margin-left:5px}
+.nt-ed.empty{color:#7a828f;font-weight:600}
+.nt select,.nt textarea{font:inherit;font-size:14px;color:#15171b;background:#fff;border:1px solid #b8bfca;border-radius:6px;padding:4px 6px;width:100%;color-scheme:light}
+.nt-notes .nt-ed{display:block;font-weight:500;white-space:pre-wrap}
+.nt-notes .row{display:flex;gap:6px;margin-top:6px}
+.nt-ck-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.nt-ck{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;cursor:pointer;color:#15171b}
+.nt-ck input{width:18px;height:18px;margin:0;accent-color:#1f8a4c;flex:none}
+.nt-ck.ko{color:#b3261e}
+.nt-hint{font-size:12.5px;color:#5a6372;margin:6px 0 0}
+.nt-foot{display:flex;justify-content:space-between;gap:10px;font:700 11.5px Consolas,"Lucida Console",monospace;color:#5a6372;padding:8px 18px;border-top:1px solid #e2e4e8}
+.fi-more{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+
+.jq-stage{position:relative;height:440px;perspective:1500px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;
+  border-radius:calc(var(--radius) + 2px);border:1px solid var(--line);
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 68%),linear-gradient(180deg,var(--panel2),var(--panel))}
+.jq-stage.grab{cursor:grabbing}
+.jq-stage:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jq-holder{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d;animation:jqfloat 4.5s ease-in-out infinite}
+.jq-floor{position:absolute;left:50%;bottom:7%;width:52%;height:26px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.42),transparent);animation:jqshadow 4.5s ease-in-out infinite}
+@keyframes jqfloat{0%,100%{transform:translateY(-8px)}50%{transform:translateY(6px)}}
+@keyframes jqshadow{0%,100%{opacity:.6;transform:translateX(-50%) scale(.9)}50%{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes jqspin{to{transform:rotate(360deg)}}
+.jq-tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.jq-hint{font-size:12px;text-align:center;margin:8px 0 0}
+/* boîtier : deux coques de demi-épaisseur, la tranche et le couvercle pivotent */
+.jq-box{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d}
+.jq-box.smooth{transition:transform .9s cubic-bezier(.25,.7,.2,1)}
+.jq-box .jf{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.jq-box .jg{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.jq-box .jf canvas{display:block;width:100%;height:100%}
+.jq-box .s-face{width:var(--w);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--w)/-2);border-radius:var(--r)}
+.jq-box .s-half{width:var(--e);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--e)/-2)}
+.jq-box .s-lid{width:var(--w);height:var(--e);margin:calc(var(--e)/-2) 0 0 calc(var(--w)/-2)}
+.jq-box .s-spine{width:var(--d);height:var(--h);margin:calc(var(--h)/-2) 0 0 calc(var(--d)/-2)}
+.jq-box .f-back{transform:translateZ(calc(var(--d)/-2)) rotateY(180deg);filter:brightness(.97)}
+.jq-box .f-tray{transform:translateZ(-1px)}
+.jq-box .f-bright{transform:translateX(calc(var(--w)/2)) translateZ(calc(var(--e)/-2)) rotateY(90deg);filter:brightness(.82)}
+.jq-box .f-btop{transform:translateY(calc(var(--h)/-2)) translateZ(calc(var(--e)/-2)) rotateX(90deg);filter:brightness(1.08)}
+.jq-box .f-bbot{transform:translateY(calc(var(--h)/2)) translateZ(calc(var(--e)/-2)) rotateX(-90deg);filter:brightness(.7)}
+.jq-box .g-hinge{transform:translateX(calc(var(--w)/-2)) translateZ(calc(var(--d)/-2)) rotateY(0deg)}
+.jq-box .f-spine{transform:translateZ(calc(var(--d)/2)) rotateY(-90deg);filter:brightness(.92)}
+.jq-box .f-spin{transform:translateZ(calc(var(--d)/2)) rotateY(90deg)}
+.jq-box .f-bleft{transform:translateX(calc(var(--w)/-2 + .5px)) translateZ(calc(var(--e)/-2)) rotateY(-90deg)}
+.jq-box .f-cleft{transform:translateX(.5px) translateZ(calc(var(--e)/-2)) rotateY(-90deg)}
+.jq-box .g-cover{transform:translateZ(var(--d)) rotateY(0deg)}
+.jq-box.open .g-hinge{transform:translateX(calc(var(--w)/-2)) translateZ(calc(var(--d)/-2)) rotateY(-84deg)}
+.jq-box.open .g-cover{transform:translateZ(var(--d)) rotateY(-82deg)}
+.jq-box .f-out{transform:translateX(calc(var(--w)/2)) translateZ(.5px)}
+.jq-box .f-in{transform:translateX(calc(var(--w)/2)) translateZ(calc(var(--e)*-1)) rotateY(180deg);filter:brightness(.95)}
+.jq-box .f-cright{transform:translateX(var(--w)) translateZ(calc(var(--e)/-2)) rotateY(90deg);filter:brightness(.82)}
+.jq-box .f-ctop{transform:translateX(calc(var(--w)/2)) translateY(calc(var(--h)/-2)) translateZ(calc(var(--e)/-2)) rotateX(90deg);filter:brightness(1.08)}
+.jq-box .f-cbot{transform:translateX(calc(var(--w)/2)) translateY(calc(var(--h)/2)) translateZ(calc(var(--e)/-2)) rotateX(-90deg);filter:brightness(.7)}
+.jq-box .f-out::after,.jq-box .c-front::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(112deg,rgba(255,255,255,.26),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1))}
+.jq-box .f-media{width:var(--mw);height:var(--mh);margin:calc(var(--mh)/-2) 0 0 calc(var(--mw)/-2);overflow:visible;
+  transform:translate(var(--mx),var(--my)) translateZ(.5px);transition:transform 1.1s cubic-bezier(.3,.7,.2,1)}
+.jq-box.open .f-media{transform:translate(var(--mx),var(--my)) translateZ(6px)}
+.jq-box .spin{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.jq-box .f-media.disc .spin{border-radius:50%}
+.jq-box.open .f-media.disc .spin{animation:jqspin 9s linear infinite}
+/* livret, usure et support absent (liste de contrôle de la notice) */
+.jq-box .f-book{width:var(--bw);height:var(--bh);margin:calc(var(--bh)/-2) 0 0 calc(var(--bw)/-2);border-radius:2px;
+  transform:translateX(var(--bx)) translateZ(calc(var(--e)*-1 - 1px)) rotateY(180deg);transition:transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .8s .25s}
+.jq-box.k-notice .f-book{transform:translateX(var(--bx)) translateZ(calc(var(--e)*-1 - 140px)) rotateY(180deg) rotateZ(-18deg) scale(.55);opacity:0}
+.jq-box .spin{position:relative}
+.jq-box .wear{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;pointer-events:none}
+.jq-box.k-raye .w-raye,.jq-box.k-contacts .w-contacts,.jq-box.k-boitier .w-boitier,.jq-box.k-etiquette .w-etiquette{opacity:1}
+.jq-box .shock{width:100%;height:100%}
+.jq-box.shock-disc .shock,.jq-stage.shock .jq-holder{animation:jqshock .6s cubic-bezier(.3,.6,.3,1)}
+@keyframes jqshock{0%,100%{transform:none;filter:none}8%{transform:translate(-5px,3px) scale(.93) rotate(-2deg);filter:brightness(1.9)}
+  22%{transform:translate(6px,-3px) scale(1.05) rotate(1.5deg);filter:brightness(1.3)}38%{transform:translate(-4px,2px) scale(.98) rotate(-1deg);filter:none}
+  55%{transform:translate(3px,-1px) scale(1.01)}75%{transform:translate(-1px,0)}}
+.jq-box .f-tab{width:var(--tw);height:var(--th);margin:calc(var(--th)/-2) 0 0 calc(var(--tw)/-2);overflow:visible;
+  transform:translateX(var(--tx)) translateY(var(--ty)) translateZ(calc(var(--e)*-1 - 2.5px)) rotateY(180deg);filter:drop-shadow(1.5px 1.5px 1.5px rgba(0,0,0,.55))}
+.jq-box .f-media{transition:transform 1.1s cubic-bezier(.3,.7,.2,1),opacity .8s .3s}
+.jq-box.k-support .f-media{transform:translate(var(--mx),var(--my)) translateZ(180px) rotateX(40deg) rotateZ(220deg) scale(.5);opacity:0}
+/* cartouche : un seul bloc */
+.jq-box .c-front{transform:translateZ(calc(var(--d)/2));border-radius:var(--r)}
+.jq-box .c-back{transform:translateZ(calc(var(--d)/-2)) rotateY(180deg);border-radius:var(--r)}
+.jq-box .c-left{transform:translateX(calc(var(--w)/-2)) rotateY(-90deg);filter:brightness(.9)}
+.jq-box .c-right{transform:translateX(calc(var(--w)/2)) rotateY(90deg);filter:brightness(.82)}
+.jq-box .c-top{transform:translateY(calc(var(--h)/-2)) rotateX(90deg);filter:brightness(1.08)}
+.jq-box .c-bot{transform:translateY(calc(var(--h)/2)) rotateX(-90deg);filter:brightness(.7)}
+.jq-box .s-cartlid{width:var(--w);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--w)/-2)}
+.jq-photo{position:relative;aspect-ratio:4/3;max-width:100%;border-radius:calc(var(--radius) + 2px);overflow:hidden;border:1px solid var(--line);background:var(--panel2)}
+.jq-photo img,.jq-photo canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:860px){.fi-grid{grid-template-columns:1fr}.jq-stage{height:400px}}
+@media (prefers-reduced-motion:reduce){.jq-holder,.jq-floor,.jq-stage.shock .jq-holder,.jq-box.shock-disc .shock{animation:none}.jq-box.smooth,.jq-box .jg,.jq-box .f-media,.jq-box .f-book,.jq-box .wear{transition:none}.jq-box.open .f-media.disc .spin{animation:none}}
+.cv-edit{display:flex;gap:14px;align-items:center;margin:10px 0;padding:10px;border:1px dashed var(--line);border-radius:var(--radius)}
+.cv-edit.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.cv-prev{width:64px;height:84px;flex:none;border-radius:6px;background:var(--panel2) center/cover no-repeat;border:1px solid var(--line);display:grid;place-items:center;font-size:26px}
+.cv-btns{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:13px}
 </style>
 </head>
 <body>
@@ -839,11 +964,11 @@ const MODES = ['Espèces','Chèque','Carte bancaire','Virement','Autre'];
 const ETATS = ['Neuf','Très bon','Bon','Usé','Abîmé','Hors service'];
 const CATS_DEP = ['Achat de jeux / consoles','Matériel & accessoires','Abonnements & licences','Fournitures','Événements & tournois','Frais bancaires & assurance','Remboursement','Autre dépense'];
 const CATS_REC = ['Don','Subvention','Événement / buvette','Autre recette'];
-const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','Xbox Series','Xbox One','Xbox 360','PC','3DS','DS','Rétro'];
+const PLATEFORMES = ['PS5','PS4','PS3','Switch 2','Switch','Wii U','Wii','GameCube','Xbox Series','Xbox One','Xbox 360','PC','3DS','DS','Rétro'];
 
 function defaultDb(){
   return {version:2,
-    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
+    settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',logoMode:'auto',logoPreset:'manette',logoImg:''},
     membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
 }
@@ -874,6 +999,12 @@ function normalizeDb(d){
   d.journal = (Array.isArray(d.journal)?d.journal:[]).filter(e=>e && !/^Données mises à jour depuis un autre navigateur/.test(e.txt||''));   // message de synchronisation, pas une action
   d.compta = d.compta||[]; if(!Array.isArray(d.settings.benevoles)) d.settings.benevoles=[];
   if(!Array.isArray(d.bureau)) d.bureau = defaultBureau();
+  // Anciennes jaquettes (image importée, illustration Wikipédia, boîte GameTDB) : les jeux sont désormais dessinés par l'appli,
+  // seules les consoles gardent leur photo. On libère la place dans la base.
+  const OLD_JQ=['art','artColor','artSrc','artTry','coverOff','gtdb','gtdbTitle','gtdbOff','gtdbTry'];
+  d.items.forEach(it=>{ const k=OLD_JQ.concat(it.type==='jeu'?['cover','coverAR','coverColor']:[]).filter(x=>x in it);
+    if(k.length){ k.forEach(x=>delete it[x]); migratedFlag = true; } });
+  if('jaquettesEnLigne' in d.settings){ delete d.settings.jaquettesEnLigne; migratedFlag = true; }
   if((d.version||1) < 2){
     migratedFlag = true;
     // Membres : n° de carte = simple numéro, badge ajouté, pseudo déplacé dans les notes
@@ -2196,12 +2327,25 @@ function formItem(id, type, dest0){
       <label>État<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label>
       <label>Date d'acquisition<input type="date" name="dateAchat" value="${esc(it?.dateAchat)}"></label>
       <label>Valeur (€)<input type="number" step="0.01" min="0" name="valeur" value="${esc(it?.valeur)}"></label>
+      <label class="jeu-only" style="${type==='console'?'display:none':''}">Genre <span class="muted">(facultatif)</span><select name="genre"><option value="">—</option>${Object.entries(JQ_GENRES).map(([k,v])=>`<option value="${k}" ${it?.genre===k?'selected':''}>${v}</option>`).join('')}</select></label>
+      <label class="jeu-only" style="${type==='console'?'display:none':''}">Joueurs <span class="muted">(facultatif)</span><select name="joueurs"><option value="">—</option>${JQ_JOUEURS.map(j=>`<option ${it?.joueurs===j?'selected':''}>${j}</option>`).join('')}</select></label>
     </div>
+    <div class="cv-edit" id="cvdrop" style="${type==='console'?'':'display:none'}"><div class="cv-prev" id="cvprev"></div><div class="cv-btns"><b>Photo de la console</b><span class="muted">Affichée sur la fiche (réduite à 440 px). Choisissez un fichier, glissez-le ici, ou collez une image copiée (Ctrl+V).</span><div><button type="button" class="btn sm" onclick="$('#cvfile').click()">📷 Choisir une image…</button> <button type="button" class="btn sm" id="cvx">Retirer</button></div><input type="file" id="cvfile" accept="image/*" style="display:none"></div></div>
     <label><span id="lnotes">${type==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'}</span><textarea name="notes" rows="2">${esc(it?.notes)}</textarea></label>
     <datalist id="plats">${PLATEFORMES.map(p=>`<option value="${p}">`).join('')}</datalist>
     <div class="actions">${cancelBtn}<button class="btn primary">Enregistrer</button></div></form>`);
+  let cov = it && it.cover ? {cover:it.cover, coverAR:it.coverAR, coverColor:it.coverColor} : null;
+  const showCov = () => { const pv=$('#cvprev'); pv.style.backgroundImage = cov ? `url('${cov.cover}')` : ''; pv.textContent = cov ? '' : icon(type); $('#cvx').style.display = cov ? '' : 'none'; };
+  const setCov = f => readCover(f, c => { cov=c; showCov(); });
+  $('#cvfile').onchange = e => setCov(e.target.files[0]);
+  let covRemoved=false; $('#cvx').onclick = () => { cov=null; covRemoved=true; showCov(); };
+  $('#f').addEventListener('paste', e => { const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type)); if(f){ e.preventDefault(); setCov(f); } });
+  const dz=$('#cvdrop'); ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.add('over'); })); ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{ e.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', e => setCov(e.dataTransfer.files[0]));
+  document.querySelectorAll('#f input[name=type]').forEach(r=>r.addEventListener('change',showCov));
+  showCov();
   const sugg = () => { if(!it && !idTouched) $('#iid').value = suggestItemId(type, $('#iplat').value); };
-  const setType = t => { type=t; if($('#destbox')) $('#destbox').style.display = t==='console'?'none':''; $('#lnom').textContent=t==='console'?'Nom de la console':'Titre du jeu'; $('#lplat').textContent=t==='console'?'Modèle / fabricant':'Plateforme (console du jeu)'; $('#lnotes').textContent=t==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'; sugg(); };
+  const setType = t => { type=t; if($('#destbox')) $('#destbox').style.display = t==='console'?'none':''; $('#lnom').textContent=t==='console'?'Nom de la console':'Titre du jeu'; $('#lplat').textContent=t==='console'?'Modèle / fabricant':'Plateforme (console du jeu)'; $('#lnotes').textContent=t==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'; document.querySelectorAll('#f .jeu-only').forEach(x=>x.style.display=t==='console'?'none':''); $('#cvdrop').style.display=t==='console'?'':'none'; sugg(); };
   document.querySelectorAll('#f input[name=type]').forEach(r=>r.onchange=()=>setType(r.value));
   document.querySelectorAll('#f input[name=dest]').forEach(r=>r.onchange=()=>{ $('#pvbox').style.display = r.value==='vente'?'':'none'; });
   $('#iplat').addEventListener('input', sugg);
@@ -2209,6 +2353,8 @@ function formItem(id, type, dest0){
   $('#f').onsubmit = e => {
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     const fields={nom:d.nom.trim(), plateforme:d.plateforme.trim(), etat:d.etat, dateAchat:d.dateAchat, valeur:d.valeur===''?'':num(d.valeur), notes:d.notes.trim()};
+    if(type==='jeu'){ fields.genre=d.genre||''; fields.joueurs=d.joueurs||''; }
+    const photo = type==='console' ? cov : null;   // jeux : boîtier dessiné, aucune image stockée
     const dup = db.items.find(x=>x!==it && !x.archive && x.type===type && norm(x.nom)===norm(fields.nom) && norm(x.plateforme)===norm(fields.plateforme));
     if(dup) return toast(`« ${dup.nom} » (${dup.plateforme||'—'}) existe déjà (réf. ${dup.id}) : un seul exemplaire par article`, true);
     const vente = canDest && type==='jeu' && d.dest==='vente';
@@ -2216,11 +2362,13 @@ function formItem(id, type, dest0){
     if(it){
       if(vente && locActive(it.id)) return toast('Ce jeu est actuellement loué : attendez son retour avant de le mettre en vente', true);
       Object.assign(it, fields);
+      if(photo) Object.assign(it, photo); else { delete it.cover; delete it.coverColor; delete it.coverAR; }
+      ['art','artColor','artSrc','artTry','coverOff','gtdb','gtdbTitle','gtdbOff','gtdbTry'].forEach(k=>delete it[k]);
       if(canDest && type==='jeu'){ it.aVendre = vente; if(pv!=null) it.prixVente=pv; else delete it.prixVente; }
       save(); toast('Article modifié'); return finish(); }
     const nid=cleanItemId(d.id); if(!nid) return toast('Référence invalide', true);
     if(db.items.some(x=>norm(x.id)===norm(nid))) return toast(`La référence « ${nid} » est déjà utilisée`, true);
-    const ni=Object.assign({id:nid, type, archive:false}, fields); if(vente){ ni.aVendre=true; if(pv!=null) ni.prixVente=pv; }
+    const ni=Object.assign({id:nid, type, archive:false}, fields); if(photo) Object.assign(ni, photo); if(vente){ ni.aVendre=true; if(pv!=null) ni.prixVente=pv; }
     db.items.push(ni); save(); toast(`${typeLabel(type)} ajouté(e) ${vente?'à la vente':'à la location'} : ${fields.nom} (${nid})`,false,'item');
     finish();
   };
@@ -2231,29 +2379,756 @@ function ficheItem(id){
   const locs=db.locations.filter(l=>l.itemId===id).sort((a,b)=>b.debut.localeCompare(a.debut));
   const l=locActive(id);
   const total=locs.reduce((a,x)=>a+verse(x),0);
-  openModal(`${icon(it.type)} ${esc(it.nom)} <span class="muted">· ${esc(it.id)}</span>`, `
-    <div class="fiche">
-      <div><span>Type</span>${typeLabel(it.type)}</div><div><span>Disponibilité</span>${it.vendu?badge('Vendu le '+fd((vente(it.vendu)||{}).date)+' · '+acheteur(vente(it.vendu)||{}),'violet'):it.archive?badge('Retiré du catalogue','grey'):it.aVendre?badge('À vendre · '+eur(prixVente(it)),'violet'):l?badge('Loué à '+nomM(membre(l.membreId))+' jusqu\'au '+fd(l.finPrevue), statutLoc(l)==='retard'?'red':'orange'):badge('Disponible','green')}</div>
-      <div><span>${it.type==='console'?'Modèle':'Plateforme'}</span>${esc(it.plateforme)||'—'}</div><div><span>État</span>${esc(it.etat)||'—'}</div>
-      <div><span>Référence</span>${esc(it.id)}</div><div><span>Acquis le</span>${fd(it.dateAchat)}</div>
-      <div><span>Valeur</span>${it.valeur!==''&&it.valeur!=null?eur(it.valeur):'—'}</div><div><span>Locations</span>${locs.length} · ${eur(total)} encaissés</div>
-      ${it.notes?`<div style="grid-column:1/-1"><span>Notes</span>${esc(it.notes)}</div>`:''}
-    </div>
-    <div class="actions-left">
-      ${louable(it)?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');formLocation(null,null,'${esc(id)}')">Louer</button>`:''}
-      ${vendable(it)?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');formVente(null,null,'${esc(id)}')">🏷️ Vendre (${eur(prixVente(it))})</button><button class="btn" onclick="toggleVente('${esc(id)}',false,true)">↩ Remettre en location</button><button class="btn" onclick="currentFiche=()=>ficheItem('${esc(id)}');prixItem('${esc(id)}')">Prix de vente</button>`:''}
-      ${it.type==='jeu'&&!it.vendu&&!it.archive&&!l&&!it.aVendre?`<button class="btn" onclick="toggleVente('${esc(id)}',true,true)">🏷️ Mettre en vente</button>`:''}
-      ${l?`<button class="btn primary" onclick="currentFiche=()=>ficheItem('${esc(id)}');retourLoc('${l.id}')">Enregistrer le retour</button>`:''}
-      <button class="btn" onclick="currentFiche=()=>ficheItem('${esc(id)}');formItem('${esc(id)}')">Modifier</button>
-      ${it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${esc(id)}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${esc(id)}',true)">Retirer du catalogue</button>`}
-      ${!locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${esc(id)}')">Supprimer</button>`:''}
-    </div>
+  const E=esc(id), keep=`currentFiche=()=>ficheItem('${E}');`, jeu=it.type==='jeu', vt=it.vendu&&vente(it.vendu);
+  // 1. état du jeu, en clair, avec l'action principale à côté
+  let st;
+  if(it.vendu) st={c:'accent', t:'Vendu', s:vt?`Le ${fd(vt.date)} à ${esc(acheteur(vt))}`:''};
+  else if(it.archive) st={c:'muted', t:'Retiré du catalogue', s:'N\'est plus proposé à la location.'};
+  else if(it.aVendre) st={c:'accent', t:'À vendre · '+eur(prixVente(it)), s:'Mis en vente : il n\'est plus proposé à la location.'};
+  else if(l){ const nj=Math.round((new Date(today())-new Date(l.finPrevue))/864e5), r=statutLoc(l)==='retard';
+    st={c:r?'red':'orange', t:r?`En retard de ${nj} jour${nj>1?'s':''}`:'En location', s:`Loué à <b>${esc(nomM(membre(l.membreId)))}</b> depuis le ${fd(l.debut)} · retour prévu le ${fd(l.finPrevue)}`}; }
+  else { const last=locs[0]; st={c:'green', t:'Disponible', s:last?`Dernière location : ${esc(nomM(membre(last.membreId)))}, du ${fd(last.debut)}${typeof last.retour==='string'?' au '+fd(last.retour):''}`:'Jamais loué'}; }
+  const main=[
+    louable(it)?`<button class="btn primary" onclick="${keep}formLocation(null,null,'${E}')">Louer</button>`:'',
+    l?`<button class="btn primary" onclick="${keep}retourLoc('${l.id}')">Enregistrer le retour</button>`:'',
+    vendable(it)?`<button class="btn primary" onclick="${keep}formVente(null,null,'${E}')">🏷️ Vendre (${eur(prixVente(it))})</button>`:''].join('');
+  // 2. la notice : source unique des informations ; état, genre, joueurs et notes se modifient d'un clic
+  const P=JQ_PLATS[jeu?jqKey(it.plateforme):jqKey(it.nom+' '+it.plateforme)]||JQ_PLATS.autre;
+  const fields=[[jeu?'Plateforme':'Modèle',`<b>${esc(it.plateforme)||'—'}</b>`],['Référence',`<b>${E}</b>`],['État','etat'],
+    jeu?['Genre','genre']:null, jeu?['Joueurs','joueurs']:null,
+    ['Acquis le',`<b>${fd(it.dateAchat)}</b>`],['Valeur',`<b>${it.valeur!==''&&it.valeur!=null?eur(it.valeur):'—'}</b>`],['Locations',`<b>${locs.length} · ${eur(total)}</b>`]].filter(Boolean);
+  const ck=jqChecks(it);
+  // 3. actions secondaires, « Supprimer » à l'écart
+  const more=[
+    `<button class="btn" onclick="${keep}formItem('${E}')">✏️ Modifier</button>`,
+    jeu&&!it.vendu&&!it.archive&&!l&&!it.aVendre?`<button class="btn" onclick="toggleVente('${E}',true,true)">🏷️ Mettre en vente</button>`:'',
+    vendable(it)?`<button class="btn" onclick="toggleVente('${E}',false,true)">↩ Remettre en location</button><button class="btn" onclick="${keep}prixItem('${E}')">Prix de vente</button>`:'',
+    it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${E}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${E}',true)">Retirer du catalogue</button>`,
+    !locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${E}')">Supprimer</button>`:''].join('');
+  const vis=viewer3d(it);
+  openModal(`${icon(it.type)} ${esc(it.nom)} <span class="muted">· ${E}</span>`, `
+    <div class="fi-grid${vis?'':' solo'}">${vis?`<div class="fi-3d">${vis}</div>`:''}<div class="fi-main">
+      <article class="nt" id="ntc" style="--ac:${P.accent}">
+        <header class="nt-head${P.light?' light':''}" id="nth"><canvas></canvas><div><div class="nt-plat">${esc(it.plateforme||P.long||typeLabel(it.type))}</div><div class="nt-title">${esc(it.nom)}</div></div></header>
+        <div class="nt-bar"></div>
+        <div class="nt-body">
+          <div class="nt-st" style="--st:var(--${st.c})">
+            <div class="st-txt"><div class="st-lbl">${st.t}</div>${st.s?`<div class="st-sub">${st.s}</div>`:''}</div>
+            ${main?`<div class="st-act">${main}</div>`:''}
+          </div>
+          <div class="nt-grid" style="--cols:${fields.length%4===0?4:3}">${fields.map(([k,v])=>/^</.test(v)?`<div class="nt-f"><span>${k}</span>${v}</div>`:`<div class="nt-f" id="ntf-${v}">${ntField(it,v)}</div>`).join('')}</div>
+          <div class="nt-f nt-notes" id="ntf-notes">${ntField(it,'notes')}</div>
+          <div><p class="nt-h">Contrôle de l'exemplaire</p>
+            <div class="nt-ck-list">${ck.map(c=>`<label class="nt-ck${c.ok?'':' ko'}"><input type="checkbox" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
+            <p class="nt-hint">Décochez ce qui manque ou est abîmé${jeu&&db.settings.jaquette3d!==false?' : le boîtier se met à jour':''}. La liste est reprise à l'enregistrement du retour.</p></div>
+        </div>
+        <footer class="nt-foot"><span>${esc(jqClub())}</span><span>Réf. ${E}</span></footer>
+      </article>
+      <div class="fi-more">${more}</div>
+    </div></div>
     ${it.vendu&&vente(it.vendu)?`<h3>Vente</h3>${tableVentes([vente(it.vendu)],'',{})}`:''}
     <h3>Historique des locations (${locs.length})</h3>${tableLocs(locs,'Jamais loué.',true)}
   `, true);
-  currentFiche=null;
+  currentFiche=null; init3d(it); ntInit(it,P);
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheItem(id); },true));
 }
+/* ---------- notice : champs modifiables d'un clic et liste de contrôle ---------- */
+const NT_LBL={etat:'État', genre:'Genre', joueurs:'Joueurs', notes:'Notes'};
+function ntText(it,f){ return f==='genre' ? (it.genre?JQ_GENRES[it.genre]||it.genre:'') : (it[f]||''); }
+function ntField(it,f){
+  const v=ntText(it,f), lbl=f==='notes'&&it.type==='console'?'Contenu, accessoires, notes':NT_LBL[f];
+  return `<span>${lbl}</span><button type="button" class="nt-ed${v?'':' empty'}" data-f="${f}" title="Cliquer pour modifier">${v?esc(v):f==='notes'?'Ajouter une note…':'À compléter'}<i>✎</i></button>`;
+}
+function ntEdit(it,b){
+  const f=b.dataset.f, box=$('#ntf-'+f), back=()=>{ box.innerHTML=ntField(it,f); };
+  const commit=v=>{
+    if((it[f]||'')===v) return back();
+    if(v) it[f]=v; else delete it[f];
+    save(); toast(`${it.nom} (${it.id}) · ${NT_LBL[f]} : ${ntText(it,f)||'—'}`); back();
+    if(f==='genre'||f==='joueurs'){ if(window.__jq && __jq.it===it) __jq.rebuild(); }
+  };
+  const esc1=e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); back(); } };
+  if(f==='notes'){
+    box.innerHTML=`<span>${box.querySelector('span').textContent}</span><textarea rows="3">${esc(it.notes||'')}</textarea><div class="row"><button type="button" class="btn sm primary">Enregistrer</button><button type="button" class="btn sm">Annuler</button></div>`;
+    const ta=box.querySelector('textarea'), [ok,ko]=box.querySelectorAll('button');
+    ta.focus(); ok.onclick=()=>commit(ta.value.trim()); ko.onclick=back;
+    ta.onkeydown=e=>{ esc1(e); if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) commit(ta.value.trim()); };
+    return;
+  }
+  const list = f==='etat' ? ETATS.map(x=>[x,x]) : [['','—']].concat(f==='genre'?Object.entries(JQ_GENRES):JQ_JOUEURS.map(x=>[x,x]));
+  box.innerHTML=`<span>${NT_LBL[f]}</span><select>${list.map(([v,t])=>`<option value="${esc(v)}" ${(it[f]||'')===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  const sel=box.querySelector('select'); let done=false;
+  sel.focus(); sel.onchange=()=>{ done=true; commit(sel.value); }; sel.onblur=()=>{ if(!done) back(); }; sel.onkeydown=esc1;
+}
+function ntInit(it,P){
+  const nt=$('#ntc'); if(!nt) return;
+  const head=$('#nth'), cv=head.querySelector('canvas'), r=head.getBoundingClientRect(), sc=Math.max(2,window.devicePixelRatio||1);
+  cv.width=Math.max(2,Math.round(r.width*sc)); cv.height=Math.max(2,Math.round(r.height*sc));
+  const c=cv.getContext('2d'); jqDesign(c,cv.width,cv.height,{plat:it.type==='jeu'?jqKey(it.plateforme):jqKey(it.nom+' '+it.plateforme)});
+  if(!P.light){ const gr=c.createLinearGradient(0,0,0,cv.height); gr.addColorStop(0,'rgba(0,0,0,.05)'); gr.addColorStop(1,'rgba(0,0,0,.55)'); c.fillStyle=gr; c.fillRect(0,0,cv.width,cv.height); }
+  nt.addEventListener('click',e=>{ const b=e.target.closest('.nt-ed'); if(b) ntEdit(it,b); });
+  nt.querySelectorAll('.nt-ck input').forEach(inp=>inp.onchange=async()=>{
+    const k=inp.dataset.k, ok=inp.checked, c=jqChecks(it).find(x=>x.k===k);
+    // réactiver une case = déclarer le défaut corrigé : on demande confirmation (la case reste décochée en attendant)
+    if(ok){ inp.checked=false;
+      const oui=await confirmBox({titre:'🔍 Réactiver une case de contrôle',
+        html:`<p>Réactiver <b>« ${esc(c.t)} »</b> pour <b>${esc(it.nom)}</b> <span class="muted">(${esc(it.id)})</span> ?</p>
+          <p>Êtes-vous sûr que le défaut <b>« ${esc(c.d)} »</b> a bien été corrigé (élément retrouvé, réparé ou remplacé) ?</p>`,
+        ok:'✔ Oui, le défaut est corrigé'});
+      if(!oui || !document.body.contains(inp)) return;
+      inp.checked=true; }
+    jqSetCheck(it,k,ok); inp.closest('.nt-ck').classList.toggle('ko',!ok); save();
+    toast(`${it.nom} (${it.id}) · contrôle : ${ok?c.t.toLowerCase():c.d}`);
+    if(window.__jq && __jq.it===it) __jq.set(k,ok);
+  });
+}
+/* ================= Jaquette 3D (fiche d'un jeu) : boîtier dessiné par l'appli =================
+   Rien n'est stocké : le boîtier est dessiné à l'affichage à partir du titre, de la plateforme, du genre et du nombre de joueurs.
+   Chaque plateforme a son fond commun et les proportions de son vrai boîtier (en mm). Le dos reprend la fiche du jeu,
+   l'intérieur du couvercle la liste de contrôle au retour. Les consoles affichent la photo de l'exemplaire du club. */
+const JQ_GENRES = {course:'Course', combat:'Combat', plateforme:'Plateforme', rpg:'Jeu de rôle', sport:'Sport', tir:'Tir', aventure:'Aventure', reflexion:'Réflexion', party:'Party game', simulation:'Simulation', strategie:'Stratégie', musique:'Musique / danse'};
+const JQ_JOUEURS = ['1 joueur','1 à 2 joueurs','1 à 4 joueurs','1 à 8 joueurs','2 joueurs et plus'];
+const JQ_DISP = "'Segoe UI','Arial Black',Arial,sans-serif", JQ_MONO = "Consolas,'Lucida Console',monospace", JQ_BODY = "'Segoe UI',Arial,sans-serif";
+const JQ_PLATS = {
+  switch: {long:'Nintendo Switch', type:'case', w:105,h:170,d:11, plastic:'#c4001a', edge:'#e0001f', inner:'#a30015', light:false, accent:'#ffd400', media:'card-switch', band:{bg:'#e60012',fg:'#ffffff',label:'NINTENDO SWITCH',pos:'top',size:.075}},
+  switch2:{long:'Nintendo Switch 2', type:'case', w:105,h:170,d:11, plastic:'#b80018', edge:'#d6001d', inner:'#960013', light:false, accent:'#00c3e3', media:'card-switch', band:{bg:'#d4001a',fg:'#ffffff',label:'NINTENDO SWITCH 2',pos:'top',size:.075}},
+  ps2:    {long:'PlayStation 2', type:'case', w:135,h:190,d:14, plastic:'#121214', edge:'#25252a', inner:'#1b1b1f', light:false, accent:'#3d7bff', media:'disc', band:{bg:'#0c0c0f',fg:'#d8dce6',label:'PlayStation 2',pos:'left',size:.1}},
+  ps3:    {long:'PlayStation 3', type:'case', w:135,h:170,d:14, plastic:'#1d2a3f', edge:'#2b3b57', inner:'#18243a', light:false, accent:'#b9c6dc', media:'disc', band:{bg:'#0b0c10',fg:'#ffffff',label:'PS3',pos:'top',size:.07}},
+  ps4:    {long:'PlayStation 4', type:'case', w:135,h:170,d:14, plastic:'#0d2a5c', edge:'#1a4183', inner:'#0b2552', light:false, accent:'#5cc8ff', media:'disc', band:{bg:'#0a3d91',fg:'#ffffff',label:'PS4',pos:'top',size:.07}},
+  ps5:    {long:'PlayStation 5', type:'case', w:135,h:170,d:14, plastic:'#e7e9ee', edge:'#f8f9fb', inner:'#d8dbe2', light:true, accent:'#0070d1', media:'disc', band:{bg:'#ffffff',fg:'#111318',label:'PS5',pos:'top',size:.07}},
+  x360:   {long:'Xbox 360', type:'case', w:135,h:190,d:14, plastic:'#3d8c21', edge:'#55ad33', inner:'#33771b', light:false, accent:'#c6f27a', media:'disc', band:{bg:'#e9ece6',fg:'#2f7f1c',label:'XBOX 360',pos:'top',size:.07}},
+  xone:   {long:'Xbox One', type:'case', w:135,h:190,d:14, plastic:'#2f7d20', edge:'#44992f', inner:'#286b1b', light:false, accent:'#9bf00b', media:'disc', band:{bg:'#107c10',fg:'#ffffff',label:'XBOX ONE',pos:'top',size:.07}},
+  xseries:{long:'Xbox Series', type:'case', w:135,h:190,d:14, plastic:'#2f7d20', edge:'#44992f', inner:'#286b1b', light:false, accent:'#2bd82b', media:'disc', band:{bg:'#0b0b0b',fg:'#ffffff',label:'XBOX SERIES',pos:'top',size:.07}},
+  wii:    {long:'Wii', type:'case', w:135,h:190,d:14, plastic:'#eef0f3', edge:'#fcfdfe', inner:'#e0e3e8', light:true, accent:'#1fb2e8', media:'disc', band:{bg:'#ffffff',fg:'#8b919c',label:'Wii',pos:'top',size:.07}},
+  wiiu:   {long:'Wii U', type:'case', w:135,h:190,d:14, plastic:'#1a8fd0', edge:'#36a5e0', inner:'#167bb3', light:true, accent:'#009ac7', media:'disc', band:{bg:'#009ac7',fg:'#ffffff',label:'Wii U',pos:'top',size:.07}},
+  gc:     {long:'GameCube', type:'case', w:135,h:190,d:14, plastic:'#161618', edge:'#26262b', inner:'#1d1d21', light:false, accent:'#c2b3ff', media:'minidisc', band:{bg:'#3d2f7a',fg:'#ffffff',label:'GAMECUBE',pos:'top',size:.07}},
+  ds:     {long:'Nintendo DS', type:'case', w:125,h:137,d:14, plastic:'#d9dbe0', edge:'#eef0f3', inner:'#cbced5', light:true, accent:'#e0342b', media:'card-ds', band:{bg:'#f7f7f7',fg:'#4a4f58',label:'NINTENDO DS',pos:'top',size:.08}},
+  '3ds':  {long:'Nintendo 3DS', type:'case', w:125,h:137,d:14, plastic:'#e6e7ea', edge:'#f5f6f8', inner:'#d6d8dd', light:true, accent:'#cf0a2c', media:'card-ds', band:{bg:'#cf0a2c',fg:'#ffffff',label:'NINTENDO 3DS',pos:'top',size:.08}},
+  gb:     {long:'Game Boy', type:'cart', w:57,h:65,d:8, plastic:'#b3b1ab', edge:'#a3a19b', inner:'#a3a19b', light:true, accent:'#306230', media:null, band:{bg:'#2a2c33',fg:'#ffffff',label:'GAME BOY',pos:'top',size:0}},
+  retro:  {long:'Rétro', type:'cart', w:57,h:65,d:8, plastic:'#4a4d55', edge:'#3c3f46', inner:'#3c3f46', light:false, accent:'#ffcc00', media:null, band:{bg:'#1a1033',fg:'#ffcc00',label:'RÉTRO',pos:'top',size:0}},
+  pc:     {long:'PC', type:'case', w:135,h:190,d:14, plastic:'#1a1b1e', edge:'#2a2b30', inner:'#202126', light:false, accent:'#39d0ff', media:'disc', band:{bg:'#202226',fg:'#ffffff',label:'PC',pos:'top',size:.07}},
+  autre:  {long:'', type:'case', w:135,h:190,d:14, plastic:'#23262c', edge:'#33373f', inner:'#1f2227', light:false, accent:'#ff9f1c', media:'disc', band:{bg:'#15171b',fg:'#ffffff',label:'',pos:'top',size:.07}},
+};
+const JQ_MEDIA = {'disc':{w:120,h:120,dx:3.5,dy:0}, 'minidisc':{w:80,h:80,dx:3.5,dy:0}, 'card-switch':{w:21,h:31,dx:3.5,dy:-47.5}, 'card-ds':{w:35,h:33,dx:3.5,dy:0}};
+const JQ_HINGE=7, JQ_RIM=1.4;   // charnière et rebord plastique, en mm
+/* Plateforme saisie librement -> type de boîtier */
+function jqKey(plat){
+  const p=' '+norm(plat).replace(/[^a-z0-9]+/g,' ')+' ';
+  const T=[[/ switch ?2 /,'switch2'],[/ switch /,'switch'],[/ (ps5|playstation ?5) /,'ps5'],[/ (ps4|playstation ?4) /,'ps4'],[/ (ps3|playstation ?3) /,'ps3'],
+    [/ (ps2|playstation ?2|ps1|psx|playstation ?1?) /,'ps2'],[/ wii ?u /,'wiiu'],[/ wii /,'wii'],[/ (gamecube|game cube|ngc|gc) /,'gc'],[/ (xbox )?series /,'xseries'],
+    [/ xbox ?one /,'xone'],[/ (xbox ?)?360 /,'x360'],[/ xbox /,'x360'],[/ 3ds /,'3ds'],[/ (n?ds|ds lite|dsi) /,'ds'],[/ (game ?boy|gba|gbc|gb) /,'gb'],
+    [/ (pc|windows|steam|mac) /,'pc'],[/ (retro|nes|snes|super nintendo|n64|nintendo 64|mega ?drive|master ?system|megadrive|neo ?geo|atari) /,'retro']];
+  for(const [re,k] of T) if(re.test(p)) return k;
+  return 'autre';
+}
+
+/* Liste de contrôle de l'exemplaire : [clé, libellé (case cochée = tout va bien), défaut constaté].
+   L'article ne garde que les défauts : it.controle = {raye:false, ...}. Le boîtier 3D reflète ces défauts. */
+const JQ_CHECKS = {
+  disc:   [['support','Disque présent','disque absent'],['raye','Disque sans rayure','disque rayé'],['notice','Notice présente','notice manquante'],['boitier','Boîtier intact','boîtier abîmé']],
+  card:   [['support','Carte présente','carte absente'],['contacts','Contacts propres','contacts sales'],['boitier','Boîtier intact','boîtier abîmé']],
+  cart:   [['etiquette','Étiquette intacte','étiquette abîmée'],['contacts','Contacts propres','contacts sales']],
+  console:[['manettes','Manettes présentes','manette(s) manquante(s)'],['cables','Câbles et alimentation','câble(s) manquant(s)'],['console','Console intacte','console abîmée']],
+};
+function jqKind(it){
+  if(it.type==='console') return 'console';
+  const P=JQ_PLATS[jqKey(it.plateforme)]||JQ_PLATS.autre;
+  return P.type==='cart'?'cart':(P.media==='disc'||P.media==='minidisc')?'disc':'card';
+}
+const jqChecks = it => JQ_CHECKS[jqKind(it)].map(([k,t,d])=>({k,t,d,ok:!(it.controle&&it.controle[k]===false)}));
+function jqSetCheck(it,k,ok){
+  it.controle=it.controle||{};
+  if(ok) delete it.controle[k]; else it.controle[k]=false;
+  if(!Object.keys(it.controle).length) delete it.controle;
+}
+
+/* ---------- utilitaires de dessin ---------- */
+function jqHash(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function jqRng(s){ let a=jqHash(s); return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function jqRR(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function jqFont(c,weight,size,fam=JQ_DISP){ c.font=`${weight} ${Math.max(1,size)}px ${fam}`; }
+function jqWrap(c,text,maxW){
+  const words=text.split(/\s+/).filter(Boolean), lines=[]; let cur='';
+  for(const w of words){ const t=cur?cur+' '+w:w; if(!cur||c.measureText(t).width<=maxW) cur=t; else { lines.push(cur); cur=w; } }
+  if(cur) lines.push(cur); return lines;
+}
+function jqFit(c,text,maxW,maxH,maxLines,start,min,weight=900){
+  for(let s=start;s>=min;s-=Math.max(1,s*.06)){
+    jqFont(c,weight,s); const L=jqWrap(c,text,maxW);
+    if(L.length<=maxLines && L.length*s<=maxH && L.every(l=>c.measureText(l).width<=maxW)) return {s,lines:L};
+  }
+  jqFont(c,weight,min); return {s:min,lines:jqWrap(c,text,maxW).slice(0,maxLines)};
+}
+function jqGroove(c,x,y,h,f){ c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(x,y,f*.45,h); c.fillStyle='rgba(255,255,255,.16)'; c.fillRect(x+f*.45,y,f*.3,h); }
+const jqLabel=(g,P)=>P.band.label||String(g.platLabel||'JEU').toUpperCase().slice(0,22);
+const jqClub=()=>String(db.settings.nomAsso||'Club JV').toUpperCase().slice(0,20);
+
+/* ---------- fond commun à chaque plateforme ---------- */
+const JQ_DESIGN = {
+  switch(c,w,h){
+    let g=c.createLinearGradient(0,0,w,h); g.addColorStop(0,'#ff2a3a'); g.addColorStop(1,'#a8000d'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    const s=w*.045; c.fillStyle='rgba(255,255,255,.15)';
+    for(let y=s/2;y<h;y+=s) for(let x=s/2;x<w;x+=s){ const t=Math.hypot(w-x,h*.12-y)/Math.hypot(w,h), rad=s*.36*(1-t*1.25); if(rad>.4){ c.beginPath(); c.arc(x,y,rad,0,7); c.fill(); } }
+    c.strokeStyle='rgba(255,255,255,.17)'; c.lineWidth=w*.022;
+    jqRR(c,-w*.2,h*.1,w*.38,h*.48,w*.19); c.stroke(); jqRR(c,w*.82,h*.44,w*.38,h*.48,w*.19); c.stroke();
+  },
+  switch2(c,w,h){
+    let g=c.createLinearGradient(0,0,w,h); g.addColorStop(0,'#e0001f'); g.addColorStop(1,'#4a000c'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.lineCap='round'; c.lineWidth=w*.09;
+    c.strokeStyle='rgba(0,195,227,.35)'; c.beginPath(); c.moveTo(-w*.1,h*.62); c.lineTo(w*.32,h*.2); c.stroke();
+    c.strokeStyle='rgba(255,90,90,.35)'; c.beginPath(); c.moveTo(w*.68,h*.98); c.lineTo(w*1.1,h*.56); c.stroke();
+    c.fillStyle='rgba(255,255,255,.08)'; const s=w*.05; for(let y=s;y<h;y+=s) for(let x=s;x<w;x+=s) c.fillRect(x,y,w*.006,w*.006);
+  },
+  ps2(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#01030a'); g.addColorStop(.58,'#081750'); g.addColorStop(1,'#02050f'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    const hy=h*.58, cx=w*.5;
+    g=c.createRadialGradient(cx,hy,0,cx,hy,w*.85); g.addColorStop(0,'rgba(60,120,255,.55)'); g.addColorStop(1,'rgba(60,120,255,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(90,150,255,.35)'; c.lineWidth=Math.max(1,w*.003);
+    for(let i=-12;i<=12;i++){ c.beginPath(); c.moveTo(cx,hy); c.lineTo(cx+i*w*.16,h); c.stroke(); }
+    for(let k=1;k<=12;k++){ const y=hy+(h-hy)*Math.pow(k/12,2); c.beginPath(); c.moveTo(0,y); c.lineTo(w,y); c.stroke(); }
+    c.fillStyle='rgba(170,200,255,.9)'; c.fillRect(0,hy-1,w,2);
+    c.fillStyle='rgba(150,190,255,.14)'; for(let i=0;i<7;i++) c.fillRect(0,h*(.08+i*.06),w,Math.max(1,w*.004));
+  },
+  ps3(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#0a0b10'); g.addColorStop(1,'#232a3a'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    for(let i=0;i<14;i++){ c.beginPath();
+      for(let x=0;x<=w+w/40;x+=w/40){ const y=h*.5+Math.sin(x/w*Math.PI*1.6+i*.18)*h*(.08+i*.006)+i*h*.006; x?c.lineTo(x,y):c.moveTo(x,y); }
+      c.strokeStyle=`rgba(205,215,235,${.05+i*.012})`; c.lineWidth=Math.max(1,w*.004); c.stroke(); }
+  },
+  ps4(c,w,h){
+    let g=c.createLinearGradient(0,0,w,h); g.addColorStop(0,'#001a4d'); g.addColorStop(1,'#0060c8'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    g=c.createRadialGradient(w*.85,h*.1,0,w*.85,h*.1,w*.8); g.addColorStop(0,'rgba(140,210,255,.45)'); g.addColorStop(1,'rgba(140,210,255,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    for(let i=0;i<7;i++){ c.beginPath();
+      for(let x=0;x<=w+w/40;x+=w/40){ const y=h*(.3+i*.075)+Math.sin(x/w*Math.PI*2*1.1+i*.75)*h*.05; x?c.lineTo(x,y):c.moveTo(x,y); }
+      c.strokeStyle=`rgba(255,255,255,${.05+i*.025})`; c.lineWidth=w*(.004+i*.003); c.stroke(); }
+  },
+  ps5(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#fbfcfe'); g.addColorStop(1,'#d9dee9'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(110,125,160,.14)'; c.lineWidth=Math.max(1,w*.004);
+    for(let i=0;i<16;i++){ c.beginPath(); c.arc(w*1.05,h*1.02,w*(.18+i*.085),0,7); c.stroke(); }
+    const s=w*.04; for(let y=s;y<h*.55;y+=s) for(let x=s;x<w*.7;x+=s){ const a=.22*(1-(x/w+y/h)); if(a>0){ c.fillStyle=`rgba(110,125,160,${a})`; c.fillRect(x,y,w*.006,w*.006); } }
+  },
+  x360(c,w,h){
+    const cx=w*.5, cy=h*.42;
+    let g=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.8); g.addColorStop(0,'#d6f78f'); g.addColorStop(.22,'#66be2f'); g.addColorStop(.6,'#1d6510'); g.addColorStop(1,'#071f07');
+    c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(255,255,255,.09)'; c.lineWidth=w*.006; for(let i=1;i<9;i++){ c.beginPath(); c.arc(cx,cy,w*.12*i,0,7); c.stroke(); }
+    g=c.createRadialGradient(cx,cy,0,cx,cy,w*.16); g.addColorStop(0,'rgba(255,255,255,.75)'); g.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
+  },
+  xone(c,w,h){
+    let g=c.createRadialGradient(w*.3,h*.2,0,w*.3,h*.2,Math.max(w,h)); g.addColorStop(0,'#2f8f1f'); g.addColorStop(.5,'#0e3d12'); g.addColorStop(1,'#04140a'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.fillStyle='rgba(255,255,255,.06)'; for(let i=0;i<5;i++){ const x=w*(.1+i*.2); c.beginPath(); c.moveTo(x,0); c.lineTo(x+w*.08,0); c.lineTo(x+w*.5,h); c.lineTo(x+w*.36,h); c.fill(); }
+  },
+  xseries(c,w,h){
+    c.fillStyle='#050605'; c.fillRect(0,0,w,h);
+    let g=c.createRadialGradient(w,h*.85,0,w,h*.85,w*1.1); g.addColorStop(0,'rgba(16,124,16,.85)'); g.addColorStop(1,'rgba(16,124,16,0)'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.fillStyle='rgba(255,255,255,.05)'; for(let y=0;y<h;y+=w*.03) c.fillRect(0,y,w,Math.max(1,w*.003));
+  },
+  wii(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#e6eaf0'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    for(let i=0;i<4;i++){ const y0=h*(.5+i*.09); c.beginPath(); c.moveTo(0,h); c.lineTo(0,y0);
+      c.bezierCurveTo(w*.3,y0-h*.08,w*.6,y0+h*.07,w,y0-h*.04); c.lineTo(w,h); c.closePath(); c.fillStyle=`rgba(52,191,238,${.1+i*.05})`; c.fill(); }
+    c.strokeStyle='rgba(140,150,165,.25)'; c.lineWidth=Math.max(1,w*.003);
+    for(let i=0;i<5;i++){ c.beginPath(); c.arc(w*.15,h*.1,w*(.25+i*.12),0,Math.PI/2); c.stroke(); }
+  },
+  wiiu(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#eef9fe'); g.addColorStop(1,'#a9dcf0'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    const s=w*.16; c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=w*.008;
+    for(let y=-s/2;y<h;y+=s*1.15) for(let x=-s/2;x<w;x+=s*1.15){ jqRR(c,x,y,s,s,s*.25); c.stroke(); }
+  },
+  gc(c,w,h){
+    let g=c.createLinearGradient(0,0,w,h); g.addColorStop(0,'#21184f'); g.addColorStop(1,'#5a45b5'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    const s=w*.11, r=jqRng('gc'), dx=s*Math.sqrt(3);
+    for(let row=0,y=0;y<h+s;row++,y+=s*1.5) for(let x=(row%2)*dx/2;x<w+s;x+=dx){
+      const P=i=>[x+Math.cos(Math.PI/6+i*Math.PI/3)*s, y+Math.sin(Math.PI/6+i*Math.PI/3)*s];
+      if(r()<.18){ c.fillStyle='rgba(255,255,255,.1)'; c.beginPath(); c.moveTo(x,y); [3,4,5].forEach(i=>c.lineTo(...P(i))); c.closePath(); c.fill(); }
+      c.strokeStyle='rgba(255,255,255,.08)'; c.lineWidth=Math.max(1,w*.003); c.beginPath();
+      for(let i=0;i<6;i++) c.lineTo(...P(i)); c.closePath(); c.moveTo(x,y); c.lineTo(...P(1)); c.moveTo(x,y); c.lineTo(...P(3)); c.moveTo(x,y); c.lineTo(...P(5)); c.stroke();
+    }
+  },
+  ds(c,w,h){
+    let g=c.createLinearGradient(0,0,w,h); g.addColorStop(0,'#f6f7f9'); g.addColorStop(1,'#c5c9d2'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(255,255,255,.4)'; c.lineWidth=Math.max(1,w*.004); for(let x=-h;x<w;x+=w*.035){ c.beginPath(); c.moveTo(x,h); c.lineTo(x+h,0); c.stroke(); }
+    c.strokeStyle='rgba(60,70,90,.14)'; c.lineWidth=w*.012;
+    jqRR(c,w*.18,h*.08,w*.64,h*.3,w*.03); c.stroke(); jqRR(c,w*.18,h*.42,w*.64,h*.3,w*.03); c.stroke();
+  },
+  '3ds'(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#e6e7ec'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    for(let i=6;i>=0;i--){ c.fillStyle=`rgba(207,10,44,${.05+i*.012})`; c.beginPath(); c.arc(w*(.7-i*.03),h*(.3+i*.02),w*(.12+i*.07),0,7); c.fill(); }
+  },
+  gb(c,w,h){
+    c.fillStyle='#9bbc0f'; c.fillRect(0,0,w,h);
+    const r=jqRng('gb'), px=w*.04;
+    for(let y=0;y<h;y+=px) for(let x=0;x<w;x+=px){ c.fillStyle=`rgba(15,56,15,${r()<.12?.32:.07})`; c.fillRect(x+px*.08,y+px*.08,px*.84,px*.84); }
+  },
+  retro(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#1a1033'); g.addColorStop(1,'#3b1f6e'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    ['#ff3864','#ff9f1c','#ffcc00','#2de2e6'].forEach((col,i)=>{ c.fillStyle=col; c.fillRect(0,h*(.18+i*.07),w,h*.045); });
+    c.fillStyle='rgba(0,0,0,.25)'; for(let y=0;y<h;y+=Math.max(2,w*.015)) c.fillRect(0,y,w,Math.max(1,w*.006));
+  },
+  pc(c,w,h){
+    let g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#0b0f16'); g.addColorStop(1,'#1a2333'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    const r=jqRng('pc'); c.lineWidth=w*.006; c.lineJoin='round';
+    for(let i=0;i<22;i++){ let x=r()*w, y=r()*h; c.strokeStyle='rgba(57,208,255,.32)'; c.beginPath(); c.moveTo(x,y);
+      for(let k=0;k<4;k++){ const len=w*(.05+r()*.2); if(r()<.5) x+=r()<.5?len:-len; else y+=r()<.5?len:-len; c.lineTo(x,y); }
+      c.stroke(); c.fillStyle='rgba(57,208,255,.7)'; c.beginPath(); c.arc(x,y,w*.012,0,7); c.fill(); }
+  },
+  autre(c,w,h){
+    let g=c.createLinearGradient(0,0,w,h); g.addColorStop(0,'#2a2e36'); g.addColorStop(1,'#14161a'); c.fillStyle=g; c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(255,159,28,.16)'; c.lineWidth=w*.01; for(let x=-h;x<w;x+=w*.09){ c.beginPath(); c.moveTo(x,h); c.lineTo(x+h,0); c.stroke(); }
+  },
+};
+const jqDesign=(c,w,h,g)=>(JQ_DESIGN[g.plat]||JQ_DESIGN.autre)(c,w,h);
+
+/* titre, genre et joueurs par-dessus le fond commun */
+function jqCoverText(c,w,h,g,P,compact){
+  const light=P.light, ink=light?'#14161b':'#ffffff', m=w*.07, title=g.titre.toUpperCase();
+  if(!light){ const gr=c.createLinearGradient(0,h*.42,0,h); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.7)'); c.fillStyle=gr; c.fillRect(0,h*.42,w,h*.58); }
+  const ms=w*(compact?.075:.062), meta=g.genre||g.joueurs, metaY=h-m;
+  const T=jqFit(c,title,w-2*m,h*(compact?.36:.3),3,w*(compact?.17:.15),w*.05);
+  c.fillStyle=ink; c.textAlign='left'; c.textBaseline='alphabetic';
+  if(!light){ c.shadowColor='rgba(0,0,0,.45)'; c.shadowBlur=w*.02; }
+  let y=meta?metaY-ms*1.7:metaY;
+  for(let i=T.lines.length-1;i>=0;i--){ c.fillText(T.lines[i],m,y); y-=T.s*.98; }
+  c.shadowBlur=0;
+  c.fillStyle=P.accent; c.fillRect(m,y+T.s*.03-w*.035,w*.14,w*.014);
+  if(meta){ jqFont(c,700,ms,JQ_MONO); c.fillStyle=light?'rgba(20,22,27,.75)':'rgba(255,255,255,.88)';
+    if(g.genre) c.fillText((JQ_GENRES[g.genre]||g.genre).toUpperCase(),m,metaY);
+    if(g.joueurs){ c.textAlign='right'; c.fillText(g.joueurs.replace(' joueurs',' J').replace(' joueur',' J').replace(' et plus','+'),w-m,metaY); c.textAlign='left'; } }
+  if(!compact){ const ts=w*.046, club=jqClub(); jqFont(c,700,ts,JQ_MONO); const tw=c.measureText(club).width, pad=ts*.5;
+    c.fillStyle=light?'rgba(20,22,27,.08)':'rgba(0,0,0,.4)'; jqRR(c,w-m-tw-pad*2,m*.7,tw+pad*2,ts*1.7,ts*.4); c.fill();
+    c.fillStyle=ink; c.textBaseline='middle'; c.fillText(club,w-m-tw-pad,m*.7+ts*.85); c.textBaseline='alphabetic'; }
+}
+/* la jaquette papier : bandeau + fond + textes */
+function jqSheet(c,x,y,w,h,g,P){
+  const b=P.band; let ax=0,ay=0,aw=w,ah=h;
+  if(b.pos==='top'){ ay=h*b.size; ah=h-ay; } else { ax=w*b.size; aw=w-ax; }
+  c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip(); c.translate(x,y);
+  c.save(); c.beginPath(); c.rect(ax,ay,aw,ah); c.clip(); c.translate(ax,ay); jqDesign(c,aw,ah,g); jqCoverText(c,aw,ah,g,P,false); c.restore();
+  c.fillStyle=b.bg; c.textBaseline='middle';
+  if(b.pos==='top'){ c.fillRect(0,0,w,ay); c.fillStyle='rgba(0,0,0,.12)'; c.fillRect(0,ay-1,w,1); c.fillStyle=b.fg; const T=jqFit(c,jqLabel(g,P),w*.9,ay,1,ay*.5,ay*.25,800); jqFont(c,800,T.s); c.fillText(T.lines[0]||'',w*.05,ay*.54); }
+  else { c.fillRect(0,0,ax,h); c.save(); c.translate(ax*.52,h-w*.05); c.rotate(-Math.PI/2); c.fillStyle=b.fg; jqFont(c,700,ax*.42); c.fillText(jqLabel(g,P),0,0); c.restore(); }
+  c.textBaseline='alphabetic'; c.restore();
+}
+
+/* ---------- faces du boîtier ---------- */
+function jqCoverOut(c,W,H,g,P){
+  const f=W/P.w, hz=JQ_HINGE*f, rim=JQ_RIM*f;
+  c.fillStyle=P.plastic; c.fillRect(0,0,W,H);
+  jqSheet(c,hz,rim,W-hz-rim,H-2*rim,g,P);
+  c.fillStyle='rgba(255,255,255,.22)'; c.fillRect(hz,rim,W-hz-rim,Math.max(1,f*.25));
+  jqGroove(c,hz*.3,0,H,f); jqGroove(c,hz*.68,0,H,f);
+}
+function jqPill(c,x,y,g,size){
+  const txt=g.st.t, ok=g.st.ok;
+  jqFont(c,700,size,JQ_BODY); const tw=c.measureText(txt).width;
+  c.fillStyle=ok?'rgba(31,138,76,.13)':'rgba(179,88,0,.13)'; jqRR(c,x,y,tw+size*1.4,size*1.9,size*.95); c.fill();
+  c.fillStyle=ok?'#1f8a4c':'#b35800'; c.textBaseline='middle'; c.fillText(txt,x+size*.7,y+size*.97); c.textBaseline='alphabetic';
+}
+function jqBarcode(c,x,y,w,h,seed){
+  const r=jqRng(seed); c.fillStyle='#15171b'; let cx=x;
+  while(cx<x+w){ const bw=(1+Math.floor(r()*3))*w*.012; if(r()<.6) c.fillRect(cx,y,Math.min(bw,x+w-cx),h); cx+=bw+w*.01; }
+}
+/* dos : visuel de la plateforme, titre et code-barres (les informations détaillées sont dans la notice) */
+function jqBack(c,W,H,g,P){
+  const f=W/P.w, hz=JQ_HINGE*f, rim=JQ_RIM*f;
+  c.fillStyle=P.plastic; c.fillRect(0,0,W,H);
+  jqGroove(c,W-hz*.68,0,H,f); jqGroove(c,W-hz*.3,0,H,f);
+  const sx=rim, sy=rim, sw=W-hz-rim, sh=H-2*rim, pad=sw*.08, light=P.light;
+  c.fillStyle='#f3f4f6'; c.fillRect(sx,sy,sw,sh);
+  const ah=sh*.5;
+  c.save(); c.beginPath(); c.rect(sx,sy,sw,ah); c.clip(); c.translate(sx,sy); jqDesign(c,sw,ah,g);
+  if(!light){ const gr=c.createLinearGradient(0,ah*.45,0,ah); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.6)'); c.fillStyle=gr; c.fillRect(0,0,sw,ah); }
+  const T=jqFit(c,g.titre.toUpperCase(),sw-2*pad,ah*.4,2,sw*.1,sw*.05);
+  c.fillStyle=light?'#14161b':'#ffffff'; let y=ah-pad-(T.lines.length-1)*T.s; T.lines.forEach(l=>{ c.fillText(l,pad,y); y+=T.s; });
+  c.restore();
+  c.fillStyle=P.accent; c.fillRect(sx,sy+ah,sw,Math.max(2,sw*.016));
+  y=sy+ah+sw*.13;
+  jqFont(c,800,sw*.065); c.fillStyle='#15171b'; c.fillText(g.platLabel||P.long||'Jeu',sx+pad,y);
+  const meta=[g.genre?(JQ_GENRES[g.genre]||g.genre):'',g.joueurs].filter(Boolean).join(' · ');
+  if(meta){ y+=sw*.08; jqFont(c,600,sw*.05,JQ_BODY); c.fillStyle='#4a5260'; c.fillText(meta,sx+pad,y); }
+  const bh=sw*.11, by=sy+sh-pad-bh-sw*.07;
+  if(by>y+sw*.05){
+    c.fillStyle='#ffffff'; c.fillRect(sx+pad-sw*.02,by-sw*.02,sw*.46,bh+sw*.1);
+    jqBarcode(c,sx+pad,by,sw*.42,bh,g.ref);
+    jqFont(c,700,sw*.05,JQ_MONO); c.fillStyle='#15171b'; c.fillText(g.ref,sx+pad,by+bh+sw*.06);
+    jqFont(c,700,sw*.04,JQ_MONO); c.fillStyle='#5a6372'; c.textAlign='right'; c.fillText(jqClub(),sx+sw-pad,by+bh+sw*.06); c.textAlign='left';
+  }
+}
+/* pince de notice : base épaisse contre la paroi (à gauche), pointe arrondie qui recouvre le bord du livret */
+function jqClip(c,w,h,P){
+  const g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,P.edge); g.addColorStop(.45,P.plastic); g.addColorStop(1,P.edge);
+  c.fillStyle=g; c.beginPath(); c.moveTo(0,0); c.lineTo(w*.38,h*.1); c.quadraticCurveTo(w,h*.16,w,h*.5); c.quadraticCurveTo(w,h*.84,w*.38,h*.9); c.lineTo(0,h); c.closePath(); c.fill();
+  c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=Math.max(1,h*.04); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.4)'; c.lineWidth=Math.max(1,h*.05); c.beginPath(); c.moveTo(w*.05,h*.06); c.lineTo(w*.38,h*.14); c.quadraticCurveTo(w*.9,h*.2,w*.94,h*.45); c.stroke();
+  c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(w*.24,h*.08,Math.max(1,w*.04),h*.84);
+}
+/* livret glissé dans le couvercle (boîtiers à disque) : il disparaît quand la notice manque */
+function jqBooklet(c,w,h,g,P){
+  c.fillStyle='#f4f3ef'; c.fillRect(0,0,w,h);
+  const hh=h*.3;
+  c.save(); c.beginPath(); c.rect(0,0,w,hh); c.clip(); jqDesign(c,w,hh,g);
+  if(!P.light){ c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(0,0,w,hh); }
+  c.fillStyle=P.light?'#14161b':'#ffffff'; jqFont(c,800,w*.05); c.fillText(jqLabel(g,P),w*.08,hh*.3);
+  const T=jqFit(c,g.titre.toUpperCase(),w*.84,hh*.5,2,w*.1,w*.05); let y=hh*.3+T.s*1.2; T.lines.forEach(l=>{ c.fillText(l,w*.08,y); y+=T.s; });
+  c.restore();
+  c.fillStyle=P.accent; c.fillRect(0,hh,w,w*.015);
+  c.fillStyle='#15171b'; jqFont(c,800,w*.07,JQ_MONO); c.fillText('NOTICE',w*.08,hh+w*.15);
+  c.fillStyle='#c9cdd4'; const r=jqRng(g.ref);
+  for(let yy=hh+w*.24;yy<h-w*.14;yy+=w*.06) c.fillRect(w*.08,yy,w*.84*(.55+r()*.45),w*.022);
+  jqFont(c,700,w*.04,JQ_MONO); c.fillStyle='#5a6372'; c.fillText(jqClub()+' · '+g.ref,w*.08,h-w*.06);
+  c.fillStyle='rgba(0,0,0,.08)'; c.fillRect(w-w*.012,0,w*.012,h);
+}
+/* ---------- usure : calques qui apparaissent quand une case est décochée ---------- */
+function jqScratches(c,S,seed){
+  const R=S/2, r=jqRng('raye'+seed); c.lineCap='round';
+  for(let i=0;i<26;i++){ const rad=R*(.34+r()*.62), a0=r()*Math.PI*2, a1=a0+(.15+r()*.9);
+    c.strokeStyle=`rgba(255,255,255,${.35+r()*.45})`; c.lineWidth=S*(.002+r()*.004); c.beginPath(); c.arc(R,R,rad,a0,a1); c.stroke(); }
+  for(let i=0;i<10;i++){ const a=r()*Math.PI*2, r0=R*(.35+r()*.5), len=R*(.08+r()*.2);
+    c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=S*.003; c.beginPath(); c.moveTo(R+Math.cos(a)*r0,R+Math.sin(a)*r0);
+    c.lineTo(R+Math.cos(a+.2)*(r0+len),R+Math.sin(a+.2)*(r0+len)); c.stroke(); }
+  // fêlure : part du bord, passe par le centre et va jusqu'au bord opposé, en zigzag irrégulier
+  const a=r()*Math.PI*2, b=a+Math.PI+(r()-.5)*.35, x0=R+Math.cos(a)*R*.99, y0=R+Math.sin(a)*R*.99, x1=R+Math.cos(b)*R*.99, y1=R+Math.sin(b)*R*.99;
+  const nx=-(y1-y0), ny=x1-x0, nl=Math.hypot(nx,ny), pts=[[x0,y0]], N=34;
+  for(let i=1;i<N;i++){ const t=i/N, j=(r()-.5)*R*.045*(r()<.2?2.2:1);   // petites incertitudes, parfois un coude plus marqué
+    pts.push([x0+(x1-x0)*t+nx/nl*j, y0+(y1-y0)*t+ny/nl*j]); }
+  pts.push([x1,y1]);
+  c.lineCap='round'; c.lineJoin='round';
+  const trace=(P,col,lw,o)=>{ c.strokeStyle=col; c.lineWidth=lw; c.beginPath(); P.forEach(([px,py],i)=>i?c.lineTo(px+o,py+o):c.moveTo(px+o,py+o)); c.stroke(); };
+  trace(pts,'rgba(0,0,0,.55)',S*.01,S*.0015); trace(pts,'rgba(255,255,255,.95)',S*.0045,0);
+  // éclats qui partent de la fêlure
+  for(let k=0;k<5;k++){ const p=pts[3+Math.floor(r()*(N-6))]; let ex=p[0], ey=p[1], d=Math.atan2(ny,nx)*(r()<.5?1:-1)+(r()-.5)*.9; const br=[[ex,ey]];
+    for(let i=0;i<4;i++){ d+=(r()-.5)*.6; ex+=Math.cos(d)*R*.035; ey+=Math.sin(d)*R*.035; br.push([ex,ey]); }
+    trace(br,'rgba(0,0,0,.4)',S*.005,S*.001); trace(br,'rgba(255,255,255,.8)',S*.0022,0); }
+  // le trou central reste vide
+  c.globalCompositeOperation='destination-out'; c.beginPath(); c.arc(R,R,R*.08,0,7); c.fill(); c.globalCompositeOperation='source-over';
+}
+function jqGrime(c,w,h,seed){
+  const r=jqRng('crasse'+seed);
+  for(let i=0;i<22;i++){ const x=r()*w, y=r()*h, rad=Math.max(w,h)*(.03+r()*.09), gr=c.createRadialGradient(x,y,0,x,y,rad);
+    gr.addColorStop(0,`rgba(92,64,30,${.35+r()*.3})`); gr.addColorStop(1,'rgba(92,64,30,0)'); c.fillStyle=gr; c.fillRect(x-rad,y-rad,rad*2,rad*2); }
+  c.fillStyle='rgba(70,50,20,.35)'; for(let i=0;i<60;i++) c.fillRect(r()*w,r()*h,Math.max(1,w*.006),Math.max(1,w*.006));
+}
+function jqCracks(c,W,H,seed){
+  const r=jqRng('fele'+seed), branch=(x,y,a,len,lw,depth)=>{
+    const pts=[[x,y]]; for(let i=0;i<8;i++){ a+=(r()-.5)*.7; x+=Math.cos(a)*len/8; y+=Math.sin(a)*len/8; pts.push([x,y]); }
+    [['rgba(0,0,0,.45)',lw*2.2,lw*.6],['rgba(255,255,255,.9)',lw,0]].forEach(([col,l,o])=>{ c.strokeStyle=col; c.lineWidth=l; c.beginPath(); pts.forEach(([px,py],i)=>i?c.lineTo(px+o,py+o):c.moveTo(px+o,py+o)); c.stroke(); });
+    if(depth>0) for(let k=0;k<2;k++){ const p=pts[2+Math.floor(r()*5)]; branch(p[0],p[1],a+(r()<.5?-1:1)*(.5+r()*.6),len*.55,lw*.7,depth-1); }
+  };
+  c.lineCap='round'; c.lineJoin='round';
+  const x0=W*(.7+r()*.25), y0=H*(.05+r()*.15); branch(x0,y0,Math.PI*(.6+r()*.2),H*.55,W*.007,2);
+  c.fillStyle='rgba(255,255,255,.18)'; for(let i=0;i<14;i++){ c.save(); c.translate(r()*W,r()*H); c.rotate(r()*Math.PI); c.fillRect(0,0,W*(.05+r()*.1),Math.max(1,W*.004)); c.restore(); }
+}
+function jqTear(c,W,H,seed){
+  const r=jqRng('dechire'+seed), lx=W*.1, ly=H*.17, lw=W*.8, lh=H*.62;
+  const x0=lx+lw*(.45+r()*.2), y1=ly+lh*(.35+r()*.2);
+  c.fillStyle='#b3b1ab'; c.beginPath(); c.moveTo(x0,ly); let x=x0, y=ly;
+  for(let i=0;i<9;i++){ x+= (lx+lw-x0)/9; y+= (y1-ly)/9*(.6+r()*.8); c.lineTo(x,y+(r()-.5)*H*.02); }
+  c.lineTo(lx+lw,ly); c.closePath(); c.fill();
+  c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=W*.008; c.stroke();
+  c.strokeStyle='rgba(255,255,255,.35)'; c.lineWidth=W*.004; for(let i=0;i<8;i++){ c.beginPath(); const sx=lx+r()*lw, sy=ly+r()*lh; c.moveTo(sx,sy); c.lineTo(sx+W*(.05+r()*.12),sy+H*(r()-.5)*.05); c.stroke(); }
+}
+function jqSpine(c,D,H,g,P){
+  const f=H/P.h, rim=JQ_RIM*f;
+  c.fillStyle=P.plastic; c.fillRect(0,0,D,H);
+  const cart=P.type==='cart', fg=cart?'#1d1f24':P.band.fg;
+  if(cart){ c.fillStyle='rgba(0,0,0,.12)'; for(let i=0;i<3;i++) c.fillRect(D*.15,H*(.06+i*.05),D*.7,H*.015); }
+  else { c.fillStyle=P.band.bg; c.fillRect(rim*.6,rim,D-rim*1.2,H-2*rim); }
+  c.fillStyle=fg; c.textAlign='center'; c.textBaseline='middle';
+  let top=cart?H*.2:rim+D*1.2;
+  if(!cart){ const lb=jqLabel(g,P).replace(/^NINTENDO |^PlayStation /,''), L=jqFit(c,lb,D*.86,D*.5,1,D*.3,D*.14,800); jqFont(c,800,L.s); c.fillText(L.lines[0]||'',D/2,rim+D*.5);
+    c.fillStyle=P.accent; c.fillRect(rim*.6,rim+D*1.02,D-rim*1.2,D*.08); }
+  // référence en bas, lue de bas en haut
+  const ref=String(g.ref); let rs=D*.42;
+  do{ jqFont(c,800,rs,JQ_MONO); rs-=.5; } while(c.measureText(ref).width>H*.26 && rs>D*.2);
+  const rw=c.measureText(ref).width, rcy=H-rim-D*.35-rw/2;
+  c.save(); c.translate(D/2,rcy); c.rotate(-Math.PI/2); c.fillStyle=fg; c.fillText(ref,0,0); c.restore();
+  c.fillStyle=cart?'rgba(0,0,0,.25)':P.accent; c.fillRect(D*.2,rcy-rw/2-D*.35,D*.6,Math.max(1,D*.05));
+  // titre au milieu, lu de bas en haut
+  const bot=rcy-rw/2-D*.6, avail=bot-top; let s=D*.5;
+  c.save(); c.translate(D/2,(top+bot)/2); c.rotate(-Math.PI/2); c.fillStyle=fg;
+  do{ jqFont(c,800,s); s-=.5; } while(c.measureText(g.titre).width>avail*.96 && s>D*.2);
+  let t=g.titre; if(c.measureText(t).width>avail){ while(t.length>1&&c.measureText(t+'…').width>avail) t=t.slice(0,-1); t+='…'; }
+  c.fillText(t,0,0); c.restore();
+  c.textAlign='left'; c.textBaseline='alphabetic';
+}
+/* bord d'ouverture d'une coque (demi-épaisseur) : rainures de préhension */
+/* intérieur de la tranche : la jaquette vue de l'autre côté, à travers le plastique transparent */
+function jqSpineIn(c,D,H,g,P){
+  c.save(); c.translate(D,0); c.scale(-1,1); jqSpine(c,D,H,g,P); c.restore();
+  c.fillStyle=P.inner; c.globalAlpha=.4; c.fillRect(0,0,D,H); c.globalAlpha=1;
+  const gr=c.createLinearGradient(0,0,D,0); gr.addColorStop(0,'rgba(255,255,255,.24)'); gr.addColorStop(.35,'rgba(255,255,255,0)');
+  gr.addColorStop(.7,'rgba(255,255,255,.06)'); gr.addColorStop(1,'rgba(255,255,255,.2)'); c.fillStyle=gr; c.fillRect(0,0,D,H);
+  const f=H/P.h; jqGroove(c,0,0,H,f); jqGroove(c,D-f*.75,0,H,f);
+}
+/* paroi intérieure d'une coque côté charnière */
+function jqWall(c,E,H,P){
+  c.fillStyle=P.inner; c.fillRect(0,0,E,H);
+  c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(0,0,E,H);
+  c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(0,0,Math.max(1,E*.08),H);
+}
+function jqEdge(c,E,H,P){
+  const f=H/P.h, g=c.createLinearGradient(0,0,E,0); g.addColorStop(0,P.edge); g.addColorStop(.5,P.plastic); g.addColorStop(1,P.edge); c.fillStyle=g; c.fillRect(0,0,E,H);
+  c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(0,0,Math.max(1,f*.3),H); c.fillRect(E-Math.max(1,f*.3),0,Math.max(1,f*.3),H);
+  for(let y=H*.3;y<H*.7;y+=f*1.3){ c.fillStyle='rgba(0,0,0,.22)'; c.fillRect(E*.15,y,E*.7,f*.5); c.fillStyle='rgba(255,255,255,.14)'; c.fillRect(E*.15,y+f*.5,E*.7,f*.3); }
+}
+/* dessus / dessous d'une coque : charnière côté tranche */
+function jqLid(c,W,E,P){
+  const f=W/P.w; c.fillStyle=P.plastic; c.fillRect(0,0,W,E);
+  c.fillStyle='rgba(0,0,0,.3)'; c.fillRect(0,0,W,Math.max(1,f*.3)); c.fillRect(0,E-Math.max(1,f*.3),W,Math.max(1,f*.3));
+  jqGroove(c,JQ_HINGE*f*.3,0,E,f); jqGroove(c,JQ_HINGE*f*.68,0,E,f);
+}
+function jqTray(c,W,H,g,P){
+  const f=W/P.w, hz=JQ_HINGE*f, M=JQ_MEDIA[P.media];
+  c.fillStyle=P.inner; c.fillRect(0,0,W,H);
+  jqGroove(c,hz*.3,0,H,f); jqGroove(c,hz*.68,0,H,f);
+  c.strokeStyle='rgba(0,0,0,.25)'; c.lineWidth=f*.6; jqRR(c,hz+2*f,2*f,W-hz-4*f,H-4*f,3*f); c.stroke();
+  c.strokeStyle='rgba(255,255,255,.08)'; jqRR(c,hz+2.6*f,2.6*f,W-hz-5.2*f,H-5.2*f,3*f); c.stroke();
+  const cx=W/2+M.dx*f, cy=H/2+M.dy*f;
+  if(P.media==='disc'||P.media==='minidisc'){
+    const R=M.w/2*f;
+    c.fillStyle='rgba(0,0,0,.2)'; c.beginPath(); c.arc(cx,cy,R+1.2*f,0,7); c.fill();
+    c.fillStyle='rgba(255,255,255,.14)'; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; c.beginPath(); c.arc(cx+Math.cos(a)*6*f,cy+Math.sin(a)*6*f,2.6*f,0,7); c.fill(); }
+    c.beginPath(); c.arc(cx,cy,4.5*f,0,7); c.fill();
+    c.fillStyle='rgba(0,0,0,.28)'; [6*f,H-12*f].forEach(y=>{ jqRR(c,hz+1.2*f,y,4*f,6*f,f); c.fill(); });
+  } else {
+    const sw=(M.w+4)*f, sh=(M.h+4)*f;
+    c.fillStyle='rgba(0,0,0,.32)'; jqRR(c,cx-sw/2,cy-sh/2,sw,sh,2*f); c.fill();
+    c.beginPath(); c.arc(cx,cy+sh/2,4.5*f,0,Math.PI); c.fill();
+    c.fillStyle='rgba(255,255,255,.12)'; jqFont(c,700,6*f,JQ_MONO); c.textAlign='center';
+    c.fillText(jqClub().slice(0,12),cx,H*(P.media==='card-switch'?.62:.88)); c.textAlign='left';
+  }
+}
+/* intérieur du couvercle : plastique, charnière et pattes qui tiennent le livret */
+const jqBookMM = P => ({w:P.w-JQ_HINGE-8, h:P.h-10});
+function jqCoverIn(c,W,H,g,P){
+  const f=W/P.w, hz=JQ_HINGE*f;
+  c.fillStyle=P.inner; c.fillRect(0,0,W,H);
+  jqGroove(c,W-hz*.68,0,H,f); jqGroove(c,W-hz*.3,0,H,f);
+  c.fillStyle='rgba(255,255,255,.08)'; jqFont(c,800,8*f); c.textAlign='center'; c.fillText(jqClub(),(W-hz)/2,H/2); c.textAlign='left';
+  if(P.media!=='disc'&&P.media!=='minidisc') return;
+  const B=jqBookMM(P), bx=(W-hz)/2-B.w*f/2, by=(H-B.h*f)/2, bw=B.w*f, bh=B.h*f;
+  c.strokeStyle='rgba(0,0,0,.25)'; c.lineWidth=f*.5; c.strokeRect(bx,by,bw,bh);
+}
+function jqDisc(c,S,g,P){
+  const R=S/2, ink=P.light?'#14161b':'#ffffff';
+  c.save(); c.beginPath(); c.arc(R,R,R,0,7); c.clip();
+  jqDesign(c,S,S,g);
+  c.fillStyle=ink; c.textAlign='center';
+  const L=jqFit(c,jqLabel(g,P),S*.5,S*.06,1,S*.05,S*.025,800); jqFont(c,800,L.s); c.fillText(L.lines[0]||'',R,R*.42);
+  const T=jqFit(c,g.titre.toUpperCase(),S*.62,S*.2,2,S*.085,S*.035);
+  let y=R*1.47; T.lines.forEach(l=>{ c.fillText(l,R,y); y+=T.s; });
+  jqFont(c,700,S*.032,JQ_MONO); c.fillStyle=P.light?'rgba(20,22,27,.7)':'rgba(255,255,255,.82)'; c.fillText(g.ref,R,R*1.84);
+  c.textAlign='left';
+  let cg; try{ cg=c.createConicGradient(0,R,R); [['#c9d6e3',0],['#f3d9f0',.17],['#d6f0ff',.34],['#fff3cf',.5],['#d9f5e3',.67],['#e7dcff',.84],['#c9d6e3',1]].forEach(([col,t])=>cg.addColorStop(t,col)); }catch(e){ cg='#d4dbe4'; }
+  c.fillStyle=cg; c.beginPath(); c.arc(R,R,R*.3,0,7); c.fill();
+  c.fillStyle='rgba(225,230,238,.92)'; c.beginPath(); c.arc(R,R,R*.19,0,7); c.fill();
+  c.strokeStyle='rgba(0,0,0,.12)'; c.lineWidth=S*.003; c.beginPath(); c.arc(R,R,R*.3,0,7); c.stroke();
+  c.globalCompositeOperation='destination-out'; c.beginPath(); c.arc(R,R,R*.075,0,7); c.fill(); c.globalCompositeOperation='source-over';
+  c.strokeStyle='rgba(255,255,255,.45)'; c.lineWidth=S*.008; c.beginPath(); c.arc(R,R,R-S*.004,0,7); c.stroke();
+  c.restore();
+}
+function jqCard(c,w,h,g,P){
+  const sw=P.media==='card-switch';
+  c.fillStyle=sw?'#2e3138':'#4b4f58';
+  c.beginPath(); c.moveTo(0,w*.06); c.arcTo(0,0,w*.06,0,w*.06); c.lineTo(w*(sw?.82:.9),0); c.lineTo(w,h*(sw?.08:.07)); c.lineTo(w,h-w*.06); c.arcTo(w,h,w-w*.06,h,w*.06); c.lineTo(w*.06,h); c.arcTo(0,h,0,h-w*.06,w*.06); c.closePath(); c.fill();
+  c.fillStyle='rgba(255,255,255,.12)'; for(let i=0;i<3;i++) c.fillRect(w*.1,h*(.05+i*.04),w*.62,h*.012);
+  const lx=w*.08, ly=h*.2, lw=w*.84, lh=h*.74, ink=P.light?'#14161b':'#ffffff';
+  c.save(); jqRR(c,lx,ly,lw,lh,w*.04); c.clip(); c.translate(lx,ly); jqDesign(c,lw,lh,g);
+  if(!P.light){ const gr=c.createLinearGradient(0,lh*.4,0,lh); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.65)'); c.fillStyle=gr; c.fillRect(0,0,lw,lh); }
+  const T=jqFit(c,g.titre.toUpperCase(),lw*.86,lh*.4,3,lw*.2,lw*.07);
+  c.fillStyle=ink; let y=lh*.92-(T.lines.length-1)*T.s; T.lines.forEach(l=>{ c.fillText(l,lw*.07,y); y+=T.s; });
+  c.restore();
+}
+function jqCartFront(c,W,H,g,P){
+  c.clearRect(0,0,W,H); c.fillStyle=P.plastic;
+  c.beginPath(); c.moveTo(0,0); c.lineTo(W*.86,0); c.lineTo(W,H*.1); c.lineTo(W,H-W*.06); c.arcTo(W,H,W-W*.06,H,W*.06); c.lineTo(W*.06,H); c.arcTo(0,H,0,H-W*.06,W*.06); c.closePath(); c.fill();
+  for(let i=0;i<4;i++){ const y=H*(.035+i*.025); c.fillStyle='rgba(0,0,0,.16)'; c.fillRect(W*.08,y,W*.7,H*.007); c.fillStyle='rgba(255,255,255,.3)'; c.fillRect(W*.08,y+H*.007,W*.7,H*.004); }
+  const lx=W*.1, ly=H*.17, lw=W*.8, lh=H*.62, hh=lh*.13;
+  c.save(); jqRR(c,lx,ly,lw,lh,W*.03); c.clip();
+  c.fillStyle=P.band.bg; c.fillRect(lx,ly,lw,hh); c.fillStyle=P.band.fg; jqFont(c,800,hh*.5); c.textBaseline='middle'; c.fillText(jqLabel(g,P),lx+lw*.06,ly+hh*.55); c.textBaseline='alphabetic';
+  c.translate(lx,ly+hh); jqDesign(c,lw,lh-hh,g); jqCoverText(c,lw,lh-hh,g,P,true); c.restore();
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.moveTo(W*.5,H*.84); c.lineTo(W*.56,H*.92); c.lineTo(W*.44,H*.92); c.closePath(); c.fill();
+}
+function jqCartBack(c,W,H,g,P){
+  c.fillStyle=P.plastic; c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.arc(W/2,H*.1,W*.05,0,7); c.fill();
+  const sx=W*.1, sy=H*.18, sw=W*.8, sh=H*.7; c.fillStyle='#f3f4f6'; jqRR(c,sx,sy,sw,sh,W*.03); c.fill();
+  const p=sw*.08; let y=sy+sw*.16;
+  const T=jqFit(c,g.titre,sw-2*p,sw*.24,2,sw*.11,sw*.06,800); c.fillStyle='#15171b'; T.lines.forEach(l=>{ c.fillText(l,sx+p,y); y+=T.s*1.05; });
+  y+=sw*.04; jqFont(c,700,sw*.075,JQ_MONO); c.fillText(g.ref,sx+p,y);
+  y+=sw*.11; jqFont(c,400,sw*.07,JQ_BODY); c.fillStyle='#5a6372'; c.fillText('État : '+g.etat,sx+p,y);
+  y+=sw*.06; jqPill(c,sx+p,y,g,sw*.062);
+  y+=sw*.17; if(y+sw*.12<sy+sh) jqBarcode(c,sx+p,y,sw*.6,Math.min(sw*.12,sy+sh-y-sw*.05),g.ref);
+}
+
+/* ---------- assemblage du boîtier ---------- */
+// résolution des textures : au moins 3 × la taille affichée (texte net même zoomé), limitée à 4096 px
+const jqScale=(wpx,hpx)=>Math.min(Math.max(3,(window.devicePixelRatio||1)*2.5), 4096/Math.max(wpx,hpx,1));
+function jqCanvas(wpx,hpx,draw){
+  const sc=jqScale(wpx,hpx), cv=document.createElement('canvas'); cv.width=Math.max(2,Math.round(wpx*sc)); cv.height=Math.max(2,Math.round(hpx*sc));
+  draw(cv.getContext('2d'),cv.width,cv.height); return cv;
+}
+function jqFace(cls,wpx,hpx,draw){
+  const f=document.createElement('div'); f.className='jf '+cls;
+  if(draw) f.appendChild(jqCanvas(wpx,hpx,draw));
+  return f;
+}
+// calque d'usure (rayures, fêlures, crasse...) visible quand la case « k » est décochée
+function jqWear(el,wpx,hpx,k,draw){ const cv=jqCanvas(wpx,hpx,draw); cv.className='wear w-'+k; el.appendChild(cv); return el; }
+const jqGroup=cls=>{ const e=document.createElement('div'); e.className='jg '+cls; return e; };
+/* Boîtier : coque arrière (dos + logement), tranche qui pivote sur la charnière arrière,
+   couvercle (demi-épaisseur) qui pivote sur l'autre bord de la tranche. Ouvert, les deux coques sont presque à plat.
+   « defauts » : cases décochées de la liste de contrôle, rendues visibles sur le boîtier (classes k-...). */
+function jqBuild(g,k,defauts=[]){
+  const P=JQ_PLATS[g.plat]||JQ_PLATS.autre, W=P.w*k, H=P.h*k, D=P.d*k, E=D/2, box=document.createElement('div');
+  box.className='jq-box'+defauts.map(x=>' k-'+x).join(''); box._W=W; box._D=D;
+  [['--w',W],['--h',H],['--d',D],['--e',E],['--r',(P.type==='cart'?.6:1.6)*k]].forEach(([n,v])=>box.style.setProperty(n,v+'px'));
+  if(P.type==='cart'){
+    const plain=cls=>{ const fc=jqFace(cls); fc.style.background=P.edge; return fc; };
+    box.append(jqWear(jqFace('s-face c-front',W,H,(c,w,h)=>jqCartFront(c,w,h,g,P)),W,H,'etiquette',(c,w,h)=>jqTear(c,w,h,g.ref)),
+      jqWear(jqFace('s-face c-back',W,H,(c,w,h)=>jqCartBack(c,w,h,g,P)),W,H,'contacts',(c,w,h)=>jqGrime(c,w,h,g.ref)),
+      jqFace('s-spine c-left',D,H,(c,w,h)=>jqSpine(c,w,h,g,P)), plain('s-spine c-right'), plain('s-cartlid c-top'), plain('s-cartlid c-bot'));
+    return box;
+  }
+  const M=JQ_MEDIA[P.media], mw=M.w*k, mh=M.h*k, disc=P.media==='disc'||P.media==='minidisc';
+  const media=document.createElement('div'); media.className='jf f-media '+(disc?'disc':'card');
+  [['--mw',mw],['--mh',mh],['--mx',M.dx*k],['--my',M.dy*k]].forEach(([n,v])=>media.style.setProperty(n,v+'px'));
+  const spin=document.createElement('div'); spin.className='spin';
+  spin.appendChild(jqCanvas(mw,mh,(c,w,h)=>disc?jqDisc(c,w,g,P):jqCard(c,w,h,g,P)));
+  jqWear(spin,mw,mh,disc?'raye':'contacts',(c,w,h)=>disc?jqScratches(c,w,g.ref):jqGrime(c,w,h,g.ref));
+  const shock=document.createElement('div'); shock.className='shock'; shock.appendChild(spin); media.appendChild(shock);
+  const hinge=jqGroup('g-hinge'), cover=jqGroup('g-cover');
+  cover.append(jqWear(jqFace('s-face f-out',W,H,(c,w,h)=>jqCoverOut(c,w,h,g,P)),W,H,'boitier',(c,w,h)=>jqCracks(c,w,h,g.ref)),
+    jqFace('s-face f-in',W,H,(c,w,h)=>jqCoverIn(c,w,h,g,P)));
+  if(disc){
+    const B=jqBookMM(P);
+    [['--bw',B.w*k],['--bh',B.h*k],['--bx',(W+JQ_HINGE*k)/2]].forEach(([n,v])=>box.style.setProperty(n,v+'px'));
+    cover.append(jqFace('f-book',B.w*k,B.h*k,(c,w,h)=>jqBooklet(c,w,h,g,P)));
+    // 2 pinces moulées : elles partent de la paroi extérieure du couvercle et viennent pincer le bord de la notice
+    [-.3,.3].forEach(fy=>{
+      const t=jqFace('f-tab',12*k,8*k,(c,w,h)=>jqClip(c,w,h,P));
+      [['--tx',(P.w-6.5)*k],['--ty',fy*B.h*k],['--tw',12*k],['--th',8*k]].forEach(([n,v])=>t.style.setProperty(n,v+'px'));
+      cover.append(t); });
+  }
+  cover.append(jqFace('s-half f-cright',E,H,(c,w,h)=>jqEdge(c,w,h,P)), jqFace('s-lid f-ctop',W,E,(c,w,h)=>jqLid(c,w,h,P)),
+    jqFace('s-lid f-cbot',W,E,(c,w,h)=>jqLid(c,w,h,P)), jqFace('s-half f-cleft',E,H,(c,w,h)=>jqWall(c,w,h,P)));
+  hinge.append(jqFace('s-spine f-spine',D,H,(c,w,h)=>jqSpine(c,w,h,g,P)), jqFace('s-spine f-spin',D,H,(c,w,h)=>jqSpineIn(c,w,h,g,P)), cover);
+  box.append(jqWear(jqFace('s-face f-back',W,H,(c,w,h)=>jqBack(c,w,h,g,P)),W,H,'boitier',(c,w,h)=>jqCracks(c,w,h,g.ref+'dos')),
+    jqFace('s-face f-tray',W,H,(c,w,h)=>jqTray(c,w,h,g,P)), jqFace('s-half f-bleft',E,H,(c,w,h)=>jqWall(c,w,h,P)),
+    jqFace('s-half f-bright',E,H,(c,w,h)=>jqEdge(c,w,h,P)), jqFace('s-lid f-btop',W,E,(c,w,h)=>jqLid(c,w,h,P)), jqFace('s-lid f-bbot',W,E,(c,w,h)=>jqLid(c,w,h,P)),
+    media, hinge);
+  return box;
+}
+function jqGame(it){
+  const l=locActive(it.id);
+  const st = it.vendu?{t:'Vendu',ok:false} : it.archive?{t:'Retiré du catalogue',ok:false} : it.aVendre?{t:'À vendre · '+eur(prixVente(it)),ok:true}
+    : l?{t:'En location · retour le '+fd(l.finPrevue),ok:false} : {t:'Disponible',ok:true};
+  return {titre:String(it.nom||'').trim()||'Sans titre', plat:jqKey(it.plateforme), platLabel:it.plateforme||'', genre:it.genre||'', joueurs:it.joueurs||'',
+    etat:it.etat||'—', ref:it.id, loc:db.locations.filter(x=>x.itemId===it.id).length, st};
+}
+
+/* ---------- fiche : visionneuse (jeu) ou photo (console) ---------- */
+function viewer3d(it){
+  if(it.type==='console'){
+    return `<div class="jq-photo" id="jqphoto">${it.cover?`<img src="${esc(it.cover)}" alt="Photo de ${esc(it.nom)}">`:'<canvas id="jqcons" width="880" height="660"></canvas>'}</div>
+      <p class="muted jq-hint">${it.cover?'Photo de l\'exemplaire du club':'Pas encore de photo : ajoutez-en une avec « Modifier »'}</p>`;
+  }
+  const cart=jqKind(it)==='cart';
+  if(db.settings.jaquette3d===false) return '';   // jaquette désactivée (Paramètres) : la notice prend toute la largeur
+  return `<div class="jq-stage" id="jqs" tabindex="0" title="Glissez pour tourner"><div class="jq-floor"></div><div class="jq-holder" id="jqh"></div></div>
+    <div class="jq-tools" id="jqt">${cart?'':'<button type="button" class="btn sm" data-a="open" id="jqopen" aria-pressed="false">📖 Ouvrir</button>'}<button type="button" class="btn sm" data-a="l" title="Tourner vers la gauche">⟲</button><button type="button" class="btn sm" data-a="flip">🔄 Retourner</button><button type="button" class="btn sm" data-a="r" title="Tourner vers la droite">⟳</button><button type="button" class="btn sm" data-a="spin" id="jqspin">▶ Rotation auto</button></div>
+    <p class="muted jq-hint">Glissez pour tourner · molette pour zoomer · double-clic pour recentrer${cart?'':'<br>Cliquez sur la notice du boîtier ouvert pour la retrouver à droite'}</p>`;
+}
+function jqConsoleVignette(it){
+  const cv=$('#jqcons'); if(!cv) return;
+  const c=cv.getContext('2d'), W=cv.width, H=cv.height, g={plat:jqKey(it.nom+' '+it.plateforme)};
+  jqDesign(c,W,H,g);
+  const light=(JQ_PLATS[g.plat]||JQ_PLATS.autre).light;
+  c.fillStyle=light?'rgba(255,255,255,.55)':'rgba(0,0,0,.35)'; c.fillRect(0,H*.55,W,H*.45);
+  c.fillStyle=light?'#14161b':'#ffffff';
+  const T=jqFit(c,String(it.nom||'Console').toUpperCase(),W*.86,H*.26,2,W*.1,W*.04); let y=H*.72; T.lines.forEach(l=>{ c.fillText(l,W*.07,y); y+=T.s; });
+  jqFont(c,700,W*.03,JQ_MONO); c.fillText(it.id+' · AUCUNE PHOTO POUR L\'INSTANT',W*.07,H*.92);
+}
+function jqFlashNotice(){
+  const n=$('#ntc'); if(!n) return;
+  n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash');
+  n.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+/* Visionneuse : window.__jq permet à la notice de mettre à jour le boîtier (cases de contrôle, genre, joueurs) */
+function init3d(it){
+  window.__jq=null;
+  if(!it) return;
+  if(it.type==='console') return jqConsoleVignette(it);
+  if(db.settings.jaquette3d===false) return;
+  const st=$('#jqs'), holder=$('#jqh'); if(!st||!holder) return;
+  const REST={rx:-8,ry:-28}, OPEN={rx:-6,ry:-10}, clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const S={rx:REST.rx, ry:REST.ry, z:1, open:false, spin:false, drag:null};
+  const cart=jqKind(it)==='cart';
+  let box=null;
+  const apply=()=>{ const o=S.open?.62:1; box.style.transform=`translateX(${S.open?(box._W+box._D)*.5*o:0}px) scale(${S.z*o}) rotateX(${S.rx}deg) rotateY(${S.ry}deg)`; };
+  const build=()=>{
+    const g=jqGame(it), P=JQ_PLATS[g.plat]||JQ_PLATS.autre;
+    const k=Math.min((st.clientHeight||440)*.68/P.h, (st.clientWidth||390)*.58/P.w);
+    const nb=jqBuild(g,k,jqChecks(it).filter(c=>!c.ok).map(c=>c.k)); if(S.open) nb.classList.add('open');
+    if(box) box.replaceWith(nb); else holder.appendChild(nb);
+    box=nb; apply();
+  };
+  build();
+  const go=(rx,ry)=>{ box.classList.add('smooth'); S.rx=rx; S.ry=ry; apply(); };
+  const setSpin=v=>{ S.spin=v; const b=$('#jqspin'); if(b) b.textContent=v?'⏸ Arrêter':'▶ Rotation auto'; if(v) box.classList.remove('smooth'); };
+  const rest=()=>S.open?OPEN:REST;
+  const setOpen=v=>{ S.open=v; box.classList.toggle('open',v); const b=$('#jqopen'); if(b){ b.textContent=v?'📕 Fermer':'📖 Ouvrir'; b.setAttribute('aria-pressed',v); } S.z=1; go(rest().rx,rest().ry); };
+  // une case décochée ou recochée : le boîtier s'ouvre ou se ferme pour montrer ce qui change
+  const set=(k,ok)=>{
+    setSpin(false);
+    // effet de choc : le disque (rayure) ou tout le boîtier (fêlure, étiquette) encaisse le coup
+    const pulse=(el,cls)=>{ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),700); };
+    const run=()=>{ box.classList.toggle('k-'+k,!ok);
+      if(!ok&&k==='raye') pulse(box,'shock-disc');
+      if(!ok&&(k==='boitier'||k==='etiquette')) pulse(st,'shock'); };
+    if(cart){ go(REST.rx, k==='contacts'?REST.ry+180:REST.ry); return setTimeout(run,500); }
+    if(['support','raye','notice','contacts'].includes(k) && !S.open){ setOpen(true); return setTimeout(run,950); }
+    if(k==='boitier' && S.open){ setOpen(false); return setTimeout(run,950); }
+    run();
+  };
+  window.__jq={it, set, rebuild:build};
+  st.addEventListener('pointerdown',e=>{ if(e.button!==0) return; S.drag={x:e.clientX,y:e.clientY,rx:S.rx,ry:S.ry}; setSpin(false); box.classList.remove('smooth'); try{ st.setPointerCapture(e.pointerId); }catch(_){} st.classList.add('grab'); });
+  st.addEventListener('pointermove',e=>{ if(!S.drag) return; S.ry=S.drag.ry+(e.clientX-S.drag.x)*.5; S.rx=clamp(S.drag.rx-(e.clientY-S.drag.y)*.35,-45,45); apply(); });
+  st.addEventListener('pointerup',e=>{
+    const d=S.drag; S.drag=null; st.classList.remove('grab');
+    if(d && Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)<5){ try{ st.releasePointerCapture(e.pointerId); }catch(_){}
+      const el=document.elementFromPoint(e.clientX,e.clientY); if(el && el.closest('.f-book')) jqFlashNotice(); }
+  });
+  st.addEventListener('pointercancel',()=>{ S.drag=null; st.classList.remove('grab'); });
+  st.addEventListener('wheel',e=>{ e.preventDefault(); S.z=clamp(S.z-e.deltaY*.0012,.6,1.8); apply(); },{passive:false});
+  st.addEventListener('dblclick',()=>{ setSpin(false); S.z=1; go(rest().rx,rest().ry); });
+  st.addEventListener('keydown',e=>{ const d={ArrowLeft:[0,-15],ArrowRight:[0,15],ArrowUp:[8,0],ArrowDown:[-8,0]}[e.key]; if(!d) return; e.preventDefault(); go(clamp(S.rx+d[0],-45,45),S.ry+d[1]); });
+  $('#jqt').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
+    if(a==='spin') return setSpin(!S.spin);
+    setSpin(false);
+    if(a==='open') return setOpen(!S.open);
+    if(a==='l') go(S.rx,S.ry-90); else if(a==='r') go(S.rx,S.ry+90); else if(a==='flip') go(S.rx,S.ry+180); };
+  const loop=()=>{ if(!document.body.contains(box)) return; if(S.spin&&!S.drag){ S.ry+=.35; apply(); } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+/* Lecture d'une image de jaquette : réduite (≈440 px), couleur dominante calculée pour les tranches */
+function coverFromImage(im){
+  const k=Math.min(1,440/Math.max(im.naturalWidth||im.width,im.naturalHeight||im.height)), w=Math.max(1,Math.round((im.naturalWidth||im.width)*k)), h=Math.max(1,Math.round((im.naturalHeight||im.height)*k));
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h);
+  const t=document.createElement('canvas'); t.width=t.height=16; const tx=t.getContext('2d'); tx.drawImage(c,0,0,16,16);
+  const px=tx.getImageData(0,0,16,16).data; let r=0,g=0,b=0,n=0;
+  for(let i=0;i<px.length;i+=4){ const m=(px[i]+px[i+1]+px[i+2])/3; if(m>235||m<20) continue; r+=px[i]; g+=px[i+1]; b+=px[i+2]; n++; }
+  return {cover:c.toDataURL('image/jpeg',0.8), coverAR:+(w/h).toFixed(4), coverColor:n?`rgb(${Math.round(r/n)},${Math.round(g/n)},${Math.round(b/n)})`:'#4b5563'};
+}
+function readCover(file, cb){
+  if(!file) return;
+  if(!/^image\//.test(file.type)) return toast('Ce fichier n\'est pas une image', true);
+  const fr=new FileReader();
+  fr.onload=()=>{ const im=new Image(); im.onload=()=>cb(coverFromImage(im)); im.onerror=()=>toast('Image illisible', true); im.src=fr.result; };
+  fr.readAsDataURL(file);
+}
+
 function archiver(id, v){
   const it=item(id);
   if(it.vendu) return toast('Cet article a été vendu : annulez la vente depuis la section Ventes', true);
@@ -2291,33 +3166,6 @@ function listLocations(){
   return tableLocs(list, 'Aucune location dans cette catégorie.', true);
 }
 
-/* ================= Plateformes et liste de contrôle de l'exemplaire ================= */
-/* Plateforme saisie librement -> type de boîtier */
-function jqKey(plat){
-  const p=' '+norm(plat).replace(/[^a-z0-9]+/g,' ')+' ';
-  const T=[[/ switch ?2 /,'switch2'],[/ switch /,'switch'],[/ (ps5|playstation ?5) /,'ps5'],[/ (ps4|playstation ?4) /,'ps4'],[/ (ps3|playstation ?3) /,'ps3'],
-    [/ (ps2|playstation ?2|ps1|psx|playstation ?1?) /,'ps2'],[/ wii ?u /,'wiiu'],[/ wii /,'wii'],[/ (gamecube|game cube|ngc|gc) /,'gc'],[/ (xbox )?series /,'xseries'],
-    [/ xbox ?one /,'xone'],[/ (xbox ?)?360 /,'x360'],[/ xbox /,'x360'],[/ 3ds /,'3ds'],[/ (n?ds|ds lite|dsi) /,'ds'],[/ (game ?boy|gba|gbc|gb) /,'gb'],
-    [/ (pc|windows|steam|mac) /,'pc'],[/ (retro|nes|snes|super nintendo|n64|nintendo 64|mega ?drive|master ?system|megadrive|neo ?geo|atari) /,'retro']];
-  for(const [re,k] of T) if(re.test(p)) return k;
-  return 'autre';
-}
-/* Liste de contrôle de l'exemplaire : [clé, libellé (case cochée = tout va bien), défaut constaté].
-   L'article ne garde que les défauts : it.controle = {raye:false, ...}. Le boîtier 3D reflète ces défauts. */
-const JQ_CHECKS = {
-  disc:   [['support','Disque présent','disque absent'],['raye','Disque sans rayure','disque rayé'],['notice','Notice présente','notice manquante'],['boitier','Boîtier intact','boîtier abîmé']],
-  card:   [['support','Carte présente','carte absente'],['contacts','Contacts propres','contacts sales'],['boitier','Boîtier intact','boîtier abîmé']],
-  cart:   [['etiquette','Étiquette intacte','étiquette abîmée'],['contacts','Contacts propres','contacts sales']],
-  console:[['manettes','Manettes présentes','manette(s) manquante(s)'],['cables','Câbles et alimentation','câble(s) manquant(s)'],['console','Console intacte','console abîmée']],
-};
-const PLAT_SUPPORT = {switch:'card', switch2:'card', ds:'card', '3ds':'card', gb:'cart', retro:'cart'};   // les autres plateformes sont sur disque
-function jqKind(it){ if(it.type==='console') return 'console'; return PLAT_SUPPORT[jqKey(it.plateforme)]||'disc'; }
-const jqChecks = it => JQ_CHECKS[jqKind(it)].map(([k,t,d])=>({k,t,d,ok:!(it.controle&&it.controle[k]===false)}));
-function jqSetCheck(it,k,ok){
-  it.controle=it.controle||{};
-  if(ok) delete it.controle[k]; else it.controle[k]=false;
-  if(!Object.keys(it.controle).length) delete it.controle;
-}
 /* Console capable de faire tourner les jeux choisis ? Même plateforme (reconnue comme pour les boîtiers 3D),
    ou rétrocompatibilité. « Rétro » regroupe plusieurs machines : il faut alors que le nom de la plateforme corresponde. */
 const CONSOLE_RETRO = {switch2:['switch'], wiiu:['wii'], ps5:['ps4'], xseries:['xone','x360'], xone:['x360'], '3ds':['ds'], wii:['gc']};
@@ -2616,7 +3464,7 @@ function retourLoc(id){
       <button type="button" class="btn sm" style="margin-left:6px" onclick="retourMulti('${esc(l.membreId)}',['${esc(l.id)}'])">↩️ Rendre plusieurs articles</button></div>`:''}
     <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<l.debut?l.debut:today()}" min="${l.debut}" required></label>
     <label>État de l'article au retour<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label></div>
-    ${it?`<fieldset><legend>🔍 Contrôle de l'article <span class="muted">(mémorisé sur l'article)</span></legend><div class="grid2">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
+    ${it?`<fieldset><legend>🔍 Contrôle de l'article <span class="muted">(repris de la notice)</span></legend><div class="grid2">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Décochez ce qui manque ou est abîmé. Un défaut apparu pendant la location propose une retenue sur la caution.</p></fieldset>`:''}
     ${!l.paye?`<fieldset><legend>⚠️ Cette location n'est pas encore payée (reste ${eur(reste(l))})</legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
     ${cautionEtat(l)==='detenue'?`<fieldset><legend>💶 Caution : ${eur(l.caution.montant)} détenue</legend>
@@ -3965,6 +4813,7 @@ function vParams(){
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="caisseAuto" ${S.caisseAuto!==false?'checked':''}> Ouvrir la <b>caisse automatiquement</b> au début de la permanence (fond repris de la dernière fermeture)</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
+    <label class="chk"><input type="checkbox" name="jaquette3d" ${S.jaquette3d!==false?'checked':''}> Afficher la <b>jaquette 3D</b> sur la fiche des jeux (décoché : la fiche n'affiche que la notice, plus léger pour un PC modeste)</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
   ${panelChiffrement()}
@@ -4003,7 +4852,7 @@ document.addEventListener('submit', e=>{
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
     tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), cautionConsole:num(d.cautionConsole), cautionJeu:num(d.cautionJeu), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
-    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto});
+    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto, jaquette3d:!!d.jaquette3d});
   save(); toast('Réglages enregistrés'); render();
 });
 

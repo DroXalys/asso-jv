@@ -249,14 +249,32 @@ REMARQUE SUR LES PAIEMENTS ANCIENS
   dernière date de paiement connue, sans nom de personne. À partir de maintenant, chaque paiement est daté
   et signé séparément.
 
-RETOURS ET CONTROLE DES ARTICLES
-- Fenetre de retour : liste de controle de l'article (disque present, sans rayure, notice, boitier intact ; carte presente,
-  contacts propres ; manettes, cables et console intacte pour les consoles). L'etat est memorise sur l'article et repris au
-  retour suivant. Un defaut APPARU PENDANT LA LOCATION (case cochee puis decochee au retour) passe la caution en « retenir
-  une partie » avec le motif prerempli ; un defaut deja connu n'est pas impute au membre. Les defauts sont ajoutes aux notes.
+FICHE D'UN JEU OU D'UNE CONSOLE : boitier 3D + notice
+- A gauche, un boitier 3D DESSINE PAR L'APPLI : aucune image n'est telechargee ni stockee, tout fonctionne hors ligne.
+  Glisser pour le faire tourner ; molette pour zoomer ; double-clic pour le recentrer.
+  Desactivable : Parametres > « Afficher la jaquette 3D » (decoche : la fiche n'affiche que la notice, plus leger pour un PC modeste).
+  Boutons : Ouvrir / Fermer, quart de tour a gauche / a droite, Retourner (face / dos), Rotation auto.
+- Chaque plateforme a son fond commun et les proportions de son vrai boitier (Switch plus petite, DS presque carree,
+  cartouche pour Game Boy et Retro). La plateforme est reconnue d'apres le champ « Plateforme » (PS2, Switch, Wii U...).
+- « Ouvrir » : le boitier s'ouvre en deux coques autour de la tranche et montre le disque (ou la carte de jeu) et la notice.
+  Cliquer sur la notice du boitier ouvert la fait clignoter a droite. Tranche : titre et reference, a lire de bas en haut.
+- A droite, LA NOTICE : seule source des informations de l'exemplaire.
+  . En haut, l'etat (disponible, loue a..., en retard de N jours, a vendre...) avec l'action principale (Louer, Enregistrer le retour, Vendre).
+  . Etat, Genre, Joueurs et Notes se modifient d'un clic sur la valeur soulignee (sans ouvrir « Modifier »).
+  . CONTROLE DE L'EXEMPLAIRE : decocher ce qui manque ou est abime. Le boitier se met a jour avec une animation :
+    disque ou carte absent (il s'envole), disque raye (rayures et felure), notice manquante, boitier abime (felures),
+    contacts sales, etiquette dechiree (cartouche). Recocher la case annule l'effet.
+  . Les actions secondaires (Modifier, Mettre en vente, Retirer, Supprimer) sont sous la notice.
+- Retour d'une location : la liste de controle est reprise de la notice. Un defaut APPARU PENDANT LA LOCATION (case cochee
+  sur la notice, decochee au retour) passe la caution en « retenir une partie » avec le motif prerempli. Un defaut deja
+  connu avant la location n'est pas impute au membre. Les defauts constates sont ajoutes aux notes de la location.
+- Recocher une case de controle sur la notice demande confirmation (le defaut a-t-il bien ete corrige ?).
 - RETOUR GROUPE : quand un membre rend plusieurs articles, bouton « Rendre plusieurs articles » dans la fenetre de retour,
   « Retour groupe » sur sa fiche, ou « Tout » dans la liste « Retour d'un article ». Cocher les articles rendus : chacun garde
   son etat, sa liste de controle et sa caution ; la date, l'encaissement du reste et la remarque sont communs.
+- Consoles : la fiche affiche la PHOTO DE L'EXEMPLAIRE DU CLUB (Modifier > Photo de la console : choisir un fichier,
+  le glisser, ou coller une image avec Ctrl+V). Elle est reduite a 440 px (environ 20 a 40 Ko). Sans photo : vignette
+  aux couleurs de la plateforme. Liste de controle : manettes, cables et alimentation, console intacte.
 - Nouvelle location : dans l'onglet Consoles, les consoles compatibles avec les jeux choisis sont en surbrillance et en tete
   (meme plateforme, puis retrocompatibles : Switch 2/Switch, Wii U/Wii, PS5/PS4, Xbox Series/One/360, 3DS/DS, Wii/GameCube).
 - Les confirmations (suppressions, restauration, effacement...) s'affichent dans une fenetre de l'appli qui bloque le reste
