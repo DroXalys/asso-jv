@@ -327,6 +327,13 @@ legend{color:var(--muted);font-size:13px;padding:0 6px;font-weight:600}
 .tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:min(var(--radius),12px);border:var(--bw) solid var(--line)}
 .tabs button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:min(var(--radius),8px);cursor:pointer;font-size:14px;font-family:inherit;font-weight:600}
 .tabs button.on{background:var(--accent);color:var(--on-accent)}
+.pf-mini{display:inline-block;font-size:15px;margin-right:6px;cursor:help;vertical-align:-1px;filter:drop-shadow(0 0 4px rgba(255,90,140,.45))}
+.ftog{align-items:center}
+.ftog-l{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 6px 0 8px;text-transform:uppercase;letter-spacing:.04em}
+.ftog button{display:inline-flex;align-items:center;gap:7px}
+.ftog-c{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;border:2px solid currentColor;font-style:normal;font-size:11px;line-height:1;opacity:.75}
+.ftog button.on .ftog-c::after{content:'✓'}
+.ftog button.on .ftog-c{opacity:1;background:var(--on-accent);color:var(--accent);border-color:var(--on-accent)}
 select[size]{padding:4px}
 select[size] option{padding:5px 6px;border-radius:4px}
 select[size] option:checked{background:var(--accent);color:var(--on-accent)}
@@ -2444,7 +2451,7 @@ async function ideeRetirer(id){
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
+const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   if(ENC.ask) return;
@@ -2584,24 +2591,43 @@ function tableLocs(list, emptyMsg, total){
 
 /* ================= Membres ================= */
 function vMembres(){
+  if(!MF_ONGLETS[ui.mF]) ui.mF='tous';
+  const n=k=>db.membres.filter(MF_ONGLETS[k]).length;
+  const tab=(v,l)=>{ const c=v==='tous'?0:n(v); return `<button class="${ui.mF===v?'on':''}" onclick="ui.mF='${v}';render()">${l}${c?' ('+c+')':''}</button>`; };
   return `<div class="head"><div><h1>Membres</h1><p class="sub" style="margin:0">${db.membres.length} inscrit(s) · saison ${saisonCour()}</p></div><button class="btn primary" onclick="formMembre()">＋ Nouveau membre</button></div>
   <div class="toolbar">
+    <div class="tabs">${tab('tous','Tous')}${tab('locs','Location en cours')}${tab('retard','En retard')}${tab('dettes','Impayés')}${tab('pf','Portefeuille')}</div>
+    <div class="tabs ftog" title="Cochez pour n'afficher que les membres qui ont payé cette cotisation (saison ${saisonCour()}) ; les deux cochées = les deux payées">
+      <span class="ftog-l">Cotisation payée</span>${ftog('mCa','Asso')}${ftog('mCc','Club JV')}</div>
+    <select onchange="ui.mS=this.value;refreshList()" title="Ordre d'affichage">${opts([['nom','Tri : nom'],['carte','Tri : n° de carte'],['recent','Tri : derniers inscrits'],['locs','Tri : nombre de locations']],ui.mS)}</select>
     <input type="search" placeholder="Rechercher : nom, n° de carte, n° de badge, téléphone, email…" value="${esc(ui.mQ)}" oninput="ui.mQ=this.value;refreshList()">
-    <select onchange="ui.mF=this.value;refreshList()">${opts([['tous','Tous les membres'],['asso','À jour cotisation asso'],['nonasso','NON à jour asso'],['club','Inscrits club JV'],['nonclub','Non inscrits club JV'],['locs','Avec location en cours'],['dettes','Avec impayé']],ui.mF)}</select>
   </div><div id="list">${listMembres()}</div>`;
 }
+/* Onglets de la page Membres (comme pour les locations) */
+const MF_ONGLETS = {
+  tous:   ()=>true,
+  locs:   m=>locsDe(m.id).some(l=>!l.retour),
+  retard: m=>locsDe(m.id).some(l=>statutLoc(l)==='retard'),
+  dettes: m=>locsDe(m.id).some(l=>!l.paye),
+  pf:     m=>soldePF(m.id)>0
+};
+/* Bouton cochable de filtre (on/off) */
+const ftog=(k,l)=>`<button type="button" class="${ui[k]?'on':''}" aria-pressed="${!!ui[k]}" onclick="ui.${k}=!ui.${k};this.classList.toggle('on',ui.${k});this.setAttribute('aria-pressed',ui.${k});refreshList()"><i class="ftog-c"></i>${l}</button>`;
 function listMembres(){
-  const f=ui.mF;
-  const list=db.membres.filter(m=>match(ui.mQ,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel,m.email)).filter(m=>{
-    if(f==='asso') return aJour(m,'asso'); if(f==='nonasso') return !aJour(m,'asso');
-    if(f==='club') return aJour(m,'club'); if(f==='nonclub') return !aJour(m,'club');
-    if(f==='locs') return locsDe(m.id).some(l=>!l.retour); if(f==='dettes') return locsDe(m.id).some(l=>!l.paye);
-    return true;
-  }).sort(byNom);
+  const onglet=MF_ONGLETS[ui.mF]||MF_ONGLETS.tous;
+  const cotis=m=>(!ui.mCa||aJour(m,'asso'))&&(!ui.mCc||aJour(m,'club'));
+  const numCarte=m=>{ const x=parseInt(m.id,10); return isNaN(x)?Infinity:x; };
+  const tri={
+    nom: byNom,
+    carte: (a,b)=>numCarte(a)-numCarte(b)||String(a.id).localeCompare(String(b.id)),
+    recent: (a,b)=>String(b.inscription||'').localeCompare(String(a.inscription||''))||numCarte(b)-numCarte(a),
+    locs: (a,b)=>locsDe(b.id).length-locsDe(a.id).length||byNom(a,b)
+  }[ui.mS]||byNom;
+  const list=db.membres.filter(m=>match(ui.mQ,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel,m.email)).filter(m=>onglet(m)&&cotis(m)).sort(tri);
   if(!list.length) return `<p class="empty">${db.membres.length?'Aucun membre ne correspond.':'Aucun membre pour le moment. Cliquez sur « Nouveau membre ».'}</p>`;
   return `<table><thead><tr><th>N° carte</th><th>Badge</th><th>Nom</th><th>Contact</th><th>Cotisation asso</th><th>Club JV</th><th>Locations</th><th></th></tr></thead><tbody>${list.map(m=>{
     const ls=locsDe(m.id), enc=ls.filter(l=>!l.retour), ret=enc.filter(l=>statutLoc(l)==='retard').length, imp=ls.filter(l=>!l.paye).length;
-    return `<tr><td><b>${esc(m.id)}</b></td><td>${esc(m.badge)||'<span class="muted">—</span>'}</td><td><a onclick="ficheMembre('${esc(m.id)}')"><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}</a></td>
+    return `<tr><td><b>${esc(m.id)}</b></td><td>${esc(m.badge)||'<span class="muted">—</span>'}</td><td>${soldePF(m.id)>0?`<span class="pf-mini" title="Portefeuille : ${eur(soldePF(m.id))} de crédit">👛</span>`:''}<a onclick="ficheMembre('${esc(m.id)}')"><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}</a></td>
     <td>${esc(m.tel||'')}${m.email?`<br><span class="muted">${esc(m.email)}</span>`:''}</td>
     <td>${badgeCotis(m,'asso')}</td><td>${badgeCotis(m,'club')}</td>
     <td>${enc.length?badge(enc.length+' en cours','blue'):'<span class="muted">—</span>'} ${ret?badge(ret+' retard','red'):''} ${imp?badge(imp+' impayé','orange'):''}</td>

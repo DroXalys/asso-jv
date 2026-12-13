@@ -63,6 +63,11 @@ PREMIERS PAS
    automatiquement) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
    Le pseudo / gamertag peut être noté dans les notes. Cochez les cotisations payées
    (association 6 € et/ou club JV 5 €, modifiables dans Paramètres).
+   Liste des membres, filtres comme pour les locations : onglets Tous / Location en cours / En retard / Impayés /
+   Portefeuille (avec le nombre de membres concernes), boutons cochables « Cotisation payee : Asso / Club JV »
+   (Asso coche = seulement ceux qui ont paye l'asso ; Club JV = le club ; les deux = les deux cotisations payees,
+   saison en cours), tri (nom, n° de carte, derniers inscrits, nombre de locations) et recherche.
+   Les filtres se combinent (ex. onglet Impayés + Club JV coche).
    DISPENSE DE COTISATION (membre du bureau, benevole...) : bouton « 🤝 Dispenser de cotisation » sur la bordure du
    cadre des cotisations (nouveau membre, et fenetre « Payer une cotisation » de la fiche du membre).
    Le cadre bascule (animation) : on choisit la ou les cotisations dispensees et on indique le MOTIF (obligatoire) ;
