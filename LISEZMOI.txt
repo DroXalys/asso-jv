@@ -134,7 +134,7 @@ Paramètres > exports .csv (membres, cotisations, catalogue, locations)
 à ouvrir dans Excel ou LibreOffice.
 
 TABLEAU DE BORD : ACTIONS COURANTES
-- Grandes tuiles : Nouvelle location, Retour d'un article, Encaisser, Vendre un jeu,
+- Grandes tuiles : Nouvelle location, Retour d'un article, Encaisser, Vendre un jeu, Crediter / Rembourser un portefeuille,
   Nouveau membre, Trouver un membre, Ajouter un jeu/console, Jeux disponibles.
 - Retour et Encaisser ouvrent une liste filtrable ; la liste reste ouverte apres chaque action.
 - Trouver un membre : scannez un badge puis Entree pour ouvrir la fiche.
@@ -150,9 +150,43 @@ LOCATION DE PLUSIEURS ARTICLES
 LOCATION SUR PLUSIEURS SEMAINES ET ACOMPTES
 - Nouvelle location : choisir la duree (1 a 12 semaines). Le prix de chaque article est
   multiplie par la duree et la date de retour est calculee.
-- "Somme encaissee aujourd'hui" : par defaut le total, a modifier librement (acompte possible).
-  Boutons "Tout payer" / "Rien". Le reste a payer est affiche et suivi (Impayes, Encaisser).
-- Encaisser : on saisit la somme recue, le reste du est mis a jour.
+- "Somme encaissee aujourd'hui" : par defaut le total (moins le portefeuille du membre), a modifier librement (acompte
+  possible ; une somme superieure au du est creditee sur le portefeuille).
+  Le reste a payer est affiche et suivi (Impayes, Encaisser).
+- NE RIEN ENCAISSER : bouton « ⏸ Ne rien encaisser » sur la bordure du bloc « ④ Paiement ». Le bloc bascule
+  (animation) et propose deux choix ; « 💶 Encaisser maintenant » pour revenir au paiement normal :
+    * « ⏳ A regler plus tard » : le membre devra payer ; la location reste dans les impayes (Encaisser).
+      Note facultative (ex. « paiera samedi »), visible en survolant le badge « A regler plus tard ».
+    * « 🎁 Offerte » : rien a rembourser. MOTIF obligatoire (ex. « lot du tournoi », « ami de Lea »).
+      La location passe a 0 € : ni impaye, ni recette en comptabilite. Le montant offert, le motif, qui l'a
+      accorde et la date sont gardes (badge « Offerte » dans la liste, colonne dediee dans l'export CSV).
+- Encaisser : on saisit la somme recue, le reste du est mis a jour. Le portefeuille du membre est deduit d'office ;
+  une somme superieure au reste du est creditee sur son portefeuille.
+
+VERIFICATIONS AVANT LE DEPART (⑥, NOUVELLE LOCATION)
+- Derniere section du formulaire, avec les notes, en deux colonnes. « Verifie automatiquement » (deduit du formulaire) :
+  membre a jour (ou bloque), coordonnees (ni telephone ni e-mail = avertissement), articles et date de retour,
+  paiement (paye / acompte / a regler plus tard / offerte / surplus credite au portefeuille), caution dispensee.
+- « A verifier avec le membre » (cases a cocher) : « Caution de X EUR recue » (sauf dispense), « Etat du materiel verifie avec le membre » (la liste de
+  controle de chaque exemplaire est rappelee, avec ses defauts deja connus) et « Date de retour annoncee au membre ».
+- Compteur dans le titre (ex. « 5/7 · 2 a cocher », puis « pret »). L'enregistrement est refuse tant qu'un point est bloquant
+  (en rouge) ou qu'une case reste a cocher : les points manquants clignotent. Une case se decoche d'elle-meme si ce qu'elle
+  valide change (autre montant de caution, autres articles, autre date de retour).
+
+PORTEFEUILLE DES MEMBRES
+- Un membre peut verser de l'argent d'avance : tuile « 👛 Crediter un portefeuille » du tableau de bord, ou bouton « Crediter »
+  dans sa fiche (somme, mode, date, note).
+- Credit implicite : a une nouvelle location ou dans « Encaisser », une somme encaissee superieure au du est creditee
+  sur le portefeuille du membre (signale avant l'enregistrement).
+- Le solde est DEDUIT D'OFFICE des depenses suivantes : nouvelle location, Encaisser, cotisation (fiche du membre), achat
+  d'un jeu. Case « 👛 Utiliser le portefeuille » a decocher si le membre prefere garder son solde.
+- Fiche du membre : carte « Portefeuille » (solde, boutons « Crediter » / « Rembourser »), et historique (credits, utilisations, remboursements,
+  sommes rendues quand une location, une cotisation ou une vente payee avec le portefeuille est supprimee).
+- Rembourser (fiche du membre, ou tuile « 💸 Rembourser un portefeuille » du tableau de bord, qui ne propose que les membres
+  ayant un solde) : rend tout ou partie du solde (sortie de caisse). Un membre ne peut pas etre supprime tant qu'il a un solde.
+- Comptabilite : un versement sur un portefeuille entre dans la caisse (especes, cheque...) mais n'est PAS une recette, comme
+  une caution (hors bilan et hors tresorerie). La recette est comptee quand le portefeuille paie (mode « Portefeuille »).
+  Tuile « Portefeuilles membres » = total des soldes que le club doit encore aux membres.
 
 JEUX A VENDRE
 - Page Ventes, onglet "Jeux a vendre" : liste des jeux proposes a la vente, avec prix.
@@ -298,10 +332,18 @@ FICHE D'UN JEU OU D'UNE CONSOLE : boitier 3D + notice
 
 CAUTIONS
 - Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
-- Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait avec le montant (modifiable) et la case
-  « Caution recue » (cochee par defaut) + le mode (especes, cheque...). Une caution est creee par console louee.
-  La location est REFUSEE tant que la caution n'est pas encaissee (case decochee). Pour dispenser un membre, mettre le montant a 0.
+- Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait, dispose comme le paiement :
+  montant par console / par jeu (modifiable), mode de versement, total de la caution. Une caution est creee par console louee.
+  La reception de la caution se confirme dans « ⑥ Verifications avant le depart » (case « Caution de X EUR recue ») :
+  la location est REFUSEE tant que cette case n'est pas cochee, sauf dispense (ci-dessous).
   Un jeu n'exige de caution que si « Caution par jeu » est superieure a 0 dans les Parametres.
+- DISPENSE DE CAUTION (ami ou connaissance d'un membre du club...) : bouton « 🤝 Dispenser de caution » sur la bordure du
+  bloc « ⑤ Caution » : le bloc bascule (animation) vers le champ du motif ; « ↩ Demander la caution » pour revenir. Il faut
+  indiquer le MOTIF (obligatoire, ex. « ami de Lea, membre du bureau » ; les motifs deja utilises sont proposes). Aucune
+  caution n'est demandee ; la location garde le motif, le montant qui aurait ete demande, qui l'a accorde et la date.
+  Une caution « a verser » peut aussi etre dispensee apres coup : bouton « 🛡️ Caution » > « Dispenser... » (motif demande).
+  Etiquette « Caution dispensee » sur la location (motif au survol) ; « 🛡️ Caution » permet d'en demander une finalement
+  (la dispense est alors annulee). La dispense figure dans le journal des actions et dans l'export locations (.csv).
 - Retour d'une location : un bloc « Caution » propose de la rendre en totalite, d'en retenir une partie (somme + motif, ex. manette
   cassee) ou de la garder pour l'instant.
 - Bouton « 🛡️ Caution » sur chaque ligne de location : encaisser une caution a verser, la rendre ou en retenir une partie, ajouter une
@@ -311,7 +353,7 @@ CAUTIONS
 - Comptabilite : une caution n'est PAS une recette. Les cautions recues et rendues apparaissent dans le journal et dans la caisse
   (especes en caisse, cloture de caisse) mais pas dans le bilan, ni dans la tresorerie. Seule la somme retenue pour dommages est
   comptee en recette (« Retenues sur caution »). La tuile « Cautions detenues » affiche ce que le club doit encore rendre.
-- Export locations (.csv) : colonnes caution (montant, etat, dates, retenue).
+- Export locations (.csv) : colonnes caution (montant, etat, dates, retenue, motif de dispense).
 
 OUTILS (menu "Outils", a la place de "Parametres")
 - Passer la souris sur "Outils" ouvre un sous-menu : Journal des actions, Statistiques, Idees d'achat, Import, Parametres (en dernier). Un clic sur "Outils"

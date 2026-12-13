@@ -338,6 +338,19 @@ select[size] option:checked{background:var(--accent);color:var(--on-accent)}
 /* Fiches */
 .fiche{display:grid;grid-template-columns:1fr 1fr;gap:7px 24px;background:var(--panel2);padding:14px 16px;border-radius:min(var(--radius),10px);border:1px solid var(--line)}
 .fiche div span{color:var(--muted);display:inline-block;min-width:125px}
+.fiche div.pf-card{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;padding:10px 12px;border-radius:12px;border:var(--bw) solid var(--line);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent 70%)}
+.fiche div.pf-card.on{border-color:color-mix(in srgb,var(--green) 55%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--green) 12%,transparent),transparent 70%)}
+.pf-card .pf-ic{display:grid;place-items:center;width:42px;height:42px;min-width:0!important;border-radius:12px;font-size:22px;background:var(--panel);border:var(--bw) solid var(--line)}
+.pf-card .pf-t{display:flex;flex-direction:column;min-width:0!important;color:var(--txt)!important;line-height:1.2;flex:1}
+.pf-card .pf-t small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.pf-card .pf-t b{font-size:22px;font-weight:800}.pf-card.on .pf-t b{color:var(--green)}
+.pf-card .pf-t em{font-style:normal;color:var(--muted);font-size:12px;margin-top:2px}
+.pf-card .pf-btns{display:flex;gap:8px;min-width:0!important;color:inherit!important}
+.pf-btn{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:700;padding:7px 14px 7px 8px;border-radius:999px;cursor:pointer;border:var(--bw) solid var(--line);background:var(--panel);color:var(--txt);transition:transform .15s,border-color .2s,background .2s,color .2s}
+.pf-btn i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px;color:#fff}
+.pf-btn.add i{background:var(--green)}.pf-btn.out i{background:var(--orange)}
+.pf-btn.add:hover{border-color:var(--green);color:var(--green)}.pf-btn.out:hover:not(:disabled){border-color:var(--orange);color:var(--orange)}
+.pf-btn:active:not(:disabled){transform:scale(.96)}.pf-btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* Thèmes (choix) */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:6px}
@@ -593,6 +606,30 @@ body.nav-top .side .foot{margin:0}
 .stepper{display:flex;gap:6px;align-items:stretch}.stepper input{text-align:center;font-weight:700;flex:1;min-width:0}.stepper button{width:44px;flex:none;font-size:22px;line-height:1;background:var(--panel2);color:var(--txt);border:var(--bw) solid var(--line);border-radius:var(--radius);cursor:pointer}.stepper button:hover{border-color:var(--accent)}
 .qa{border:var(--bw) dashed var(--line);border-radius:var(--radius);padding:10px 14px;margin:12px 0;background:var(--panel2)}.qa summary{cursor:pointer;font-weight:700;color:var(--accent)}
 .payfs{margin-bottom:12px}.payinfo{font-size:14px;line-height:1.7;padding-top:2px}
+.cautfs{}.swfs{position:relative;transition:border-color .3s}.swfs.disp{border-color:var(--accent);border-style:dashed}
+.cd-lg{display:inline-block;max-width:0;overflow:hidden;vertical-align:bottom;white-space:nowrap;opacity:0;transition:max-width .35s ease,opacity .3s}.swfs.disp .cd-lg{max-width:120px;opacity:1;color:var(--accent);margin-left:.3em}
+.cd-tog{position:absolute;top:-14px;right:14px;z-index:1;display:grid;font:inherit;font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;border:var(--bw) solid var(--line);background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));color:var(--txt);cursor:pointer;transition:background .3s,color .3s,border-color .3s,transform .15s}
+.cd-tog:hover{border-color:var(--accent);color:var(--accent)}.cd-tog:active{transform:scale(.96)}.swfs.disp .cd-tog{background:var(--accent);background-image:none;border-color:var(--accent);color:#fff}
+.cd-tog span{grid-area:1/1;transition:opacity .25s,transform .3s}.cd-t2,.swfs.disp .cd-t1{opacity:0;transform:translateY(6px)}.swfs.disp .cd-t2{opacity:1;transform:none}
+.cd-stage{position:relative;overflow:hidden;transition:height .36s cubic-bezier(.2,.8,.2,1)}
+.cd-face{min-width:0;transition:opacity .28s ease,transform .36s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.cd-disp,.swfs.disp .cd-normal{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .3s ease,visibility 0s .3s}
+.cd-disp{transform:translateX(40px)}.swfs.disp .cd-normal{transform:translateX(-40px)}
+.swfs.disp .cd-disp{position:relative;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .28s ease .08s,transform .36s cubic-bezier(.2,.8,.2,1) .08s,visibility 0s}
+.pd-choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.pd-opt{display:flex;flex-direction:column;gap:3px;padding:9px 12px 9px 34px;position:relative;border:var(--bw) solid var(--line);border-radius:10px;cursor:pointer;font-weight:400;transition:border-color .2s,background .2s}.pd-opt input[type=radio]{position:absolute;left:12px;top:12px;width:auto;margin:0;padding:0;accent-color:var(--accent)}.pd-opt>span{color:var(--txt);font-size:14px}.pd-opt small{color:var(--muted);line-height:1.4}.pd-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+@media (max-width:640px){.pd-choix{grid-template-columns:1fr}}
+.vf-n{font-weight:400;color:var(--muted);margin-left:.2em}
+.vf-list{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;align-items:start}.vf-col{display:grid;gap:8px;align-content:start}.vf-h{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--txt);text-transform:none;letter-spacing:0}.vf-h .muted{font-weight:400}
+@media (max-width:760px){.vf-list{grid-template-columns:1fr}}
+.vf{display:grid;grid-template-columns:20px 1fr;gap:3px 10px;align-items:start;padding:8px 11px;border-radius:10px;border:var(--bw) solid var(--line);font-size:14px;font-weight:400;color:var(--txt);margin:0;line-height:1.4}
+.vf .ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.vf-ok .ic{background:var(--green)}.vf-warn .ic{background:var(--orange)}.vf-ko .ic{background:var(--red)}.vf-ko{border-color:var(--red)}.vf-warn{border-color:color-mix(in srgb,var(--orange) 55%,var(--line))}
+.vf small{grid-column:2;color:var(--muted);font-size:12.5px;line-height:1.45}.vf-def{color:var(--orange)}
+.vf-todo{cursor:pointer;border-style:dashed;border-color:var(--accent)}.vf-todo input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}
+.vf-done{border-style:solid;border-color:var(--green)}
+.vf-flash{animation:vfFlash 1s ease}
+@keyframes vfFlash{0%,100%{box-shadow:0 0 0 0 transparent}25%,65%{box-shadow:0 0 0 3px var(--red)}}
+@media (prefers-reduced-motion:reduce){.cd-face,.cd-tog span,.cd-lg,.swfs{transition:none!important}}
 
 
 /* ============ TABLEAU DE BORD : EN-TÊTE ET SECTIONS ============ */
@@ -1010,7 +1047,7 @@ function defaultDb(){
   return {version:2,
     settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,refSep:' ',refPad:1,comparateur:'idealo',prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',spriteStyle:'16',rawgKey:'',logoMode:'auto',logoPreset:'manette',logoImg:''},
-    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],idees:[],ideesEcartees:[],seq:{loc:1,vente:1,compta:1,caisse:0},bureau:defaultBureau()};
+    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],idees:[],ideesEcartees:[],portefeuille:[],seq:{loc:1,vente:1,compta:1,caisse:0,pf:1},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
 async function loadLocalAsync(){
@@ -1030,7 +1067,7 @@ function normalizeDb(d){
   const def = defaultDb();
   d.settings = Object.assign({}, def.settings, d.settings||{});
   d.membres = d.membres||[]; d.items = d.items||[]; d.locations = d.locations||[];
-  d.ventes = d.ventes||[]; d.seq = Object.assign({}, def.seq, d.seq||{});
+  d.ventes = d.ventes||[]; d.seq = Object.assign({}, def.seq, d.seq||{}); if(!Array.isArray(d.portefeuille)) d.portefeuille=[];
   d.membres.forEach(m=>{ m.cotisations = m.cotisations||[]; });
   d.locations.forEach(l=>{ if(l.verse==null) l.verse = l.paye ? (Number(l.montant)||0) : 0; if(!l.semaines) l.semaines=1;
     if(!Array.isArray(l.paiements)){ const v=Number(l.verse)||0; l.paiements = v>0 ? [{date:l.datePaiement||l.debut, montant:v, mode:l.mode||'', par:''}] : []; }
@@ -1471,14 +1508,46 @@ const verse = l => l.verse==null ? (l.paye?num(l.montant):0) : num(l.verse);
 const reste = l => Math.max(0, Math.round((num(l.montant)-verse(l))*100)/100);
 function setVerse(l,v,date,mode){ const old=verse(l); l.verse=Math.round(v*100)/100; l.paye=reste(l)<=0; if(date){ l.datePaiement=date; if(mode) l.mode=mode; }
   const dl=Math.round((l.verse-old)*100)/100; if(dl!==0) (l.paiements=l.paiements||[]).push({date:date||today(), montant:dl, mode:mode||l.mode||'', par:operateur()}); }
-const badgePay = l => l.paye ? badge('Payé','green') : verse(l)>0 ? badge('Acompte '+eur(verse(l)),'orange') : badge('Non payé','orange');
+/* ---- Portefeuille des membres : argent versé d'avance, déduit des dépenses suivantes (locations, cotisations, achats).
+   db.portefeuille = [{id, date, membreId, montant (+ crédit / − usage), type:'credit'|'usage'|'rembours'|'annulation', mode, lib, ref, par}]
+   Comptabilité : un crédit (ou un remboursement) est une entrée (sortie) de caisse hors bilan, comme une caution ;
+   la recette est comptée quand le portefeuille paie quelque chose (paiement au mode « Portefeuille »). ---- */
+const PF='Portefeuille';
+const soldePF = id => Math.round((db.portefeuille||[]).filter(x=>x.membreId===id).reduce((a,x)=>a+num(x.montant),0)*100)/100;
+const pfMembres = () => db.membres.map(m=>[m,soldePF(m.id)]).filter(([,s])=>s>0.004);
+const pfTotal = () => Math.round(pfMembres().reduce((a,[,s])=>a+s,0)*100)/100;
+function pfMouv(membreId, montant, type, o={}){
+  if(!Array.isArray(db.portefeuille)) db.portefeuille=[]; db.seq.pf=db.seq.pf||1;
+  const e={id:'P'+String(db.seq.pf++).padStart(5,'0'), date:o.date||today(), membreId, montant:Math.round(montant*100)/100, type, mode:o.mode||'', lib:o.lib||'', ref:o.ref||'', par:operateur()||''};
+  db.portefeuille.push(e); return e;
+}
+/* Ligne « Utiliser le portefeuille » d'un formulaire de paiement : cochée d'office, elle déduit le solde (jusqu'au montant dû).
+   Renvoie la somme prise sur le portefeuille (aussi gardée dans el.dataset.w). */
+function pfLigne(el, membreId, du){
+  if(!el) return 0;
+  const s=membreId?soldePF(membreId):0, cb=el.querySelector('input'), on = cb && el.dataset.mid===String(membreId) ? cb.checked : true;
+  el.dataset.mid=membreId||'';
+  if(s<=0.004 || du<=0.004){ el.innerHTML=''; el.dataset.w=0; return 0; }
+  const w=on?Math.min(s,du):0; el.dataset.w=w;
+  el.innerHTML=`<label class="chk pf-use"><input type="checkbox" ${on?'checked':''}> 👛 Utiliser le portefeuille : <b>${eur(Math.min(s,du))}</b> <span class="muted">(solde ${eur(s)})</span></label>`;
+  return w;
+}
+const pfPaye = l => Math.round((l.paiements||[]).filter(p=>p.mode===PF).reduce((a,p)=>a+num(p.montant),0)*100)/100;
+const pfType = {credit:['Crédit','green'], usage:['Utilisé','blue'], rembours:['Remboursé','orange'], annulation:['Restitué','grey']};
+const offerteTxt = l => { const x=l.offerte; return x ? `Location offerte${num(x.montant)>0?' ('+eur(x.montant)+')':''} : ${x.motif||'sans motif'}${x.par?' · par '+x.par:''}${x.le?' le '+fd(x.le):''}` : ''; };
+const badgePay = l => { const pd=l.paiementDiffere, t=pd&&!l.paye ? ` title="${esc(`À régler plus tard${pd.note?' : '+pd.note:''}${pd.par?' · noté par '+pd.par:''}${pd.le?' le '+fd(pd.le):''}`)}"` : '';
+  if(l.offerte && num(l.montant)<=0) return `<span class="badge grey" title="${esc(offerteTxt(l))}">🎁 Offerte</span>`;
+  return l.paye ? badge('Payé','green') : verse(l)>0 ? `<span class="badge orange"${t}>Acompte ${esc(eur(verse(l)))}</span>` : `<span class="badge orange"${t}>${pd?'À régler plus tard':'Non payé'}</span>`; };
 /* ---- Cautions : somme détenue pendant la location puis rendue (ou en partie retenue pour dégâts). Pas une recette. ---- */
 const cautionDefaut = type => num(type==='console' ? db.settings.cautionConsole : db.settings.cautionJeu);
 function cautionEtat(l){ const c=l.caution; if(!c || num(c.montant)<=0) return 'aucune'; if(c.dateRendu) return 'rendue'; return c.dateVerse ? 'detenue' : 'attendue'; }
 const cautionsDetenues = () => db.locations.filter(l=>cautionEtat(l)==='detenue');
 const totalCautions = () => Math.round(cautionsDetenues().reduce((a,l)=>a+num(l.caution.montant),0)*100)/100;
+/* Dispense de caution (ami ou connaissance d'un membre…) : l.cautionDispense = {motif, montant (caution qui aurait été demandée), par, le} */
+const dispenseTxt = l => { const x=l.cautionDispense; return x ? `Caution dispensée${num(x.montant)>0?' ('+eur(x.montant)+')':''} : ${x.motif||'sans motif'}${x.par?' · par '+x.par:''}${x.le?' le '+fd(x.le):''}` : ''; };
 function badgeCaution(l){
-  const e=cautionEtat(l), c=l.caution||{}; if(e==='aucune') return '';
+  const e=cautionEtat(l), c=l.caution||{};
+  if(e==='aucune') return l.cautionDispense ? `<span class="badge grey" title="${esc(dispenseTxt(l))}">Caution dispensée</span>` : '';
   if(e==='attendue') return badge('Caution '+eur(c.montant)+' à verser','orange');
   if(e==='detenue') return l.retour ? badge('Caution '+eur(c.montant)+' à rendre','red') : badge('Caution '+eur(c.montant)+' détenue','violet');
   return num(c.retenue)>0 ? badge('Caution rendue · '+eur(c.retenue)+' retenus','orange') : badge('Caution rendue','grey');
@@ -2406,6 +2475,8 @@ function vDash(){
         <button class="act-tile" onclick="formPicker('retour')">${retards.length?`<span class="act-badge red">${retards.length} en retard</span>`:''}<span class="act-ic">↩️</span><span class="act-tx"><b>Retour d'un article</b><small>${actives.length} location(s) en cours</small></span></button>
         <button class="act-tile" onclick="formPicker('paiement')">${impayes.length?`<span class="act-badge orange">${eur(sumImp)}</span>`:''}<span class="act-ic">💶</span><span class="act-tx"><b>Encaisser</b><small>${impayes.length} location(s) à payer</small></span></button>
         <button class="act-tile" onclick="formVente()"><span class="act-ic">🏷️</span><span class="act-tx"><b>Vendre un jeu</b><small>${nVente} jeu(x) en vente</small></span></button>
+        <button class="act-tile" onclick="formCredit()"><span class="act-ic">👛</span><span class="act-tx"><b>Créditer un portefeuille</b><small>${pfMembres().length?`${pfMembres().length} membre(s) · ${eur(pfTotal())} en réserve`:'Avance d\'un membre'}</small></span></button>
+        <button class="act-tile" onclick="formRembourser()"><span class="act-ic">💸</span><span class="act-tx"><b>Rembourser un portefeuille</b><small>${pfMembres().length?`Rendre le solde d'un membre`:'Aucun solde à rendre'}</small></span></button>
         ${tileCaisse()}
       </div></section>
     <section class="dsec c-gestion"><h2 class="dsec-t"><i>🗂️</i> Gestion du club</h2>
@@ -2454,8 +2525,8 @@ function tableLocs(list, emptyMsg, total){
       <td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
       <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
-      <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'?'<br><span class="pay-caution">'+badgeCaution(l)+'</span>':''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
-      <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
+      <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'||l.cautionDispense?'<br><span class="pay-caution">'+badgeCaution(l)+'</span>':''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
+      <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||l.cautionDispense||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
   }).join('');
   const foot = total ? `<tfoot><tr><td colspan="6">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
@@ -2544,6 +2615,10 @@ function ficheMembre(id){
       <div><span>N° de badge</span>${esc(m.badge)||'—'}</div><div><span>Inscrit le</span>${fd(m.inscription)}</div>
       <div><span>Naissance</span>${fd(m.naissance)}</div><div><span>Peut louer</span>${el.ok?badge('Oui','green'):badge('Non','red')}</div>
       ${m.notes?`<div style="grid-column:1/-1"><span>Notes</span>${esc(m.notes)}</div>`:''}
+      <div class="pf-card${soldePF(id)>0?' on':''}"><span class="pf-ic">👛</span>
+        <span class="pf-t"><small>Portefeuille</small><b>${eur(soldePF(id))}</b>${soldePF(id)>0?'<em>déduit d\'office des prochaines dépenses</em>':'<em>aucune avance</em>'}</span>
+        <span class="pf-btns"><button type="button" class="pf-btn add" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formCredit('${esc(id)}')"><i>＋</i> Créditer</button>
+        <button type="button" class="pf-btn out" ${soldePF(id)>0?'':'disabled title="Aucun solde à rembourser"'} onclick="currentFiche=()=>ficheMembre('${esc(id)}');formRembourser('${esc(id)}')"><i>↩</i> Rembourser</button></span></div>
     </div>
     ${!el.ok||el.infos.length?`<div class="warn ${el.ok?'orange':'red'}" style="margin-top:12px">${[...el.bloq,...el.infos].map(esc).join('<br>')}</div>`:''}
     <div class="actions-left">
@@ -2561,21 +2636,29 @@ function ficheMembre(id){
       <input type="date" name="date" value="${today()}" style="width:auto">
       <input type="number" step="0.01" min="0" name="montant" id="cmont" value="${S.cotisAsso}" style="width:100px"> €
       <select name="mode">${opts(MODES)}</select>
+      <span id="cpf"></span>
       <button class="btn green">Enregistrer le paiement</button>
     </form>
-    ${cot.length?`<table><thead><tr><th>Type</th><th>Saison</th><th>Payée le</th><th>Montant</th><th>Mode</th><th></th></tr></thead><tbody>${cot.map(c=>`<tr><td>${c.type==='asso'?badge('Association','violet'):badge('Club JV','blue')}</td><td>${esc(c.saison)}</td><td>${fd(c.date)}</td><td>${eur(c.montant)}</td><td>${esc(c.mode||'')}</td><td class="act"><button class="btn sm ghost" title="Supprimer" onclick="supprCotis('${esc(id)}',${m.cotisations.indexOf(c)})">🗑</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune cotisation enregistrée.</p>'}
+    ${cot.length?`<table><thead><tr><th>Type</th><th>Saison</th><th>Payée le</th><th>Montant</th><th>Mode</th><th></th></tr></thead><tbody>${cot.map(c=>`<tr><td>${c.type==='asso'?badge('Association','violet'):badge('Club JV','blue')}</td><td>${esc(c.saison)}</td><td>${fd(c.date)}</td><td>${eur(c.montant)}</td><td>${esc(c.mode||'')}${num(c.pf)>0&&c.mode!==PF?' <span class="muted">+ portefeuille '+eur(c.pf)+'</span>':''}</td><td class="act"><button class="btn sm ghost" title="Supprimer" onclick="supprCotis('${esc(id)}',${m.cotisations.indexOf(c)})">🗑</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune cotisation enregistrée.</p>'}
     <h3>Achats de jeux (${achats.length})</h3>
     ${tableVentes(achats,'Aucun achat.',{total:true})}
     <h3>Historique des locations (${locs.length})</h3>
     ${tableLocs(locs,'Aucune location.',true)}
+    ${tablePF(id)}
   `, true);
   currentFiche = null;
-  $('#ctype').onchange = e => { $('#cmont').value = e.target.value==='asso'?S.cotisAsso:S.cotisClub; };
+  const cpfSync=()=>pfLigne($('#cpf'), id, num($('#cmont').value));
+  $('#ctype').onchange = e => { $('#cmont').value = e.target.value==='asso'?S.cotisAsso:S.cotisClub; cpfSync(); };
+  $('#cmont').oninput = cpfSync; cpfSync();
   $('#fc').onsubmit = e => {
     e.preventDefault(); if(estVerrouille()) return lockMsg(); const d=Object.fromEntries(new FormData(e.target));
     if(m.cotisations.some(c=>c.type===d.type && c.saison===d.saison)) return toast(`Cotisation ${d.type==='asso'?'association':'club JV'} ${d.saison} déjà enregistrée`, true);
-    m.cotisations.push({type:d.type, saison:d.saison, date:d.date||today(), montant:num(d.montant), mode:d.mode, par:operateur()});
-    save(); toast('Cotisation enregistrée',false,'paiement'); render(); ficheMembre(id);
+    // portefeuille déduit d'office : c.pf = part payée avec (la comptabilité la range au mode « Portefeuille »)
+    const mt=num(d.montant), W=Math.min(num($('#cpf').dataset.w), soldePF(id), mt), lib=`Cotisation ${d.type==='asso'?'association':'club JV'} ${d.saison}`;
+    const c={type:d.type, saison:d.saison, date:d.date||today(), montant:mt, mode:W>=mt-0.004&&W>0?PF:d.mode, par:operateur()};
+    if(W>0){ c.pf=W; pfMouv(id, -W, 'usage', {date:c.date, lib, ref:'cotis:'+d.type+':'+d.saison}); }
+    m.cotisations.push(c);
+    save(); toast(`Cotisation enregistrée${W>0?` (dont ${eur(W)} du portefeuille, solde ${eur(soldePF(id))})`:''}`,false,'paiement'); render(); ficheMembre(id);
   };
   // Les boutons d'action dans les tableaux de la fiche reviennent à la fiche
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheMembre(id); },true));
@@ -2583,10 +2666,76 @@ function ficheMembre(id){
 async function supprCotis(id, idx){
   const m=membre(id), c=m.cotisations[idx];
   if(!await confirmBox({titre:'🗑️ Supprimer une cotisation', danger:true, ok:'Supprimer', html:dlgP(`Supprimer la cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} (${eur(c.montant)}) ?`)})) return;
-  m.cotisations.splice(idx,1); save(); toast('Cotisation supprimée'); render(); ficheMembre(id);
+  if(num(c.pf)>0) pfMouv(id, num(c.pf), 'annulation', {lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} supprimée`, ref:'cotis:'+c.type+':'+c.saison});
+  m.cotisations.splice(idx,1); save(); toast(`Cotisation supprimée${num(c.pf)>0?` · ${eur(c.pf)} rendus au portefeuille`:''}`); render(); ficheMembre(id);
+}
+/* ---- Portefeuille : historique (fiche membre), crédit (tableau de bord, fiche) et remboursement ---- */
+function tablePF(id){
+  const L=(db.portefeuille||[]).filter(x=>x.membreId===id).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  if(!L.length) return '';
+  return `<h3>👛 Portefeuille <span class="muted" style="font-weight:400">· solde ${eur(soldePF(id))}</span></h3>
+    <table><thead><tr><th>Date</th><th>Opération</th><th>Détail</th><th class="r">Montant</th><th>Mode</th><th>Par</th></tr></thead><tbody>${L.map(x=>{ const [t,c]=pfType[x.type]||[x.type,'grey'];
+      return `<tr><td>${fd(x.date)}</td><td>${badge(t,c)}</td><td>${esc(x.lib||'')}</td><td class="r" style="color:${x.montant>0?'var(--green)':'var(--orange)'}">${x.montant>0?'+':'−'}${eur(Math.abs(x.montant))}</td><td>${esc(x.mode||'')}</td><td>${esc(x.par||'')}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function formCredit(preM){
+  openModal('👛 Créditer un portefeuille', `<form id="f">
+    ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· carte n° ${esc(preM)}</span></p>`
+      :`<label>Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="6"></select>`}
+    <p id="psolde" style="margin:10px 0"></p>
+    <div class="grid3"><label>Somme versée (€)<input type="number" step="0.01" min="0.01" name="montant" id="pmt" required></label>
+      <label>Mode<select name="mode">${opts(MODES)}</select></label><label>Date<input type="date" name="date" value="${today()}"></label></div>
+    <label>Note <span class="muted">(facultatif)</span><input name="lib" maxlength="120" placeholder="Ex. avance pour les prochaines locations"></label>
+    <p class="muted" style="margin:4px 0 0">Le solde est déduit d'office de ses prochaines dépenses au club (locations, cotisations, achats de jeux). L'argent entre en caisse mais n'est compté en recette qu'au moment où il sert à payer.</p>
+    <div class="actions">${cancelBtn}<button class="btn green">Créditer</button></div></form>`);
+  const msel=$('#msel');
+  const sync=()=>{ const m=membre(msel.value), v=num($('#pmt').value); $('#psolde').innerHTML = m ? `Solde actuel : <b>${eur(soldePF(m.id))}</b>${v>0?` → après versement : <b style="color:var(--green)">${eur(soldePF(m.id)+v)}</b>`:''}` : '<span class="muted">Choisissez le membre.</span>'; };
+  if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=db.membres.filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
+      msel.innerHTML=list.length?list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}${soldePF(m.id)>0?'  · 👛 '+eur(soldePF(m.id)):''}</option>`).join(''):'<option disabled>Aucun membre trouvé</option>';
+      if(!msel.value && list.length===1) msel.value=list[0].id; sync(); };
+    $('#mq').oninput=fillM; msel.onchange=sync; fillM(); $('#mq').focus(); }
+  else { sync(); $('#pmt').focus(); }
+  $('#pmt').oninput=sync;
+  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), m=membre(msel.value), mt=num(d.montant);
+    if(!m) return toast('Choisissez le membre', true);
+    if(mt<=0) return toast('Indiquez la somme versée', true);
+    pfMouv(m.id, mt, 'credit', {date:d.date||today(), mode:d.mode, lib:(d.lib||'').trim()||'Versement d\'avance'});
+    save(); toast(`Portefeuille de ${nomM(m)} crédité de ${eur(mt)} (${d.mode}) · solde ${eur(soldePF(m.id))}`,false,'paiement'); finish(); };
+}
+/* Rembourser : depuis la fiche (membre connu) ou le tableau de bord (choix parmi les membres qui ont un solde) */
+function formRembourser(preM){
+  if(preM && soldePF(preM)<=0) return toast('Aucun solde à rembourser', true);
+  if(!preM && !pfMembres().length) return toast('Aucun portefeuille à rembourser : aucun membre n\'a de solde', true);
+  openModal('👛 Rembourser un portefeuille', `<form id="f">
+    ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· carte n° ${esc(preM)}</span></p>`
+      :`<label>Membre <span class="muted">(seuls les membres qui ont un solde)</span><input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="6"></select>`}
+    <p id="psolde" style="margin:10px 0"></p>
+    <div class="grid3"><label>Somme rendue (€)<input type="number" step="0.01" min="0.01" name="montant" id="pmt" required></label>
+      <label>Mode<select name="mode">${opts(MODES)}</select></label><label>Date<input type="date" name="date" value="${today()}"></label></div>
+    <label>Motif <span class="muted">(facultatif)</span><input name="lib" maxlength="120" placeholder="Ex. départ du club"></label>
+    <div class="actions">${cancelBtn}<button class="btn primary">Rembourser</button></div></form>`);
+  const msel=$('#msel'); let last=null;
+  // changer de membre propose son solde entier ; la somme reste modifiable (remboursement partiel)
+  const sync=()=>{ const m=membre(msel.value), s=m?soldePF(m.id):0;
+    if(m && m.id!==last){ last=m.id; $('#pmt').value=s; $('#pmt').max=s; }
+    const v=num($('#pmt').value);
+    $('#psolde').innerHTML = m ? `Solde actuel : <b>${eur(s)}</b>${v>0?` → après remboursement : <b style="color:${v>s+0.004?'var(--red)':'var(--orange)'}">${eur(s-v)}</b>`:''}` : '<span class="muted">Choisissez le membre.</span>'; };
+  if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=pfMembres().map(([m])=>m).filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
+      msel.innerHTML=list.length?list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}  · 👛 ${eur(soldePF(m.id))}</option>`).join(''):'<option disabled>Aucun membre trouvé</option>';
+      if(!msel.value && list.length===1) msel.value=list[0].id; sync(); };
+    $('#mq').oninput=fillM; msel.onchange=sync; fillM(); $('#mq').focus(); }
+  else { sync(); $('#pmt').focus(); }
+  $('#pmt').oninput=sync;
+  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), m=membre(msel.value), mt=num(d.montant);
+    if(!m) return toast('Choisissez le membre', true);
+    const s=soldePF(m.id);
+    if(mt<=0) return toast('Indiquez la somme rendue', true);
+    if(mt>s+0.004) return toast(`Le solde n'est que de ${eur(s)}`, true);
+    pfMouv(m.id, -mt, 'rembours', {date:d.date||today(), mode:d.mode, lib:(d.lib||'').trim()||'Remboursement du solde'});
+    save(); toast(`Portefeuille : ${eur(mt)} rendus à ${nomM(m)} (${d.mode}) · solde ${eur(soldePF(m.id))}`); finish(); };
 }
 async function supprMembre(id){
   const m=membre(id), ls=locsDe(id);
+  if(soldePF(id)>0) return toast(`Impossible : son portefeuille contient encore ${eur(soldePF(id))}. Remboursez-le d'abord (fiche du membre).`, true);
   if(ls.some(l=>!l.retour)) return toast('Impossible : ce membre a une location en cours', true);
   if(ls.some(l=>!l.paye)) return toast('Impossible : ce membre a une location non payée', true);
   if(!await confirmBox({titre:'🗑️ Supprimer un membre', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement ${nomM(m)} (${id}) ?\nSon historique de locations et d'achats sera conservé.`)})) return;
@@ -3578,21 +3727,39 @@ function formLocation(id, preM, preI){
         <span class="stepper"><button type="button" id="sm" aria-label="Moins">−</button><input type="number" id="sem" min="1" max="52" step="1" value="1" inputmode="numeric"><button type="button" id="sp" aria-label="Plus">+</button></span></label>
       <label>Retour prévu<input id="fin" readonly></label>
     </div>
-    <fieldset class="payfs"><legend>④ Paiement</legend>
+    <fieldset class="payfs swfs" id="payfs"><legend>④ Paiement<span class="cd-lg"> non encaissé</span></legend>
+      <button type="button" class="cd-tog" id="pdtog" title="Ne rien encaisser aujourd'hui : paiement plus tard ou location offerte"><span class="cd-t1">⏸ Ne rien encaisser</span><span class="cd-t2">💶 Encaisser maintenant</span></button>
+      <input type="checkbox" name="pdisp" id="pdisp" hidden>
+      <div class="cd-stage"><div class="cd-face cd-normal">
       <div class="grid3">
         <label>Somme encaissée aujourd'hui (€)<input type="number" step="0.01" min="0" id="pay" name="pay" value="0"></label>
         <label>Mode de paiement<select name="mode">${opts(MODES)}</select></label>
-        <div class="payinfo"><div>Total : <b id="ptot">0,00 €</b></div><div id="preste"></div>
-          <div style="margin-top:6px"><button type="button" class="btn sm" id="pall">Tout payer</button> <button type="button" class="btn sm" id="pnone">Rien</button></div></div>
-      </div></fieldset>
-    <fieldset class="payfs" id="cautfs" style="display:none"><legend>⑤ Caution</legend>
+        <div class="payinfo"><div>Total : <b id="ptot">0,00 €</b></div><div id="preste"></div></div>
+      </div><div id="pfl"></div></div><div class="cd-face cd-disp">
+        <div class="pd-choix">
+          <label class="pd-opt"><span><input type="radio" name="pdtype" value="plustard" checked tabindex="-1"><b>⏳ À régler plus tard</b></span><small>Le membre devra payer <b class="pdamt">0,00 €</b> : la location reste dans les impayés (« Encaisser »).</small></label>
+          <label class="pd-opt"><span><input type="radio" name="pdtype" value="offert" tabindex="-1"><b>🎁 Offerte</b></span><small>Rien à rembourser : <b class="pdamt">0,00 €</b> offerts, la location ne compte ni en impayé ni en recette.</small></label>
+        </div>
+        <label style="max-width:560px"><span id="pdlbl"></span><input name="pdmotif" id="pdmotif" list="pdmotifs" maxlength="160" tabindex="-1"></label>
+      </div></div>
+      <datalist id="pdmotifs">${[...new Set(db.locations.map(x=>(x.offerte&&x.offerte.motif)||(x.paiementDiffere&&x.paiementDiffere.note)).filter(Boolean))].slice(-30).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></fieldset>
+    <fieldset class="payfs swfs cautfs" id="cautfs" style="display:none"><legend>⑤ Caution<span class="cd-lg"> dispensée</span></legend>
+      <button type="button" class="cd-tog" id="cdtog" title="Ne pas demander de caution (ami ou connaissance d'un membre du club…)"><span class="cd-t1">🤝 Dispenser de caution</span><span class="cd-t2">↩ Demander la caution</span></button>
+      <input type="checkbox" name="cdisp" id="cdisp" hidden>
+      <div class="cd-stage"><div class="cd-face cd-normal">
       <div class="grid3">
-        <label id="lcc">Caution par console (€)<input type="number" step="0.01" min="0" id="cc" name="cc" value="${num(S.cautionConsole)}"></label>
-        <label id="lcj">Caution par jeu (€)<input type="number" step="0.01" min="0" id="cj" name="cj" value="${num(S.cautionJeu)}"></label>
-        <div class="payinfo"><div id="cinfo"></div><label class="chk" style="margin-top:6px"><input type="checkbox" name="cautRecue" id="crec" checked> Caution reçue (obligatoire pour louer)</label>
-          <label style="margin-top:6px">Mode<select name="cmode" id="cmode">${opts(MODES)}</select></label></div>
-      </div><p class="muted" style="margin:6px 0 0">Somme gardée par le club pendant la location, rendue au retour (sauf dégâts). Elle n'est pas comptée comme une recette.</p></fieldset>
-    <label>Notes (état au départ, accessoires prêtés…)<input name="notes"></label>
+        <div><label id="lcc">Caution par console (€)<input type="number" step="0.01" min="0" id="cc" name="cc" value="${num(S.cautionConsole)}"></label>
+          <label id="lcj">Caution par jeu (€)<input type="number" step="0.01" min="0" id="cj" name="cj" value="${num(S.cautionJeu)}"></label></div>
+        <label>Mode de versement<select name="cmode" id="cmode">${opts(MODES)}</select></label>
+        <div class="payinfo"><div id="cinfo"></div><div class="muted" style="font-size:12.5px;line-height:1.45;margin-top:4px">Gardée pendant la location, rendue au retour (sauf dégâts). Pas une recette.</div></div>
+      </div></div><div class="cd-face cd-disp">
+        <label style="max-width:560px">Motif de la dispense <span class="muted">(obligatoire, gardé dans l'historique de la location)</span><input name="cdmotif" id="cdmotif" list="cdmotifs" placeholder="Ex. ami de Léa (membre du bureau)" maxlength="160" tabindex="-1"></label>
+        <p class="muted" id="cdinfo" style="margin:6px 0 0"></p>
+      </div></div>
+      <datalist id="cdmotifs">${[...new Set(db.locations.map(x=>x.cautionDispense&&x.cautionDispense.motif).filter(Boolean))].slice(-30).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></fieldset>
+    <fieldset class="payfs" id="vffs"><legend>⑥ Vérifications avant le départ<span class="vf-n" id="vfn"></span></legend>
+      <div class="vf-list" id="vflist"></div>
+      <label style="margin:0">Notes (état au départ, accessoires prêtés…)<input name="notes"></label></fieldset>
     <div class="actions">${cancelBtn}<button class="btn primary" id="okbtn">Enregistrer la location</button></div></form>`, true);
   const msel=$('#msel');
   const libres = () => db.items.filter(louable);
@@ -3614,7 +3781,7 @@ function formLocation(id, preM, preI){
         else h=el.infos.length?`<div class="warn orange">⚠️ ${esc(nomM(m))} : ${el.infos.map(esc).join(' · ')}</div>`:`<div class="warn ok">✓ ${esc(nomM(m))} est à jour et peut louer.</div>`;
       }
     }
-    $('#warn').innerHTML=h;
+    $('#warn').innerHTML=h; syncPay();
   };
   const jeuxSel=()=>[...sel.keys()].map(item).filter(i=>i&&i.type==='jeu');
   const fillTabs=()=>{
@@ -3648,22 +3815,90 @@ function formLocation(id, preM, preI){
     syncPay(); syncCaut();
     $('#okbtn').textContent = ks.length>1 ? `Enregistrer les ${ks.length} locations` : 'Enregistrer la location';
   };
+  // portefeuille : déduit d'office du total ; la somme encaissée couvre le reste, un surplus est crédité au portefeuille
+  const pfUse=()=> $('#pdisp').checked ? 0 : num($('#pfl').dataset.w);
   const syncPay=()=>{
-    const t=total(); if(!payTouched) $('#pay').value = t;
+    const t=total(), W=$('#pdisp').checked ? (pfLigne($('#pfl'),'',0),0) : pfLigne($('#pfl'), msel.value, t), due=Math.round((t-W)*100)/100;
+    if(!payTouched) $('#pay').value = due;
     const p=num($('#pay').value);
     $('#ptot').textContent=eur(t);
-    $('#preste').innerHTML = p>t+0.004 ? `<span style="color:var(--red)">⚠ Dépasse le total</span>` : (t-p>0.004 ? `Reste à payer : <b style="color:var(--orange)">${eur(t-p)}</b>` : `<span style="color:var(--green)">✓ Entièrement payé</span>`);
+    document.querySelectorAll('#payfs .pdamt').forEach(x=>x.textContent=eur(t));
+    const pd=$('#pdisp').checked, off=pd&&document.querySelector('#payfs [name=pdtype]:checked').value==='offert';
+    $('#payfs').classList.toggle('disp', pd); $('#payfs .cd-lg').textContent = off?' offert':' non encaissé';
+    $('#pdlbl').innerHTML = off ? 'Motif <span class="muted">(obligatoire, ex. « lot du tournoi », « ami de Léa »)</span>' : 'Note <span class="muted">(facultatif, ex. « paiera samedi »)</span>';
+    document.querySelectorAll('#payfs .cd-normal input, #payfs .cd-normal select').forEach(x=>x.tabIndex=pd?-1:0); document.querySelectorAll('#payfs .cd-disp input').forEach(x=>x.tabIndex=pd?0:-1);
+    $('#preste').innerHTML = (W>0?`<span class="muted">👛 Portefeuille : −${eur(W)} · à encaisser ${eur(due)}</span><br>`:'') + (p>due+0.004 ? `<span style="color:var(--accent)">+${eur(p-due)} crédités au portefeuille</span>` : (due-p>0.004 ? `Reste à payer : <b style="color:var(--orange)">${eur(due-p)}</b>` : `<span style="color:var(--green)">✓ Entièrement payé</span>`)); syncVerif();
   };
   const cUnit = t => num(t==='console' ? $('#cc').value : $('#cj').value);
   const cTotal = () => [...sel.keys()].reduce((a,k)=>a+cUnit(item(k).type),0);
   const syncCaut=()=>{
     const ks=[...sel.keys()].map(k=>item(k)), nc=ks.filter(i=>i.type==='console').length, nj=ks.filter(i=>i.type==='jeu').length;
     $('#lcc').style.display = nc ? '' : 'none'; $('#lcj').style.display = (nj && num(S.cautionJeu)>0) || (nj && num($('#cj').value)>0) ? '' : 'none';
-    const t=cTotal();
+    const t=cTotal(), disp=$('#cdisp').checked;
     $('#cautfs').style.display = (nc || (nj && t>0)) ? '' : 'none';
     $('#cinfo').innerHTML = t>0 ? `Caution totale : <b>${eur(t)}</b>${nc?`<br><span class="muted">${nc} console(s) × ${eur(cUnit('console'))}</span>`:''}` : 'Aucune caution';
+    $('#cdinfo').innerHTML = `Aucune caution ne sera demandée${t>0?` (au lieu de <b>${eur(t)}</b>)`:''}. Le motif reste visible sur la location et dans le journal des actions.`;
+    $('#cautfs').classList.toggle('disp', disp);
+    // champs de la face cachée : hors de la navigation au clavier
+    document.querySelectorAll('#cautfs .cd-normal input, #cautfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); $('#cdmotif').tabIndex=disp?0:-1;
+    syncVerif();
   };
-  const upd=()=>{ const d=$('#deb').value; $('#fin').value = d?fd(addDays(d,(Number(S.dureeLocation)||7)*weeks)):''; };
+  /* ⑥ Vérifications : ce qui se déduit du formulaire est coché automatiquement (✓ / ! / ✕),
+     le reste (caution reçue, matériel, date de retour) se coche à la main. Une case manuelle se décoche
+     si ce qu'elle valide change (autre montant de caution, autres articles, autre date). */
+  const vf={};
+  const verifs=()=>{
+    const m=membre(msel.value), its=[...sel.keys()].map(item).filter(Boolean), L=[];
+    const man=(k,sig,t,d)=>{ if(vf[k]&&vf[k].sig!==sig) delete vf[k]; L.push({e:'todo',k,sig,t,d,ok:!!vf[k]}); };
+    if(!m) L.push({e:'ko',t:'Membre : à choisir'});
+    else { const el=eligible(m), enC=locsDe(m.id).filter(l=>!l.retour).length, mx=Number(S.maxLocations)||0;
+      if(!el.ok) L.push({e:'ko',t:`${esc(nomM(m))} ne peut pas louer`,d:el.bloq.map(esc).join(' · ')});
+      else if(mx>0 && enC+its.length>mx) L.push({e:'ko',t:`${esc(nomM(m))} : maximum ${mx} location(s) en cours`,d:`Déjà ${enC} en cours : retirez ${enC+its.length-mx} article(s).`});
+      else L.push({e:el.infos.length?'warn':'ok',t:`Membre à jour : <b>${esc(nomM(m))}</b>`,d:el.infos.map(esc).join(' · ')});
+      if(!m.tel && !m.email) L.push({e:'warn',t:'Ni téléphone ni e-mail dans la fiche du membre',d:'Utile pour relancer en cas de retard : pensez à les demander.'});
+    }
+    const fin=$('#fin').value;
+    L.push(its.length ? {e:'ok',t:`${its.length} article(s) sélectionné(s)${fin?` · retour prévu le <b>${esc(fin)}</b>`:''}`} : {e:'ko',t:'Aucun jeu ni console sélectionné'});
+    // paiement
+    const t=total(), p=num($('#pay').value), pd=$('#pdisp').checked && t>0, off=pd&&document.querySelector('#payfs [name=pdtype]:checked').value==='offert', pm=$('#pdmotif').value.trim(), md=document.querySelector('#payfs select[name=mode]').value;
+    if(t<=0) L.push({e:'ok',t:'Rien à payer pour la location'});
+    else if(off) L.push(pm?{e:'ok',t:`Location offerte (${eur(t)})`,d:esc(pm)}:{e:'ko',t:'Location offerte : motif à indiquer (④ Paiement)'});
+    else if(pd) L.push({e:'warn',t:`Paiement à régler plus tard : <b>${eur(t)}</b>`,d:pm?esc(pm):'La location restera dans les impayés.'});
+    else { const W=pfUse(), due=Math.round((t-W)*100)/100, pc=Math.min(p,due), det=[W>0?`portefeuille ${eur(W)}`:'', pc>0?`${esc(md)} ${eur(pc)}`:''].filter(Boolean).join(' + ');
+      if(due-p>0.004) L.push({e:'warn',t:`${W+pc>0?`Acompte de ${eur(W+pc)} (${det})`:'Rien encaissé'} · reste <b>${eur(due-p)}</b> à payer`});
+      else L.push({e:'ok',t:`Location payée : <b>${eur(t)}</b> (${det})`});
+      if(p>due+0.004) L.push({e:'warn',t:`<b>${eur(p-due)}</b> de plus que le dû : crédités au portefeuille${m?' de '+esc(nomM(m)):''}`,d:'Vérifiez la somme si ce n\'est pas voulu.'}); }
+    // caution
+    const ct=cTotal(), cd=$('#cdisp').checked, cm=$('#cdmotif').value.trim(), cmo=$('#cmode').value;
+    if(its.length && ct<=0) L.push({e:'ok',t:'Pas de caution pour cette sélection'});
+    else if(ct>0 && cd) L.push(cm?{e:'ok',t:`Caution dispensée (${eur(ct)})`,d:esc(cm)}:{e:'ko',t:'Caution dispensée : motif à indiquer (⑤ Caution)'});
+    else if(ct>0) man('caution',ct+'|'+cmo,`Caution de <b>${eur(ct)}</b> reçue (${esc(cmo)})`,'Obligatoire pour louer, sauf dispense (bouton sur le cadre ⑤ Caution).');
+    // matériel : la liste de contrôle de chaque exemplaire, avec les défauts déjà connus
+    if(its.length) man('materiel',its.map(i=>i.id).join(','),'État du matériel vérifié avec le membre',
+      its.map(i=>{ const c=jqChecks(i), kd=c.filter(x=>!x.ok).map(x=>x.d); return `${icon(i.type)} <b>${esc(i.nom)}</b> : ${c.filter(x=>x.ok).map(x=>esc(x.t.toLowerCase())).join(', ')}${kd.length?` · <span class="vf-def">défaut déjà connu : ${esc(kd.join(', '))}</span>`:''}`; }).join('<br>'));
+    if(its.length && fin) man('retour',fin,`Date de retour annoncée au membre : <b>${esc(fin)}</b>`,'');
+    return L;
+  };
+  const syncVerif=()=>{ const L=verifs(), ic={ok:'✓',warn:'!',ko:'✕'};
+    // deux colonnes : ce que l'appli vérifie seule, et ce qu'il faut vérifier avec le membre (cases à cocher)
+    const auto=L.filter(x=>x.e!=='todo'), man=L.filter(x=>x.e==='todo'), nOk=l=>l.filter(x=>x.e==='ok'||x.e==='warn'||x.ok).length;
+    const col=(ti,l,f)=>`<div class="vf-col"><h4 class="vf-h">${ti} <span class="muted">${nOk(l)}/${l.length}</span></h4>${l.length?l.map(f).join(''):'<p class="muted" style="margin:0">Rien à vérifier.</p>'}</div>`;
+    $('#vflist').innerHTML=col('🤖 Vérifié automatiquement',auto,x=>`<div class="vf vf-${x.e}"><span class="ic">${ic[x.e]}</span><span>${x.t}</span>${x.d?`<small>${x.d}</small>`:''}</div>`)
+      + col('✋ À vérifier avec le membre',man,x=>`<label class="vf vf-todo${x.ok?' vf-done':''}" data-k="${x.k}"><input type="checkbox" data-k="${x.k}" data-sig="${esc(x.sig)}" ${x.ok?'checked':''}><span>${x.t}</span>${x.d?`<small>${x.d}</small>`:''}</label>`);
+    const todo=man, ko=L.filter(x=>x.e==='ko').length, ok=L.filter(x=>x.e==='ok'||x.e==='warn'||x.ok).length;
+    $('#vfn').innerHTML=` · ${ok}/${L.length}${ko?` <span style="color:var(--red)">· ${ko} bloquant${ko>1?'s':''}</span>`:todo.some(x=>!x.ok)?` · ${todo.filter(x=>!x.ok).length} à cocher`:' <span style="color:var(--green)">· prêt</span>'}`;
+  };
+  $('#vflist').onchange=e=>{ const c=e.target; if(!c.dataset||!c.dataset.k) return; if(c.checked) vf[c.dataset.k]={sig:c.dataset.sig}; else delete vf[c.dataset.k]; syncVerif(); };
+  // bascule sur la bordure d'un cadre (caution / paiement) : les faces glissent et le cadre prend en douceur la hauteur de la nouvelle face
+  const bascule=(fs,chk,sync,focus)=>{ const c=$(chk), st=document.querySelector(fs+' .cd-stage'), h0=st.offsetHeight;
+    c.checked=!c.checked; sync();
+    st.style.height=''; const h1=st.offsetHeight; st.style.height=h0+'px'; void st.offsetHeight; st.style.height=h1+'px';
+    clearTimeout(st._t); st._t=setTimeout(()=>{ st.style.height=''; },420);
+    if(c.checked) setTimeout(()=>document.querySelector(focus).focus(),320); };
+  $('#cdtog').onclick=()=>bascule('#cautfs','#cdisp',syncCaut,'#cdmotif');
+  $('#pdtog').onclick=()=>{ if(!$('#pdisp').checked) payTouched=false; bascule('#payfs','#pdisp',syncPay,'#payfs [name=pdtype]:checked'); };
+  document.querySelectorAll('#payfs [name=pdtype]').forEach(r=>r.onchange=()=>{ syncPay(); if(r.value==='offert') $('#pdmotif').focus(); });
+  const upd=()=>{ const d=$('#deb').value; $('#fin').value = d?fd(addDays(d,(Number(S.dureeLocation)||7)*weeks)):''; syncVerif(); };
   const setWeeks=v=>{ const n=Math.min(52,Math.max(1,Math.round(Number(v))||1)); if(n===weeks) return; weeks=n; for(const k of sel.keys()) sel.set(k,tarif(item(k).type)*weeks); upd(); fillBasket(); };
   $('#sem').oninput=()=>{ if($('#sem').value!=='') setWeeks($('#sem').value); };
   $('#sem').onchange=()=>{ setWeeks($('#sem').value); $('#sem').value=weeks; };
@@ -3671,9 +3906,8 @@ function formLocation(id, preM, preI){
   $('#sm').onclick=()=>{ setWeeks(weeks-1); $('#sem').value=weeks; };
   $('#sp').onclick=()=>{ setWeeks(weeks+1); $('#sem').value=weeks; };
   $('#pay').oninput=()=>{ payTouched=true; syncPay(); };
-  $('#cc').oninput=syncCaut; $('#cj').oninput=syncCaut;
-  $('#pall').onclick=()=>{ payTouched=false; syncPay(); };
-  $('#pnone').onclick=()=>{ payTouched=true; $('#pay').value=0; syncPay(); };
+  $('#pfl').onchange=()=>{ payTouched=false; syncPay(); };
+  $('#cc').oninput=syncCaut; $('#cj').oninput=syncCaut; $('#cmode').onchange=syncVerif; document.querySelector('#payfs select[name=mode]').onchange=syncVerif; $('#cdmotif').oninput=syncVerif; $('#pdmotif').oninput=syncVerif;
   $('#mq').oninput=fillM; $('#iq').oninput=fillI; $('#ip').onchange=fillI; msel.onchange=checkWarn; $('#deb').oninput=upd;
   fillM(); fillPlat(); fillI(); fillTabs(); fillBasket(); upd();
   (preM ? $('#iq') : $('#mq')).focus();
@@ -3689,20 +3923,38 @@ function formLocation(id, preM, preI){
     if(!d.debut) return toast('Date de début manquante', true);
     const fin=addDays(d.debut,(Number(S.dureeLocation)||7)*weeks); let grp=null, tot=0;
     const cautTot=[...sel.keys()].reduce((a,k)=>a+num(item(k).type==='console'?d.cc:d.cj),0);
-    if(cautTot>0 && !d.cautRecue) return toast(`Location impossible : la caution de ${eur(cautTot)} doit être encaissée (cochez « Caution reçue »). Sinon, mettez le montant à 0 pour en dispenser ce membre.`, true);
-    const totalDu=[...sel.values()].reduce((a,b)=>a+b,0); let aPayer=num(d.pay);
-    if(aPayer>totalDu+0.004) return toast(`La somme encaissée (${eur(aPayer)}) dépasse le total (${eur(totalDu)})`, true);
+    const disp=!!d.cdisp && cautTot>0, dmotif=(d.cdmotif||'').trim();
+    if(disp && !dmotif){ $('#cdmotif').focus(); return toast('Indiquez le motif de la dispense de caution (ex. ami d\'un membre du club)', true); }
+    const totalDu=[...sel.values()].reduce((a,b)=>a+b,0), pdisp=!!d.pdisp && totalDu>0, offert=pdisp&&d.pdtype==='offert', pmotif=(d.pdmotif||'').trim();
+    if(offert && !pmotif){ $('#pdmotif').focus(); return toast('Indiquez le motif : pourquoi la location est-elle offerte ?', true); }
+    // portefeuille d'abord (jamais plus que le solde ni que le total), puis l'argent encaissé ; un surplus est crédité au portefeuille
+    const W0=pdisp?0:Math.min(pfUse(), soldePF(m.id), totalDu); let wRest=W0;
+    let aPayer=pdisp?0:num(d.pay); const exces=Math.max(0,Math.round((aPayer-(totalDu-W0))*100)/100); aPayer=Math.round((aPayer-exces)*100)/100;
+    // ⑥ : tout ce qui est bloquant ou reste à cocher empêche l'enregistrement
+    { syncVerif(); const L=verifs(), ko=L.find(x=>x.e==='ko'), nc=L.filter(x=>x.e==='todo'&&!x.ok), txt=h=>h.replace(/<[^>]+>/g,'');
+      if(ko||nc.length){ document.querySelectorAll('#vflist .vf-ko, #vflist .vf-todo:not(.vf-done)').forEach(x=>{ x.classList.remove('vf-flash'); void x.offsetWidth; x.classList.add('vf-flash'); });
+        $('#vffs').scrollIntoView({block:'nearest',behavior:'smooth'});
+        return toast(ko ? txt(ko.t) : `À vérifier avant d'enregistrer (⑥) : ${nc.map(x=>({caution:'caution reçue',materiel:'matériel vérifié',retour:'date de retour annoncée'})[x.k]||txt(x.t)).join(' · ')}`, true); } }
     for(const [k,prix] of sel){
       const it=item(k), lid='L'+String(db.seq.loc++).padStart(5,'0'); grp = grp||lid; tot+=prix;
-      const part=Math.min(aPayer,prix); aPayer=Math.round((aPayer-part)*100)/100;
+      const w=pdisp?0:Math.min(wRest,prix); wRest=Math.round((wRest-w)*100)/100;
+      const part=pdisp?0:Math.min(aPayer,Math.round((prix-w)*100)/100); aPayer=Math.round((aPayer-part)*100)/100;
       const nl={id:lid, groupe:grp, membreId:m.id, itemId:k, type:it.type, debut:d.debut, finPrevue:fin, semaines:weeks, retour:null,
         montant:prix, verse:0, paye:false, datePaiement:null, mode:null, notes:(d.notes||'').trim(), creeLe:today(), creePar:operateur()};
-      { const cm=num(it.type==='console'?d.cc:d.cj); if(cm>0) nl.caution={montant:cm, dateVerse:d.cautRecue?today():null, modeVerse:d.cautRecue?(d.cmode||'Espèces'):'', parVerse:d.cautRecue?operateur():''}; }
-      setVerse(nl, part, part>0?today():null, d.mode); db.locations.push(nl);
+      { const cm=num(it.type==='console'?d.cc:d.cj);
+        if(cm>0 && disp) nl.cautionDispense={motif:dmotif, montant:cm, par:operateur()||'', le:today()};
+        else if(cm>0) nl.caution={montant:cm, dateVerse:today(), modeVerse:d.cmode||'Espèces', parVerse:operateur()}; }
+      if(offert && prix>0){ nl.montant=0; nl.offerte={motif:pmotif, montant:prix, par:operateur()||'', le:today()}; }
+      else if(pdisp && prix>0) nl.paiementDiffere={note:pmotif, par:operateur()||'', le:today()};
+      if(w>0) setVerse(nl, w, today(), PF);
+      if(part>0 || w<=0) setVerse(nl, w+part, w+part>0?today():null, d.mode);
+      db.locations.push(nl);
     }
+    const n=sel.size, it0=item([...sel.keys()][0]), wUsed=Math.round((W0-wRest)*100)/100;
+    if(wUsed>0) pfMouv(m.id, -wUsed, 'usage', {lib:n>1?`${n} locations (${grp}…)`:`Location ${grp} — ${it0.nom}`, ref:grp});
+    if(exces>0) pfMouv(m.id, exces, 'credit', {mode:d.mode, lib:`Trop-perçu sur la location ${grp}`, ref:grp});
     save();
-    const n=sel.size, it0=item([...sel.keys()][0]);
-    const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = (totalDu-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-num(d.pay))} à payer` : '') + (cautTot>0 ? ` · caution ${eur(cautTot)} ${d.cautRecue?'encaissée':'à verser'}` : '');
+    const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = (offert ? ` · offerte (${pmotif})` : pdisp ? ` · ${eur(totalDu)} à régler plus tard${pmotif?' ('+pmotif+')':''}` : (wUsed>0?` · ${eur(wUsed)} pris sur le portefeuille`:'') + (totalDu-wUsed-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-wUsed-num(d.pay))} à payer` : '') + (exces>0?` · +${eur(exces)} crédités au portefeuille (solde ${eur(soldePF(m.id))})`:'')) + (cautTot>0 ? (disp ? ` · caution dispensée (${dmotif})` : ` · caution ${eur(cautTot)} encaissée`) : '');
     toast(n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`,false,'location');
 
     finish();
@@ -3725,7 +3977,9 @@ function formLocationEdit(id){
     <label>Date de retour effective (vide = toujours en cours)<input type="date" name="retour" value="${esc(l.retour||'')}"></label>
     <label>Notes<textarea name="notes" rows="2">${esc(l.notes)}</textarea></label>
     <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="del">Supprimer la location</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Enregistrer</button></div></div></form>`);
-  $('#del').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une location', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement la location ${l.id} ?`)})) return; db.locations=db.locations.filter(x=>x!==l); save(); toast('Location supprimée'); finish(); };
+  $('#del').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une location', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement la location ${l.id} ?${pfPaye(l)>0?`\n${eur(pfPaye(l))} payés avec le portefeuille seront rendus au portefeuille du membre.`:''}`)})) return;
+    const rp=pfPaye(l); if(rp>0) pfMouv(l.membreId, rp, 'annulation', {lib:`Location ${l.id} supprimée`, ref:l.id});
+    db.locations=db.locations.filter(x=>x!==l); save(); toast(`Location supprimée${rp>0?` · ${eur(rp)} rendus au portefeuille`:''}`); finish(); };
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(d.finPrevue<d.debut) return toast('Le retour prévu doit être après le début', true);
@@ -3743,16 +3997,30 @@ function payerLoc(id){
   openModal('Encaisser une location', `<form id="f">
     <p>${esc(nomM(membre(l.membreId)))} — ${it?icon(it.type)+' '+esc(it.nom):''}<br><span class="muted">Location du ${fd(l.debut)} au ${fd(l.finPrevue)}${l.semaines>1?' ('+l.semaines+' semaines)':''}</span></p>
     <div class="fiche" style="margin-bottom:12px"><div><span>Total</span>${eur(l.montant)}</div><div><span>Déjà versé</span>${eur(verse(l))}</div><div><span>Reste dû</span><b>${eur(reste(l))}</b></div></div>
-    <div class="grid3"><label>Somme encaissée maintenant (€)<input type="number" step="0.01" min="0" name="montant" value="${reste(l)}"></label>
+    <div class="grid3"><label>Somme encaissée maintenant (€)<input type="number" step="0.01" min="0" name="montant" id="pm" value="${reste(l)}"></label>
     <label>Date<input type="date" name="date" value="${today()}"></label><label>Mode<select name="mode">${opts(MODES)}</select></label></div>
-    ${autres.length?`<label class="chk"><input type="checkbox" name="lot"> Régler aussi le reste des ${autres.length} autre(s) article(s) du même lot : ${autres.map(o=>esc((item(o.itemId)||{}).nom||o.itemId)).join(', ')} (+ ${eur(resteAutres)})</label>`:''}
+    ${autres.length?`<label class="chk"><input type="checkbox" name="lot" id="plot"> Régler aussi le reste des ${autres.length} autre(s) article(s) du même lot : ${autres.map(o=>esc((item(o.itemId)||{}).nom||o.itemId)).join(', ')} (+ ${eur(resteAutres)})</label>`:''}
+    <div id="pfl"></div><p class="muted" id="pinfo" style="margin:6px 0 0"></p>
     <div class="actions">${cancelBtn}<button class="btn green">Confirmer le paiement</button></div></form>`);
+  // dû = reste de cette location (+ celui du lot si coché) ; portefeuille déduit d'office ; un surplus encaissé va au portefeuille
+  let touched=false;
+  const du=()=>Math.round((reste(l)+($('#plot')&&$('#plot').checked?resteAutres:0))*100)/100;
+  const sync=()=>{ const D=du(), W=pfLigne($('#pfl'), l.membreId, D), due=Math.round((D-W)*100)/100; if(!touched) $('#pm').value=due;
+    const a=num($('#pm').value);
+    $('#pinfo').innerHTML = (W>0?`👛 ${eur(W)} pris sur le portefeuille · `:'') + (a>due+0.004 ? `<span style="color:var(--accent)">+${eur(a-due)} seront crédités au portefeuille</span>` : due-a>0.004 ? `reste ${eur(due-a)} à payer après ce paiement` : `<span style="color:var(--green)">✓ tout sera réglé</span>`); };
+  $('#pm').oninput=()=>{ touched=true; sync(); }; $('#pfl').onchange=()=>{ touched=false; sync(); }; if($('#plot')) $('#plot').onchange=()=>{ touched=false; sync(); };
+  sync();
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
-    const a=num(d.montant); if(a<=0) return toast('Indiquez la somme encaissée', true);
-    if(a>reste(l)+0.004) return toast(`La somme dépasse le reste dû (${eur(reste(l))})`, true);
-    setVerse(l, verse(l)+a, d.date||today(), d.mode); let tot=a;
-    if(d.lot) autres.forEach(o=>{ const r=reste(o); setVerse(o, verse(o)+r, d.date||today(), d.mode); tot+=r; });
-    save(); toast(`Paiement de ${eur(tot)} enregistré${reste(l)>0?` — reste ${eur(reste(l))} à payer`:''}`,false,'paiement'); finish(); };
+    const D=du(), W=Math.min(num($('#pfl').dataset.w), soldePF(l.membreId), D), a=num(d.montant), date=d.date||today();
+    if(a<=0 && W<=0) return toast('Indiquez la somme encaissée', true);
+    const exces=Math.max(0,Math.round((a-(D-W))*100)/100); let w=W, c=Math.round((a-exces)*100)/100;
+    for(const o of [l,...(d.lot?autres:[])]){
+      const x=Math.min(w,reste(o)); if(x>0){ setVerse(o, verse(o)+x, date, PF); w=Math.round((w-x)*100)/100; }
+      const y=Math.min(c,reste(o)); if(y>0){ setVerse(o, verse(o)+y, date, d.mode); c=Math.round((c-y)*100)/100; }
+    }
+    if(W>0) pfMouv(l.membreId, -W, 'usage', {date, lib:`Location ${l.id}${d.lot?' et son lot':''} — ${it?it.nom:''}`, ref:l.id});
+    if(exces>0) pfMouv(l.membreId, exces, 'credit', {date, mode:d.mode, lib:`Trop-perçu sur la location ${l.id}`, ref:l.id});
+    save(); toast(`Paiement de ${eur(W+a-exces)} enregistré${W>0?` (dont ${eur(W)} du portefeuille)`:''}${reste(l)>0?` — reste ${eur(reste(l))} à payer`:''}${exces>0?` · +${eur(exces)} crédités au portefeuille`:''}`,false,'paiement'); finish(); };
 }
 function cautionRendre(l, date, retenue, motif, mode){
   const c=l.caution; retenue=Math.max(0,Math.min(num(retenue),num(c.montant)));
@@ -3765,7 +4033,8 @@ function formCaution(id){
   const back=()=>{ currentFiche=null; };
   let body='';
   if(e==='aucune'){
-    body=`${head}<p class="muted">Aucune caution n'est enregistrée pour cette location.</p>
+    body=`${head}${l.cautionDispense?`<div class="fiche" style="margin-bottom:12px"><div style="grid-column:1/-1"><span>Caution dispensée</span><b>${esc(l.cautionDispense.motif||'sans motif')}</b>${num(l.cautionDispense.montant)>0?` <span class="muted">(au lieu de ${eur(l.cautionDispense.montant)})</span>`:''}<div class="muted" style="font-size:12px">${l.cautionDispense.par?'Par '+esc(l.cautionDispense.par)+' · ':''}${fd(l.cautionDispense.le)}</div></div></div>
+      <p class="muted">Pour demander finalement une caution, remplissez ci-dessous : la dispense sera annulée.</p>`:`<p class="muted">Aucune caution n'est enregistrée pour cette location.</p>`}
       <div class="grid3"><label>Montant de la caution (€)<input type="number" step="0.01" min="0.01" name="montant" value="${cautionDefaut(it?it.type:'jeu')||50}" required></label>
       <label>Date<input type="date" name="date" value="${today()}"></label><label>Mode<select name="mode">${opts(MODES)}</select></label></div>
       <label class="chk"><input type="checkbox" name="recue" checked> Caution reçue maintenant</label>
@@ -3773,7 +4042,7 @@ function formCaution(id){
   } else if(e==='attendue'){
     body=`${head}<div class="fiche" style="margin-bottom:12px"><div><span>Caution</span><b>${eur(c.montant)}</b></div><div><span>État</span>${badgeCaution(l)}</div></div>
       <div class="grid3"><label>Date de réception<input type="date" name="date" value="${today()}"></label><label>Mode<select name="mode">${opts(MODES)}</select></label><span></span></div>
-      <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="cdel">Supprimer la caution</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn green">Encaisser la caution</button></div></div>`;
+      <div class="actions" style="justify-content:space-between"><div style="display:flex;gap:10px"><button type="button" class="btn danger" id="cdel">Supprimer la caution</button><button type="button" class="btn" id="cdisp1" title="Ne pas demander cette caution, avec un motif gardé dans l'historique">Dispenser…</button></div><div style="display:flex;gap:10px">${cancelBtn}<button class="btn green">Encaisser la caution</button></div></div>`;
   } else if(e==='detenue'){
     body=`${head}<div class="fiche" style="margin-bottom:12px"><div><span>Caution</span><b>${eur(c.montant)}</b></div><div><span>Reçue le</span>${fd(c.dateVerse)}${c.modeVerse?' · '+esc(c.modeVerse):''}</div></div>
       <div class="grid3"><label>Que faire ?<select name="cact" id="cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie (dégâts…)</option></select></label>
@@ -3792,10 +4061,16 @@ function formCaution(id){
   openModal('🛡️ Caution', `<form id="f">${body}</form>`);
   if($('#cact')){ const sync=()=>{ const v=$('#cact').value==='retenir'; $('#lret').style.display=v?'':'none'; $('#lmot').style.display=v?'':'none'; }; $('#cact').onchange=sync; sync(); }
   if($('#cdel')) $('#cdel').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une caution', danger:true, ok:'Supprimer la caution', html:dlgP('Supprimer la caution de cette location ?'+(e==='detenue'?'\nLa somme reçue ne sera plus suivie : pensez à la rendre au membre.':''))})) return; delete l.caution; save(); toast('Caution supprimée'); finish(); };
+  if($('#cdisp1')) $('#cdisp1').onclick=async()=>{
+    const mt=await promptBox({titre:'Dispenser de caution', ok:'Dispenser', champ:{placeholder:'Motif (ex. ami de Léa, membre du bureau)'},
+      html:dlgP(`La caution de ${eur(c.montant)} ne sera pas demandée à ${nomM(m)}.\nIndiquez le motif : il reste visible dans l'historique de la location.`)});
+    if(mt===null) return; const motif=String(mt).trim(); if(!motif) return toast('Indiquez un motif pour dispenser de la caution', true);
+    l.cautionDispense={motif, montant:num(c.montant), par:operateur()||'', le:today()}; delete l.caution;
+    save(); toast(`Caution dispensée (${motif}) : ${it?it.nom:''} → ${nomM(m)}`); finish(); };
   if($('#cundo')) $('#cundo').onclick=()=>{ ['dateRendu','retenue','motifRetenue','modeRendu','parRendu'].forEach(k=>delete c[k]); save(); toast('Restitution annulée : la caution est de nouveau détenue'); finish(); };
   $('#f').onsubmit=ev=>{ ev.preventDefault(); const d=Object.fromEntries(new FormData(ev.target));
     if(e==='aucune'){ const mt=num(d.montant); if(mt<=0) return toast('Indiquez un montant', true);
-      l.caution={montant:mt, dateVerse:d.recue?(d.date||today()):null, modeVerse:d.recue?d.mode:'', parVerse:d.recue?operateur():''}; save(); toast(`Caution de ${eur(mt)} ${d.recue?'encaissée':'enregistrée (à verser)'}`); }
+      l.caution={montant:mt, dateVerse:d.recue?(d.date||today()):null, modeVerse:d.recue?d.mode:'', parVerse:d.recue?operateur():''}; delete l.cautionDispense; save(); toast(`Caution de ${eur(mt)} ${d.recue?'encaissée':'enregistrée (à verser)'}`); }
     else if(e==='attendue'){ Object.assign(c,{dateVerse:d.date||today(), modeVerse:d.mode, parVerse:operateur()}); save(); toast(`Caution de ${eur(c.montant)} encaissée`); }
     else if(e==='detenue'){ const ret=d.cact==='retenir'?Math.min(num(d.cret),num(c.montant)):0; if(d.cact==='retenir' && ret<=0) return toast('Indiquez la somme retenue', true);
       cautionRendre(l,d.date,ret,(d.motif||'').trim(),d.mode); save(); toast(ret>0?`Caution : ${eur(num(c.montant)-ret)} rendus, ${eur(ret)} retenus`:`Caution de ${eur(c.montant)} rendue`); }
@@ -3986,7 +4261,7 @@ function formVente(id, preM, preI){
       <label>Date de la vente<input type="date" name="date" value="${today()}" required></label>
       <label>Prix payé (€)<input type="number" step="0.01" min="0" name="montant" id="vm" required></label>
       <label>Mode de paiement<select name="mode">${opts(MODES)}</select></label>
-    </div>
+    </div><div id="vpf"></div>
     <label>Notes<textarea name="notes" rows="2"></textarea></label>
     <div class="actions">${cancelBtn}<button class="btn green">Enregistrer la vente</button></div></form>`);
   const isel=$('#isel'), msel=$('#msel');
@@ -4004,9 +4279,11 @@ function formVente(id, preM, preI){
     msel.innerHTML = list.length ? list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}</option>`).join('') : '<option disabled>Aucun membre trouvé</option>';
     if(!msel.value && list.length===1) msel.value=list[0].id;
   };
-  document.querySelectorAll('#f input[name=who]').forEach(r=>r.onchange=()=>{ who=r.value; $('#wm').style.display=who==='membre'?'':'none'; $('#we').style.display=who==='ext'?'':'none'; });
-  $('#iq').oninput=fillI; $('#mq').oninput=fillM; isel.onchange=setPrice;
-  fillI(); fillM();
+  // acheteur membre : son portefeuille est déduit d'office du prix
+  const vpfSync=()=>pfLigne($('#vpf'), who==='membre'?msel.value:'', num($('#vm').value));
+  document.querySelectorAll('#f input[name=who]').forEach(r=>r.onchange=()=>{ who=r.value; $('#wm').style.display=who==='membre'?'':'none'; $('#we').style.display=who==='ext'?'':'none'; vpfSync(); });
+  $('#iq').oninput=()=>{ fillI(); vpfSync(); }; $('#mq').oninput=()=>{ fillM(); vpfSync(); }; isel.onchange=()=>{ setPrice(); vpfSync(); }; msel.onchange=vpfSync; $('#vm').oninput=vpfSync;
+  fillI(); fillM(); vpfSync();
   (preI ? $('#mq') : $('#iq')).focus();
   $('#f').onsubmit = e => {
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
@@ -4017,8 +4294,10 @@ function formVente(id, preM, preI){
     if(!d.date) return toast('Date de vente manquante', true);
     const v={id:'V'+String(db.seq.vente++).padStart(5,'0'), itemId:it.id, itemNom:it.nom, plateforme:it.plateforme||'',
       membreId:m?m.id:null, acheteurNom:m?nomM(m):$('#enom').value.trim(), date:d.date, montant:num(d.montant), mode:d.mode, notes:d.notes.trim(), par:operateur()};
+    const W=m?Math.min(num($('#vpf').dataset.w), soldePF(m.id), v.montant):0;
+    if(W>0){ v.pf=W; if(W>=v.montant-0.004) v.mode=PF; pfMouv(m.id, -W, 'usage', {date:v.date, lib:`Achat de ${it.nom} (${v.id})`, ref:v.id}); }
     it.archive=true; it.vendu=v.id; it.aVendre=false; db.ventes.push(v); save();
-    toast(`Vente enregistrée : ${it.nom} → ${m?nomM(m):(v.acheteurNom||'acheteur extérieur')} (${eur(v.montant)})`,false,'vente');
+    toast(`Vente enregistrée : ${it.nom} → ${m?nomM(m):(v.acheteurNom||'acheteur extérieur')} (${eur(v.montant)}${W>0?`, dont ${eur(W)} du portefeuille`:''})`,false,'vente');
     finish();
   };
 }
@@ -4039,11 +4318,13 @@ function formVenteEdit(id){
     if(it && db.items.some(x=>x!==it && !x.archive && x.type===it.type && norm(x.nom)===norm(it.nom) && norm(x.plateforme)===norm(it.plateforme))) return toast('Un article identique est déjà au catalogue : impossible de remettre ce jeu', true);
     if(!await confirmBox({titre:'↩️ Annuler une vente', danger:true, ok:'Annuler la vente', annuler:'Garder la vente', html:dlgP(`Annuler la vente ${v.id} ?\nLe jeu redeviendra disponible au catalogue et la vente sera supprimée.`)})) return;
     if(it){ it.archive=false; it.aVendre=true; delete it.vendu; }
-    db.ventes=db.ventes.filter(x=>x!==v); save(); toast('Vente annulée — le jeu est de nouveau à vendre'); finish();
+    if(num(v.pf)>0 && v.membreId) pfMouv(v.membreId, num(v.pf), 'annulation', {lib:`Vente ${v.id} annulée`, ref:v.id});
+    db.ventes=db.ventes.filter(x=>x!==v); save(); toast(`Vente annulée — le jeu est de nouveau à vendre${num(v.pf)>0?` · ${eur(v.pf)} rendus au portefeuille`:''}`); finish();
   };
   $('#f').onsubmit=e=>{
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
-    Object.assign(v,{date:d.date, montant:num(d.montant), mode:d.mode, notes:d.notes.trim()});
+    if(num(v.pf)>0 && num(d.montant)<num(v.pf)-0.004) return toast(`${eur(v.pf)} ont été payés avec le portefeuille : le prix ne peut pas être inférieur (annulez la vente pour les rendre)`, true);
+    Object.assign(v,{date:d.date, montant:num(d.montant), mode:num(v.pf)>0&&num(d.montant)<=num(v.pf)+0.004?PF:d.mode, notes:d.notes.trim()});
     if(!v.membreId) v.acheteurNom=(d.nom||'').trim();
     save(); toast('Vente modifiée'); finish();
   };
@@ -5370,8 +5651,14 @@ function mouvements(){
     }
     (l.paiements||[]).filter(p=>!p.horsCompta).forEach(p=>out.push({date:p.date, saison:saisonOf(p.date), sens:'recette', cat:'Locations', lib:`Location ${l.id} — ${it?it.nom:'(article supprimé)'} · ${nomM(m)}`, montant:num(p.montant), mode:p.mode||'', par:p.par||'', src:'loc', ref:l.id}));
   });
-  db.membres.forEach(m=>(m.cotisations||[]).filter(c=>!c.horsCompta).forEach(c=>out.push({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id})));
-  db.ventes.forEach(v=>out.push({date:v.date, saison:saisonOf(v.date), sens:'recette', cat:'Ventes de jeux', lib:`Vente ${v.id} — ${v.itemNom||(item(v.itemId)||{}).nom||''} → ${acheteur(v)}`, montant:num(v.montant), mode:v.mode||'', par:v.par||'', src:'vente', ref:v.id}));
+  // une cotisation ou une vente payée en partie avec le portefeuille donne deux lignes : la part portefeuille et le reste au mode choisi
+  const pfSplit=(r,pf)=>{ pf=Math.min(num(pf),r.montant); if(pf<=0) return [r]; return [{...r, montant:r2(r.montant-pf)},{...r, montant:pf, mode:PF}].filter(x=>x.montant>0); };
+  db.membres.forEach(m=>(m.cotisations||[]).filter(c=>!c.horsCompta).forEach(c=>out.push(...pfSplit({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id}, c.pf))));
+  db.ventes.forEach(v=>out.push(...pfSplit({date:v.date, saison:saisonOf(v.date), sens:'recette', cat:'Ventes de jeux', lib:`Vente ${v.id} — ${v.itemNom||(item(v.itemId)||{}).nom||''} → ${acheteur(v)}`, montant:num(v.montant), mode:v.mode||'', par:v.par||'', src:'vente', ref:v.id}, v.pf)));
+  // portefeuilles : versements et remboursements = argent qui entre / sort de la caisse, hors bilan (comme les cautions)
+  (db.portefeuille||[]).forEach(p=>{ const m=membre(p.membreId), nm=m?nomM(m):p.membreId;
+    if(p.type==='credit') out.push({date:p.date, saison:saisonOf(p.date), sens:'recette', cat:'Portefeuilles crédités', lib:`Portefeuille ${nm} — ${p.lib||'versement'}`, montant:num(p.montant), mode:p.mode||'', par:p.par||'', src:'mem', ref:p.membreId, caution:true, pf:true});
+    if(p.type==='rembours') out.push({date:p.date, saison:saisonOf(p.date), sens:'depense', cat:'Portefeuilles remboursés', lib:`Portefeuille ${nm} — ${p.lib||'remboursement'}`, montant:-num(p.montant), mode:p.mode||'', par:p.par||'', src:'mem', ref:p.membreId, caution:true, pf:true}); });
   (db.compta||[]).forEach(c=>out.push({date:c.date, saison:saisonOf(c.date), sens:c.sens, cat:c.cat, lib:c.lib, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'manuel', ref:c.id, notes:c.notes}));
   return out.filter(x=>x.date).sort((a,b)=>b.date.localeCompare(a.date));
 }
@@ -5402,11 +5689,12 @@ function vCompta(){
     ${stat('Résultat', (res>0?'+':'')+eur(res), 'recettes − dépenses', res<0?'red':'green')}
     ${stat('Trésorerie totale', eur(treso), `départ ${eur(S.soldeInitial)} · <a onclick="formTreso()">modifier</a>`)}
     ${stat('Cautions détenues', eur(totalCautions()), `${cautionsDetenues().length} caution(s) à rendre · hors bilan`, cautionsDetenues().length?'orange':'')}
+    ${pfTotal()>0?stat('Portefeuilles membres', eur(pfTotal()), `${pfMembres().length} membre(s) · avances hors bilan`):''}
   </div>
   <div class="compta-grid">
     <div class="panel"><h2>⬆ Recettes par catégorie</h2>${catTbl('recette')}</div>
     <div class="panel"><h2>⬇ Dépenses par catégorie</h2>${catTbl('depense')}</div>
-    <div class="panel"><h2>💳 Par mode de paiement</h2>${modeRows?`<table><thead><tr><th></th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${modeRows}</tbody></table><p class="muted">Espèces : somme qui doit se trouver dans la caisse (hors trésorerie de départ), cautions reçues et rendues comprises. Chèques : à remettre en banque.</p>`:'<p class="muted">Aucun mouvement.</p>'}</div>
+    <div class="panel"><h2>💳 Par mode de paiement</h2>${modeRows?`<table><thead><tr><th></th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${modeRows}</tbody></table><p class="muted">Espèces : somme qui doit se trouver dans la caisse (hors trésorerie de départ), cautions reçues et rendues comprises. Chèques : à remettre en banque.${modes.includes(PF)?' Portefeuille : payé avec l\'argent versé d\'avance par les membres (déjà dans la caisse lors du versement).':''}</p>`:'<p class="muted">Aucun mouvement.</p>'}</div>
   </div>
   <h2>Journal des mouvements</h2>
   <div class="toolbar">
@@ -5424,7 +5712,7 @@ function listCompta(){
     <td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}${x.notes?`<br><span class="muted">${esc(x.notes)}</span>`:''}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td>
     <td class="r">${x.sens==='recette'?`<span class="${x.montant<0?'amt-neg':'amt-pos'}">${eur(x.montant)}</span>`:''}</td><td class="r">${x.sens==='depense'?`<span class="amt-neg">${eur(x.montant)}</span>`:''}</td>
     <td class="act"><button class="btn sm ghost" title="${x.src==='manuel'?'Modifier':'Ouvrir la fiche liée'}" onclick="openMouv('${x.src}','${esc(x.ref)}')">${x.src==='manuel'?'✎':'↗'}</button></td></tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="5">${rows.length} mouvement(s) · solde ${eur(r2(rec-dep))}${rows.some(x=>x.caution)?' <span class="muted">(cautions non comptées)</span>':''}</td><td class="r">${eur(rec)}</td><td class="r">${eur(dep)}</td><td></td></tr></tfoot></table>`;
+    <tfoot><tr><td colspan="5">${rows.length} mouvement(s) · solde ${eur(r2(rec-dep))}${rows.some(x=>x.caution)?` <span class="muted">(${rows.some(x=>x.pf)?'cautions et portefeuilles':'cautions'} non comptés)</span>`:''}</td><td class="r">${eur(rec)}</td><td class="r">${eur(dep)}</td><td></td></tr></tfoot></table>`;
 }
 function formCompta(id, sens0){
   const c=id?db.compta.find(x=>x.id===id):null; const sens=c?c.sens:sens0;
@@ -5469,7 +5757,7 @@ function formCloture(){
     $('#cl').innerHTML = !lst.length ? `<p class="empty">Aucun mouvement le ${fd(date)}.</p>` : `
       <table><thead><tr><th>Mode</th><th class="r">Recettes</th><th class="r">Dépenses</th><th class="r">Net</th></tr></thead><tbody>${rows}</tbody></table>
       <table style="margin:14px 0"><tbody>
-        <tr><td>Espèces théoriques en caisse <span class="muted">(fond ${eur(fond)} + net ${eur(net)}${netC?` dont cautions ${eur(netC)}`:''})</span></td><td class="r"><b>${eur(theo)}</b></td></tr>
+        <tr><td>Espèces théoriques en caisse <span class="muted">(fond ${eur(fond)} + net ${eur(net)}${netC?` dont cautions et portefeuilles ${eur(netC)}`:''})</span></td><td class="r"><b>${eur(theo)}</b></td></tr>
         <tr><td>Espèces comptées</td><td class="r">${cv===''?'—':eur(compte)}</td></tr>
         <tr><td>Écart</td><td class="r">${cv===''?'—':`<b class="${Math.abs(ecart)<0.005?'amt-pos':'amt-neg'}">${Math.abs(ecart)<0.005?'Caisse juste ✓':(ecart>0?'+':'')+eur(ecart)}</b>`}</td></tr></tbody></table>
       <table><thead><tr><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Montant</th></tr></thead><tbody>${lst.map(x=>`<tr><td>${esc(x.cat)}</td><td>${esc(x.lib)}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td><td class="r"><span class="${x.sens==='depense'||x.montant<0?'amt-neg':'amt-pos'}">${x.sens==='depense'?'−':''}${eur(Math.abs(x.montant))}</span></td></tr>`).join('')}</tbody></table>
@@ -5484,7 +5772,7 @@ function printCompta(){
   const tb=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="pz-empty">${empty}</p>`;
   const cat=sens=>tb(['Catégorie','Montant'],groupSum(insB.filter(x=>x.sens===sens),x=>x.cat).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="r">${eur(v)}</td></tr>`),'Aucune.');
   const html=`<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:6px"><h1>Bilan financier — ${lbl}</h1><div class="pz-club"><b>${esc(S.nomAsso)}</b><br>édité le ${fd(today())}</div></div>
-    <h2>Synthèse</h2><div class="pz-grid"><div><b>Recettes</b> ${eur(rec)}</div><div><b>Dépenses</b> ${eur(dep)}</div><div><b>Résultat</b> ${eur(r2(rec-dep))}</div></div>${ins.some(x=>x.caution)?`<p class="pz-empty">Les cautions reçues et rendues apparaissent dans le journal mais ne sont pas comptées dans le bilan. Cautions encore détenues à ce jour : ${eur(totalCautions())}.</p>`:''}
+    <h2>Synthèse</h2><div class="pz-grid"><div><b>Recettes</b> ${eur(rec)}</div><div><b>Dépenses</b> ${eur(dep)}</div><div><b>Résultat</b> ${eur(r2(rec-dep))}</div></div>${ins.some(x=>x.caution)?`<p class="pz-empty">Les cautions reçues et rendues apparaissent dans le journal mais ne sont pas comptées dans le bilan. Cautions encore détenues à ce jour : ${eur(totalCautions())}. Les versements sur les portefeuilles des membres sont traités de la même façon (la recette est comptée quand le portefeuille paie) ; soldes à ce jour : ${eur(pfTotal())}.</p>`:''}
     <h2>Recettes par catégorie</h2>${cat('recette')}<h2>Dépenses par catégorie</h2>${cat('depense')}
     <h2>Journal des mouvements</h2>${tb(['Date','Catégorie','Libellé','Mode','Recette','Dépense'],ins.map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}</td><td>${esc(x.mode)}</td><td class="r">${x.sens==='recette'?eur(x.montant):''}</td><td class="r">${x.sens==='depense'?eur(x.montant):''}</td></tr>`),'Aucun mouvement.')}
     <div class="pz-foot">Document généré par la gestion du club « ${esc(S.nomAsso)} » le ${fd(today())}.</div>`;
@@ -5683,8 +5971,8 @@ function exportCSV(kind){
     db.membres.forEach(m=>m.cotisations.forEach(c=>rows.push([m.id,m.nom,m.prenom,c.type==='asso'?'Association':'Club JV',c.saison,fd(c.date),n(c.montant),c.mode]))); }
   if(kind==='catalogue'){ rows=[['Réf.','Type','Nom','Plateforme / modèle','État','Acquis le','Valeur','Statut','Loué à','Retour prévu','Notes']];
     db.items.forEach(i=>{ const l=locActive(i.id); rows.push([i.id,typeLabel(i.type),i.nom,i.plateforme,i.etat,fd(i.dateAchat),i.valeur===''||i.valeur==null?'':n(i.valeur),i.vendu?'Vendu':i.archive?'Retiré':i.aVendre?'À vendre':l?'Loué':'Disponible',l?nomM(membre(l.membreId))+' ('+l.membreId+')':'',l?fd(l.finPrevue):'',i.notes]); }); }
-  if(kind==='locations'){ rows=[['N°','N° carte','Membre','Type','Article','Début','Retour prévu','Retour effectif','Statut','Montant','Versé','Payé','Date paiement','Mode','Notes','Caution','Caution : état','Caution reçue le','Caution rendue le','Caution retenue']];
-    db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,l.membreId,nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes,l.caution?n(l.caution.montant):'',{aucune:'',attendue:'À verser',detenue:'Détenue',rendue:'Rendue'}[cautionEtat(l)],l.caution&&l.caution.dateVerse?fd(l.caution.dateVerse):'',l.caution&&l.caution.dateRendu?fd(l.caution.dateRendu):'',l.caution&&l.caution.dateRendu?n(l.caution.retenue):'']); }); }
+  if(kind==='locations'){ rows=[['N°','N° carte','Membre','Type','Article','Début','Retour prévu','Retour effectif','Statut','Montant','Versé','Payé','Date paiement','Mode','Notes','Caution','Caution : état','Caution reçue le','Caution rendue le','Caution retenue','Dispense de caution : motif','Offerte / paiement différé : motif']];
+    db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,l.membreId,nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes,l.caution?n(l.caution.montant):'',(l.cautionDispense&&cautionEtat(l)==='aucune'?'Dispensée':{aucune:'',attendue:'À verser',detenue:'Détenue',rendue:'Rendue'}[cautionEtat(l)]),l.caution&&l.caution.dateVerse?fd(l.caution.dateVerse):'',l.caution&&l.caution.dateRendu?fd(l.caution.dateRendu):'',l.caution&&l.caution.dateRendu?n(l.caution.retenue):'',l.cautionDispense?(l.cautionDispense.motif||'')+(l.cautionDispense.par?' (par '+l.cautionDispense.par+')':''):'',l.offerte?'Offerte ('+n(l.offerte.montant)+' €) : '+(l.offerte.motif||'')+(l.offerte.par?' (par '+l.offerte.par+')':''):l.paiementDiffere&&!l.paye?'À régler plus tard'+(l.paiementDiffere.note?' : '+l.paiementDiffere.note:''):'']); }); }
   if(kind==='ventes'){ rows=[['N°','Date','Jeu','Plateforme','Réf.','Acheteur','Type acheteur','N° carte','Montant','Mode','Notes']];
     db.ventes.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).forEach(v=>{ const it=item(v.itemId); rows.push([v.id,fd(v.date),it?it.nom:v.itemNom,it?it.plateforme:v.plateforme,v.itemId,acheteur(v),v.membreId?'Membre':'Extérieur',v.membreId||'',n(v.montant),v.mode||'',v.notes]); }); }
   if(kind==='compta'){ rows=[['Date','Saison','Sens','Catégorie','Libellé','Mode','Recette','Dépense','Saisi par','Notes']];
@@ -5840,7 +6128,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['setRawgKey','setComparateur','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['setRawgKey','setComparateur','formCredit','formRembourser','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
