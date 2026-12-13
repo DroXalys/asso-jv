@@ -273,8 +273,13 @@ PHOTOS DE L'ÉTAT (AU DÉPART ET AU RETOUR)
   des nouvelles ; « 🔍 Comparer » les affiche en grand, côte à côte. Clic sur une vignette = agrandir.
 - Historique : fiche du jeu / de la console, rubrique « 📷 Photos de l'état » (toutes les locations, avec
   « Sans photo : raison » le cas échéant), et fenêtre de chaque location (✎).
-- Conservation (Paramètres > Réglages) : 6 mois, 1 an, 2 ans (par défaut) après le retour, ou toujours.
-  Les dernières photos de chaque article sont toujours gardées (elles servent de référence).
+- Plusieurs photos par article et par passage (face, dos, intérieur, défaut…) : elles forment une même série.
+- Conservation (Paramètres > Réglages) : 6 mois (par défaut), 1 an, 2 ans après le retour, ou toujours.
+  Sont TOUJOURS gardées, quelle que soit la durée :
+   · les 2 dernières locations photographiées de chaque article (départ et retour : la référence pour comparer) ;
+   · les locations en cours ;
+   · les LITIGES : caution retenue (même en partie), caution encore détenue après le retour, ou défaut
+     constaté au contrôle du retour. Ils sont marqués « 🔒 Litige : photos conservées » sur la fiche de l'article.
 - Les photos ne sont gardées que si la location (ou le retour) est VALIDÉE. Formulaire annulé (Annuler, ✕, Échap,
   verrouillage, onglet fermé) : ses photos sont supprimées du dossier tout de suite et le lien du téléphone ne
   marche plus. Photos d.un article retiré de la sélection avant de valider : supprimées aussi.

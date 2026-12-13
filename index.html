@@ -4345,7 +4345,7 @@ function appliquerRetour(l, o){
       msg = ret>0 ? ` · caution : ${eur(num(l.caution.montant)-ret)} rendus, ${eur(ret)} retenus` : ` · caution de ${eur(l.caution.montant)} rendue`; }
     else if(det) msg=` · caution de ${eur(l.caution.montant)} toujours détenue`;
     if(it){ const nv=[]; ck0.forEach(c=>{ const ok=!!(o.cks||{})[c.k]; if(c.ok&&!ok) nv.push(c.d); jqSetCheck(it,c.k,ok); });
-      if(nv.length){ l.notes=(l.notes?l.notes+' | ':'')+'Contrôle au retour : '+nv.join(', '); msg+=' · '+nv.join(', '); } }
+      if(nv.length){ l.defautsRetour=nv; l.notes=(l.notes?l.notes+' | ':'')+'Contrôle au retour : '+nv.join(', '); msg+=' · '+nv.join(', '); } }
     return msg;
   }};
 }
@@ -4466,7 +4466,7 @@ function retourMulti(mid, pre){
    l.photos = {depart:{f:[...], le, par} | {non:true, raison, le, par}, retour:{...}}.
    Sans photo, on le dit explicitement (case « Pas de photo », raison facultative) : c'est noté sur la location et au journal. */
 const phOn = () => db.settings.photosEtat!==false;
-const phMois = () => db.settings.photosMois==null ? 24 : (Number(db.settings.photosMois)||0);   // conservation en mois (0 = toujours)
+const phMois = () => db.settings.photosMois==null ? 6 : (Number(db.settings.photosMois)||0);   // conservation en mois (0 = toujours)
 const phSrc = f => '/photos/'+f;
 const phEtat = phase => ({phase, f:{}, non:false, raison:'', all:new Set(), tok:new Set()});
 /* Les photos n'appartiennent à la location qu'une fois le formulaire validé : fermé sans valider (Annuler, ✕, Échap,
@@ -4622,7 +4622,7 @@ function phLoc(l){
 function phHistItem(id){
   const ls=db.locations.filter(l=>l.itemId===id && l.photos).sort((a,b)=>b.debut.localeCompare(a.debut));
   if(!ls.length) return '';
-  return `<h3>📷 Photos de l'état (${ls.length} location${ls.length>1?'s':''})</h3><div class="ph-hist">${ls.map(l=>`<div class="ph-h1"><div class="ph-hh"><b>${esc(l.id)}</b> · ${esc(nomM(membre(l.membreId)))}</div>${phLoc(l)}</div>`).join('')}</div>`;
+  return `<h3>📷 Photos de l'état (${ls.length} location${ls.length>1?'s':''})</h3><div class="ph-hist">${ls.map(l=>`<div class="ph-h1"><div class="ph-hh"><b>${esc(l.id)}</b> · ${esc(nomM(membre(l.membreId)))}${phLitige(l)&&phAPhotos(l)?` <span class="badge orange" title="Caution retenue ou défaut constaté au retour : ces photos ne sont jamais effacées automatiquement">🔒 Litige : photos conservées</span>`:''}</div>${phLoc(l)}</div>`).join('')}</div>`;
 }
 // clics sur les vignettes en lecture (délégué : fonctionne dans n'importe quelle fenêtre)
 document.addEventListener('click',e=>{
@@ -4632,6 +4632,11 @@ document.addEventListener('click',e=>{
     phZoom([{titre:`Au départ, le ${fd(l.debut)}`, f:l.photos.depart.f},{titre:`Au retour, le ${fd(l.retour)}`, f:l.photos.retour.f}], it?`${icon(it.type)} ${esc(it.nom)} · ${esc(l.id)}`:esc(l.id)); }
 });
 
+/* Location « à problème » : ses photos servent de preuve et ne sont jamais effacées par la durée de conservation
+   (caution retenue, caution encore détenue après le retour, ou défaut constaté au contrôle du retour). */
+const phLitige = l => !!l.retour && ((l.caution && num(l.caution.retenue)>0) || (l.defautsRetour||[]).length>0
+  || /Contrôle au retour : /.test(l.notes||'') || cautionEtat(l)==='detenue');
+const phAPhotos = l => !!l.photos && ['depart','retour'].some(p=>l.photos[p] && (l.photos[p].f||[]).length);
 /* Ménage (une fois par jour, au démarrage) : photos au-delà de la durée de conservation (on garde toujours
    les dernières photos de chaque article, qui servent de référence), puis fichiers qui ne sont liés à aucune location. */
 async function phMenage(){
@@ -4640,9 +4645,11 @@ async function phMenage(){
   const mois=phMois(), avec=db.locations.filter(l=>l.photos);
   let ch=0;
   if(mois>0){
-    const lim=addDays(jour,-Math.round(mois*30.44)), dern={};
-    avec.forEach(l=>['depart','retour'].forEach(p=>{ const x=l.photos[p]; if(x&&(x.f||[]).length){ const d=p==='retour'?l.retour:l.debut; if(!dern[l.itemId]||d>dern[l.itemId].d) dern[l.itemId]={d,l}; } }));
-    avec.forEach(l=>{ if(!l.retour || l.retour>=lim || (dern[l.itemId]&&dern[l.itemId].l===l)) return;
+    // toujours gardées : les 2 dernières locations photographiées de chaque article (référence pour comparer), les litiges, les locations en cours
+    const lim=addDays(jour,-Math.round(mois*30.44)), parItem={};
+    avec.filter(phAPhotos).forEach(l=>(parItem[l.itemId]=parItem[l.itemId]||[]).push(l));
+    const dern=new Set(Object.values(parItem).flatMap(ls=>ls.sort((a,b)=>b.debut.localeCompare(a.debut)||b.id.localeCompare(a.id)).slice(0,2)));
+    avec.forEach(l=>{ if(!l.retour || l.retour>=lim || dern.has(l) || phLitige(l)) return;
       ['depart','retour'].forEach(p=>{ const x=l.photos[p]; if(x&&(x.f||[]).length){ l.photos[p]={purge:today(), n:x.f.length, le:x.le, par:x.par}; ch++; } }); });
   }
   if(ch) save();
@@ -6708,7 +6715,7 @@ function vParams(){
     <label class="chk"><input type="checkbox" name="caisseAuto" ${S.caisseAuto!==false?'checked':''}> Ouvrir la <b>caisse automatiquement</b> au début de la permanence (fond repris de la dernière fermeture)</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="photosEtat" ${S.photosEtat!==false?'checked':''}> Demander des <b>photos de l'état</b> au départ et au retour des locations (prises avec un téléphone ; « Pas de photo » reste possible, noté sur la location)</label>
-    <div class="actions-left" style="align-items:flex-end;margin:4px 0 10px 26px"><label style="max-width:300px;margin:0">Conserver les photos<select name="photosMois">${opts([[6,'6 mois après le retour'],[12,'1 an après le retour'],[24,'2 ans après le retour'],[0,'Toujours']],phMois())}</select></label>
+    <div class="actions-left" style="align-items:flex-end;margin:4px 0 10px 26px"><label style="max-width:300px;margin:0">Conserver les photos<select name="photosMois" title="Les 2 dernières locations de chaque article et les litiges (caution retenue, défaut au retour) sont toujours gardés">${opts([[6,'6 mois après le retour'],[12,'1 an après le retour'],[24,'2 ans après le retour'],[0,'Toujours']],phMois())}</select></label>
       <button type="button" class="btn" onclick="phTester()">📱 Vérifier l'accès des téléphones</button></div>
     <label class="chk"><input type="checkbox" name="jaquette3d" ${S.jaquette3d!==false?'checked':''}> Afficher la <b>jaquette 3D</b> sur la fiche des jeux (décoché : la fiche n'affiche que la notice, plus léger pour un PC modeste)</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
