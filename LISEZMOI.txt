@@ -247,13 +247,29 @@ PAGE LE BUREAU (ludique)
 - Les personnages de la page se desactivent dans Parametres > Animations (Compagnons dans le menu).
 
 STAND DU CLUB
-- Pendant les permanences (jour et heures definis dans Parametres), un petit stand apparait dans la scene
-  du menu, avec un vendeur qui reagit : vente, location, retour, paiement, nouveau membre, ajout d'article.
-- Il disparait en dehors des horaires. Il suit la case "Compagnons dans le menu" des Parametres.
+- 5 minutes avant la permanence (jour et heures definis dans Parametres), le vendeur arrive en marchant dans
+  la scene du menu et MONTE son stand (coups de marteau, le stand se construit). Panneau "BIENTOT" en attendant.
+- A l'heure d'ouverture le panneau passe a "OUVERT". Pendant la permanence le vendeur parle : phrases selon
+  le contexte (jeux en retard, jeux disponibles, articles a vendre, nouveautes du mois, caisse pas ouverte,
+  dernieres minutes, heure du repas...) et petites blagues. Il reagit aussi aux actions : vente, location,
+  retour, paiement, nouveau membre, ajout d'article.
+- Les personnages qui se promenent viennent de temps en temps discuter au stand, et discutent entre eux
+  quand ils se croisent (petits dialogues droles ; hors permanence, ils rappellent quand le stand rouvre).
+- A la fin de la permanence, le vendeur remballe : le stand s'effondre, il dit au revoir et repart.
+- Si l'appli est ouverte pendant la permanence, le stand est deja monte ; ouverte apres, il n'y a rien.
+- Les bulles de dialogue sont grandes, sur fond clair, avec retour a la ligne, et ne sont jamais coupees
+  par le cadre de la scene (avec le menu en haut, elles s'affichent sous la scene).
+- Une seule bulle a la fois : un personnage attend que l'autre ait fini de parler. Les annonces du
+  vendeur (montage, ouverture, demontage, reaction a une action) passent en priorite et coupent
+  le dialogue en cours.
+- Tout cela suit la case "Compagnons dans le menu" des Parametres.
+- La case "Dialogues des personnages et du vendeur" (Parametres > Animations) retire toutes les
+  bulles de texte : le vendeur monte et demonte toujours son stand, mais sans parler.
 
 MODE MAINTENANCE (tests)
-- Parametres > "Mode maintenance (tests)" : simuler l'heure du club (ouvert, dernieres minutes,
-  ouverture dans 20 min, ferme) pour voir le stand, et declencher chaque reaction a la demande.
+- Parametres > "Mode maintenance (tests)" : simuler l'heure du club (montage du stand / ouverture dans 1 min,
+  ouvert, dernieres minutes, fin de permanence dans 20 s / demontage, ouverture dans 20 min, ferme)
+  pour voir le stand, et declencher chaque reaction a la demande.
 - Aucune donnee n'est modifiee. Le mode ne concerne que la fenetre ouverte et s'arrete a la fermeture
   du navigateur. Une banniere orange le rappelle ; "Revenir a l'heure reelle" le coupe.
 

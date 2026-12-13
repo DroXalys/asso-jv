@@ -759,8 +759,34 @@ body.nav-top #roam{left:0}
 
 
 /* ============ STAND DU CLUB ============ */
-.stall{position:absolute;right:8px;bottom:14px;width:60px;height:57px;display:none;transform-origin:bottom right}
-.stall.show{display:block;animation:stallIn .6s cubic-bezier(.2,1.4,.4,1)}
+.stall{position:absolute;right:8px;bottom:14px;width:60px;height:57px;display:block;visibility:hidden;transform-origin:bottom right}
+.stall.show{visibility:visible;animation:stallIn .6s cubic-bezier(.2,1.4,.4,1)}
+.stall.show.build,.stall.show.unbuild{animation:none}
+/* montage : l'arrière du stand se construit par paliers, puis l'avant tombe en place */
+.stall.build .st-back{animation:stBuild 2.4s steps(6) both}
+.stall.build .st-front{animation:stDrop .55s 2.3s cubic-bezier(.3,1.5,.5,1) both}
+.stall.build .stall-sign,.stall.build .keeper,.stall.unbuild .stall-sign,.stall .keeper.off{visibility:hidden}
+@keyframes stBuild{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes stDrop{from{transform:translateY(-34px);opacity:0}to{transform:none;opacity:1}}
+/* démontage : l'avant bascule et tombe, l'arrière tremble puis s'effondre */
+.stall.unbuild .st-front{animation:stFall .8s ease-in forwards}
+.stall.unbuild .st-back{animation:stBreak 1.6s .8s steps(6) forwards}
+@keyframes stFall{0%{transform:none}25%{transform:rotate(-9deg)}100%{transform:translateY(44px) rotate(28deg);opacity:0}}
+@keyframes stBreak{0%{clip-path:inset(0 0 0 0);transform:none}12%{transform:translateX(-2px)}24%{transform:translateX(2px)}36%{transform:none}100%{clip-path:inset(100% 0 0 0)}}
+.stall-sign.wait{background:var(--orange);box-shadow:0 0 6px var(--orange)}
+/* vendeur qui marche (arrivée / départ) */
+.crit.kw{z-index:3;cursor:default}
+/* bulles de dialogue de la scène : calque fixe au-dessus de la page, texte lisible et retour à la ligne */
+#sbubs{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:45}
+.sbub{position:fixed;max-width:200px;width:max-content;padding:6px 10px;border-radius:10px;background:#fffdf4;color:#17142b;font:600 13px/1.3 var(--font);text-align:center;border:2px solid #17142b;box-shadow:0 4px 12px rgba(0,0,0,.4);animation:sbIn .22s cubic-bezier(.2,1.4,.4,1);transition:opacity .26s}
+.sbub.k{background:#e9f1ff;border-color:#1d4ed8}
+.sbub::after{content:"";position:absolute;left:calc(var(--tx,50%) - 7px);top:100%;border:7px solid transparent;border-top-color:#17142b}
+.sbub.k::after{border-top-color:#1d4ed8}
+.sbub.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#17142b}
+.sbub.k.below::after{border-top-color:transparent;border-bottom-color:#1d4ed8}
+.sbub.out{opacity:0}
+@keyframes sbIn{from{transform:translateY(6px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+@media print{#sbubs{display:none}}
 @keyframes stallIn{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
 .stall img{position:absolute;image-rendering:pixelated;display:block}
 .stall .st-back,.stall .st-front{left:0;top:0;width:60px;height:57px}
@@ -4654,7 +4680,7 @@ function updateClock(){
   const hm=`${pad2(now.getHours())}:${pad2(now.getMinutes())}`, sec=pad2(now.getSeconds());
   const c=$('#clock');
   if(c){ c.className='clock st-'+ci.cls; c.innerHTML=`<div class="clock-top"><div class="clock-time">${hm}<small>:${sec}</small></div><div class="clock-date">${now.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}</div></div><div class="clock-st"><span class="st-full">${esc(ci.short)}</span><span class="st-top">${esc(ci.shortTop||ci.short)}</span></div>`; }
-  if(typeof setStall==='function' && $('#stall')) setStall(ci.pct!=null);
+  if(typeof standUpdate==='function' && $('#stall')) standUpdate();
   const w=$('#clockw');
   if(w){
     const j=JOURS[Number(S.jourOuverture)]||'';
@@ -5117,9 +5143,12 @@ const S16_DEF = {
     s.px([[7,8],[7,9],[17,8]],'#92400e');
     if(f===1) s.px([[9,11],[10,11],[14,11],[15,11]],INK); else eyes(s,10,10,14);
     if(f===4) s.px([[11,13],[12,13],[13,13],[12,14]],'#b91c1c'); else s.px([[12,13],[13,13]],'#dc2626');
+    if(f>=5){ const o=f===5?1:-1; s.rect(8+o,22,3,2,'#1e3a8a').rect(13-o,22,3,2,'#1e3a8a'); }   // images 5 et 6 : il marche (arrivée / départ du stand)
     return s; },
 };
-const S16_FRAMES={vendeur:5};
+const S16_FRAMES={vendeur:7};
+/* Vendeur 8 bits : deux images de marche (jambes) ajoutées aux 5 images du stand */
+(()=>{ const v=SPRITES.vendeur; if(v && v.f.length<7){ const b=v.f[0].slice(0,11); v.pal.n='#1e3a8a'; v.f.push(b.concat(['...nn..nn...']), b.concat(['..nn....nn..'])); } })();
 /* image de marche n° k : en 16 bits cycle 1-0-2-0 (3 images), en 8 bits 0-1 */
 const walkFrame=k=>spr16On()?[1,0,2,0][k%4]:k%2;
 const _s16url={};
@@ -5236,7 +5265,7 @@ function scene16Bg(){
 const spr16On = () => !(typeof db!=='undefined' && db && db.settings && db.settings.spriteStyle==='8');
 function setSpriteStyle(v){ db.settings.spriteStyle=v; save(); document.body.classList.toggle('spr16',spr16On()); if(typeof RUN!=='undefined') RUN.imgs={}; initScene(); render(); }
 const MASCOTS = {chat:'Chat',slime:'Slime',robot:'Robot',chevalier:'Chevalier',mage:'Mage',samoyede:'Samoyède',ninja:'Ninja',voleur:'Voleur',dragon:'Petit dragon',maid:'Maid',succube:'Succube'};
-let scene = {crits:[], timer:null, last:0};
+let scene = {crits:[], timer:null, last:0, bubs:[], sq:[], dq:[], dlg:0};
 function sceneNames(){ const p=db.settings.mascotPerso; return MASCOTS[p] ? [p] : Object.keys(MASCOTS); }
 function sceneBubble(c, txt){ const b=document.createElement('span'); b.className='bub'; b.textContent=txt; c.el.appendChild(b); setTimeout(()=>b.remove(),1700); }
 function sceneJump(c, txt){ c.el.classList.remove('jump'); void c.el.offsetWidth; c.el.classList.add('jump'); setTimeout(()=>c.el.classList.remove('jump'),600); if(txt) sceneBubble(c,txt); }
@@ -5247,7 +5276,101 @@ function sceneAdd(name, x){
   el.onclick=()=>sceneJump(c, ['♥','★','!','♪'][Math.floor(Math.random()*4)]);
   scene.crits.push(c); return c;
 }
+
+/* ---- Bulles de dialogue lisibles : calque au-dessus de la page (jamais coupées par le cadre de la scène) ---- */
+const sbDur = txt => Math.min(5500, Math.max(2100, 900+String(txt).length*55));
+function sbLayer(){ let l=$('#sbubs'); if(!l){ l=document.createElement('div'); l.id='sbubs'; document.body.appendChild(l); } return l; }
+function sbPlace(b){
+  const r=b.a.getBoundingClientRect();
+  if(!b.a.isConnected || !r.width){ b.el.style.visibility='hidden'; return; } b.el.style.visibility='';
+  const w=b.el.offsetWidth, h=b.el.offsetHeight, cx=r.left+r.width/2;
+  let x=Math.max(4,Math.min(innerWidth-w-4,cx-w/2)), y=r.top-h-7, below=false;
+  if(y<4){ y=r.bottom+7; below=true; }
+  b.el.style.left=x.toFixed(0)+'px'; b.el.style.top=y.toFixed(0)+'px'; b.el.classList.toggle('below',below);
+  b.el.style.setProperty('--tx',Math.max(10,Math.min(w-10,cx-x)).toFixed(0)+'px');
+}
+/* Dialogues affichés ? (Paramètres > Animations) */
+const dialoguesOn = () => db.settings.sceneDialogues!==false;
+/* La scène est-elle libre pour parler ? Une seule bulle de texte à la fois, pour qu'elles restent lisibles. */
+const sceneLibre = () => !scene.dlg && performance.now()>=(scene.talkUntil||0);
+function sbClear(){ scene.bubs.forEach(b=>b.el.remove()); scene.bubs=[]; }
+/* Affiche une bulle au-dessus de l'élément « anchor » ; renvoie sa durée (ms), ou 0 si rien n'est affiché.
+   mode : (vide) = seulement si personne ne parle · 'dlg' = réplique d'un dialogue en cours · 'prio' = coupe la parole (événement) */
+function sceneSay(anchor, txt, cls, mode){
+  if(!anchor || !txt || !dialoguesOn()) return 0;
+  if(!mode && !sceneLibre()) return 0;
+  if(mode==='prio') dialogStop();
+  sbClear();
+  const dur=sbDur(txt);
+  const el=document.createElement('div'); el.className='sbub'+(cls?' '+cls:''); el.textContent=txt; sbLayer().appendChild(el);
+  const b={a:anchor, el}; scene.bubs.push(b); sbPlace(b);
+  scene.talkUntil=performance.now()+dur+300;
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>{ el.remove(); scene.bubs=scene.bubs.filter(x=>x!==b); },260); }, dur);
+  return dur;
+}
+const keeperEl = () => { const w=$('#kwalk'); return w && w.style.display!=='none' ? w : $('#keeper'); };
+/* Dialogue : lignes [qui, texte] jouées l'une après l'autre (qui = 'k' pour le vendeur, ou un personnage) */
+function sceneDialog(lines, done){
+  if(!dialoguesOn()){ if(done) done(); return 0; }
+  scene.dlg++; scene.dlgDone=done; let t=0;
+  lines.forEach(([who,txt])=>{ scene.dq.push(setTimeout(()=>{ if(who==='k') sceneSay(keeperEl(),txt,'k','dlg'); else sceneSay(who.el,txt,'','dlg'); }, t)); t+=sbDur(txt)+350; });
+  scene.dq.push(setTimeout(()=>{ scene.dlg=0; const d=scene.dlgDone; scene.dlgDone=null; if(d) d(); }, t));
+  return t;
+}
+/* Interrompt le dialogue en cours (un événement prend la parole) : les personnages repartent */
+function dialogStop(){
+  if(!scene.dlg && !scene.dq.length) return;
+  scene.dq.forEach(clearTimeout); scene.dq=[]; scene.dlg=0;
+  const d=scene.dlgDone; scene.dlgDone=null; if(d) d();
+}
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---- Dialogues des personnages ---- */
+const CRIT_DIALOGUES = [
+  ["T'as battu le boss ?","Non… c'est lui qui m'a battu."],
+  ["On se fait un Smash ?","OK, mais je prends Kirby !"],
+  ["Tu fais quoi ce soir ?","Je farme de l'XP. Comme hier."],
+  ["J'ai perdu ma sauvegarde…","NOOON ! 😱"],
+  ["Haut, haut, bas, bas…","…gauche, droite, B, A !"],
+  ["C'était du lag ou du skill ?","Du lag. C'est toujours le lag."],
+  ["Tu me prêtes ta manette ?","Seulement si tu ne la jettes pas."],
+  ["J'ai trouvé un secret derrière la cascade !","Encore ? Il y en a partout !"],
+  ["Je suis niveau 99.","Moi j'ai 99 pièces. On est quittes."],
+  ["Tu crois qu'on est dans un jeu ?","Chut, le joueur nous regarde 👀"],
+  ["Pause ?","Impossible, c'est un jeu en ligne."],
+  ["J'ai fini le jeu à 100 % !","Et le 101 % caché ?"]
+];
+const VISITE_DIALOGUES = [
+  ["Bonjour ! Vous avez Zelda ?","Lequel ? Il y en a une vingtaine !"],
+  ["C'est combien la location ?","Deux pièces la semaine. Les câlins sont gratuits."],
+  ["Je peux payer en pièces d'or ?","Seulement si elles font « tling »."],
+  ["Il me reste 1 PV…","Tiens, une potion. Offerte par la maison."],
+  ["Un jeu pour jouer à deux ?","Overcooked ! Amitié non garantie."],
+  ["Je veux le jeu le plus dur.","La compta du club ? 😅"],
+  ["Vous avez un guide pour ce jeu ?","Oui : moi. Mais je suis lent."],
+  ["Je rends Mario Kart !","Avec toutes les carapaces ?"],
+  ["Je peux louer une console ?","Si tu promets de ne pas souffler dedans."],
+  ["Un conseil de jeu ?","Sauvegarde. Toujours. Partout."]
+];
+function visiteContexte(){
+  const D=[], R=db.locations.filter(l=>statutLoc(l)==='retard').length, av=stockVente().length, ses=prochaineSeance(nowSim()), left=ses?ses.end-nowSim():0;
+  if(R) D.push(["Je rapporte mon jeu… un peu en retard.","Un peu ? Il a eu le temps de prendre la poussière !"]);
+  if(av) D.push(["Il y a des choses à vendre ?",`Oui, ${av} article${av>1?'s':''} ! Fais ton choix.`]);
+  if(left>0 && left<=10*60000) D.push(["Il est encore temps ?","Vite, je ferme bientôt !"]);
+  return D;
+}
+function critContexte(){
+  if(scene.phase==='ouvert' || scene.phase==='montage') return [];
+  const ses=prochaineSeance(nowSim()); if(!ses) return [];
+  return [["Le stand est fermé ?",`Ça rouvre ${JOURS[ses.start.getDay()]} à ${hmTxt(ses.start)} !`]];
+}
+
 function sceneNext(c, now){
+  if(c.st==='talk' || c.st==='goStall') return;
+  // pendant la permanence, un personnage va de temps en temps discuter au stand
+  if(scene.phase==='ouvert' && scene.built && dialoguesOn() && !scene.visitor && !scene.dlg && now>(scene.visNext||0) && Math.random()<.35){
+    scene.visitor=c; c.st='goStall'; c.until=Infinity; c.el.classList.remove('sleep'); return;
+  }
   const r=Math.random();
   c.st = r<.55?'walk' : r<.7?'stand' : r<.85?'sleep' : 'hop';
   c.until = now + 2500 + Math.random()*5500;
@@ -5256,24 +5379,58 @@ function sceneNext(c, now){
   if(c.st==='sleep') sceneBubble(c,'Zz');
   if(c.st==='hop'){ sceneJump(c); c.until = now+900; }
 }
+/* bord gauche du stand dans la scène (px) */
+function stallLeft(){ const st=$('#stall'), box=$('#scene'); if(!st||!box) return 1e9; return st.getBoundingClientRect().left-box.getBoundingClientRect().left; }
+function critStop(c){ c.st='talk'; c.until=Infinity; c.el.classList.remove('sleep'); if(c.fr){ c.fr=0; c.img.src=spriteUrl(c.name,0); } }
+function critGo(c, dir, now){ c.st='walk'; c.dir=dir; c.until=now+2500+Math.random()*3000; }
 function sceneTick(){
   const box=$('#scene'); if(!box || document.hidden) return;
   const now=performance.now(), dt=Math.min(.25,(now-scene.last)/1000||0.08); scene.last=now;
   const W=box.clientWidth; if(W<60) return;
+  const sl=scene.stallOn?stallLeft():W;
   scene.crits.forEach(c=>{
     if(now>=c.until) sceneNext(c,now);
+    const cw=c.el.offsetWidth||36;
+    if(c.st==='goStall'){
+      if(scene.phase!=='ouvert' || !scene.built){ scene.visitor=null; critGo(c,-1,now); }
+      else {
+        const tx=Math.max(2,sl-cw+6); c.dir=tx>c.x?1:-1; c.x+=c.dir*Math.max(c.v,22)*dt;
+        if(Math.abs(tx-c.x)<2){ c.x=tx; critStop(c); c.dir=1; c.attend=true; }   // arrivé : attend que la scène soit libre pour parler
+        c.ft+=dt; if(c.st==='goStall' && c.ft>.17){ c.ft=0; c.fk=(c.fk||0)+1; c.fr=walkFrame(c.fk); c.img.src=spriteUrl(c.name,c.fr); }
+      }
+    }
     if(c.st==='walk'){
       c.x+=c.dir*c.v*dt;
-      const mx=W-38-(scene.open?70:0); if(c.x<2){ c.x=2; c.dir=1; } if(c.x>mx){ c.x=mx; c.dir=-1; }
+      const mx=Math.min(W-cw-2, sl-cw-4); if(c.x<2){ c.x=2; c.dir=1; } if(c.x>mx){ c.x=mx; c.dir=-1; }
       c.ft+=dt; if(c.ft>.17){ c.ft=0; c.fk=(c.fk||0)+1; c.fr=walkFrame(c.fk); c.img.src=spriteUrl(c.name,c.fr); }
-    } else if(c.fr){ c.fr=0; c.img.src=spriteUrl(c.name,0); }
+    } else if(c.st!=='goStall' && c.fr){ c.fr=0; c.img.src=spriteUrl(c.name,0); }
     c.el.classList.toggle('flip', c.dir<0);
     c.el.style.transform=`translateX(${c.x.toFixed(1)}px)`;
   });
+  // le visiteur arrivé au stand parle dès que la scène est libre
+  const vis=scene.visitor;
+  if(vis && vis.attend && sceneLibre()){
+    vis.attend=false;
+    const fin=()=>{ scene.visitor=null; scene.visNext=performance.now()+12000+Math.random()*15000; critGo(vis,-1,performance.now()); if(Math.random()<.5) sceneJump(vis,'♥'); };
+    if(scene.phase!=='ouvert' || !scene.built) fin();
+    else { const d=Math.random()<.45&&visiteContexte().length?pick(visiteContexte()):pick(VISITE_DIALOGUES); sceneDialog([[vis,d[0]],['k',d[1]]], fin); }
+  }
+  // deux personnages qui se croisent discutent un peu
+  const [a,b]=scene.crits;
+  if(a && b && a!==b && dialoguesOn() && sceneLibre() && !(scene.visitor&&scene.visitor.attend) && now>(scene.ccNext||0) && a.st==='walk' && b.st==='walk' && Math.abs(a.x-b.x)<(a.el.offsetWidth||36)+6){
+    scene.ccNext=now+30000+Math.random()*30000;
+    if(Math.random()<.7){
+      critStop(a); critStop(b); a.dir=b.x>a.x?1:-1; b.dir=-a.dir;
+      const d=Math.random()<.3&&critContexte().length?pick(critContexte()):pick(CRIT_DIALOGUES);
+      sceneDialog([[a,d[0]],[b,d[1]]], ()=>{ const n=performance.now(); critGo(a,-a.dir,n); critGo(b,-b.dir,n); });
+    }
+  }
+  keeperWalkTick(dt);
   keeperIdle(now);
+  scene.bubs.forEach(sbPlace);
   // de temps en temps un personnage est remplacé par un autre
   if(now>scene.swap){ scene.swap=now+22000+Math.random()*20000; const names=sceneNames(), c=scene.crits[Math.floor(Math.random()*scene.crits.length)];
-    if(c && names.length>1){ const others=names.filter(n=>!scene.crits.some(o=>o.name===n)); if(others.length){ const n=others[Math.floor(Math.random()*others.length)]; c.name=n; c.img.src=spriteUrl(n,0); sceneBubble(c,'✨'); } } }
+    if(c && c.st!=='talk' && c.st!=='goStall' && names.length>1){ const others=names.filter(n=>!scene.crits.some(o=>o.name===n)); if(others.length){ const n=others[Math.floor(Math.random()*others.length)]; c.name=n; c.img.src=spriteUrl(n,0); sceneBubble(c,'✨'); } } }
 }
 
 /* ---- Stand du club (visible pendant les permanences) ---- */
@@ -5284,50 +5441,177 @@ function stallUrl(layer){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 19" shape-rendering="crispEdges">${r}</svg>`);
 }
 const KEEPER_REACT = {  // action -> [image du vendeur, bulle]
-  vente:['4','💶 Vendu !'], location:['3','🎮 Bon jeu !'], retour:['2','👍 Merci !'], paiement:['4','💰 Merci !'], membre:['2','👋 Bienvenue !'], item:['4','✨ Nouveau !']
+  vente:['4','💶 Vendu ! Ça part comme des petits pains.'], location:['3','🎮 Bon jeu ! Rends-le en un seul morceau.'], retour:['2','👍 Merci ! Il est rentré au bercail.'],
+  paiement:['4','💰 Merci ! La caisse ronronne.'], membre:['2','👋 Bienvenue dans le club !'], item:['4','✨ Nouveau jeu en rayon !']
 };
+const KEEPER_BLAGUES = [
+  "Soufflez dans la cartouche, ça marche à tous les coups. Ou pas.",
+  "Ici, pas de spoil. Le premier qui spoile range les câbles.",
+  "Le Konami code n'est pas un moyen de paiement.",
+  "Achievement débloqué : passer dire bonjour au stand !",
+  "Une manette, ça se rend avec les piles 🔋",
+  "Promis, je ne triche pas à Mario Kart. Presque.",
+  "J'ai fini Tetris. Enfin… il s'est fini tout seul.",
+  "Insert coin 🪙",
+  "Sauvegardez avant de partir, on ne sait jamais !",
+  "Approchez, approchez, il y a des jeux pour tout le monde !"
+];
+function keeperLignes(now){
+  const L=[], ses=prochaineSeance(now), left=ses?ses.end-now:0, depuis=ses?now-ses.start:0;
+  const R=db.locations.filter(l=>statutLoc(l)==='retard').length, dispo=db.items.filter(louable).length, av=stockVente().length, imp=db.locations.filter(l=>!l.paye).length;
+  if(depuis>=0 && depuis<5*60000) L.push("C'est ouvert ! Approchez, approchez !","Premier arrivé, premier servi !");
+  if(left>0 && left<=10*60000){ const m=Math.max(1,Math.ceil(left/60000)); L.push(`Plus que ${m} minute${m>1?'s':''}, on se dépêche !`,"Dernier appel pour les retardataires !"); }
+  if(R) L.push(R>1?`${R} jeux en retard… je sors la carapace bleue.`:"Un jeu en retard… je ne dirai pas qui. 👀");
+  if(dispo) L.push(`${dispo} jeu${dispo>1?'x':''} n'attend${dispo>1?'ent':''} que vous !`);
+  if(av) L.push(`${av} article${av>1?'s':''} à vendre, prix d'ami !`);
+  if(imp) L.push("Pensez à régler vos locations, la caisse a faim 💶");
+  const nouv=db.items.filter(i=>louable(i)&&i.dateAchat&&diffDays(i.dateAchat,today())<=30);
+  if(nouv.length) L.push(`Tout nouveau : ${pick(nouv).nom} !`);
+  if(typeof caisseOuverte==='function' && !caisseOuverte()) L.push("Quelqu'un a vu les clés de la caisse ?");
+  const h=now.getHours(); if(h>=11&&h<14) L.push("Un jeu et un sandwich : le combo parfait 🥪"); if(h>=17) L.push("Une petite partie avant le dîner ?");
+  return L.concat(KEEPER_BLAGUES);
+}
+function keeperAttente(now){
+  const ses=prochaineSeance(now), to=ses?ses.start-now:0, m=Math.max(1,Math.ceil(to/60000));
+  return [`Ouverture dans ${m} minute${m>1?'s':''} !`,"J'aligne les jeux par ordre alphabétique…","Qui a encore pris toutes les piles ?","Patience, jeune padawan !","Je branche, je débranche, je rebranche…"];
+}
 function keeperFrame(n){ const k=$('#keeper'); if(k) k.src=spriteUrl('vendeur',n); }
-function keeperSay(txt){ const st=$('#stall'); if(!st) return; const b=document.createElement('span'); b.className='bub'; b.textContent=txt; st.appendChild(b); setTimeout(()=>b.remove(),1700); }
+function keeperSay(txt, mode){ return sceneSay(keeperEl(), txt, 'k', mode); }
 function keeperReact(kind){
-  const st=$('#stall'); if(!st || !st.classList.contains('show')) return;
+  const st=$('#stall'); if(!st || !scene.built || scene.kWalk) return;
   const r=KEEPER_REACT[kind]; if(!r) return;
-  scene.kBusy=true; keeperFrame(r[0]); keeperSay(r[1]); st.classList.remove('hop'); void st.offsetWidth; st.classList.add('hop');
+  scene.kBusy=true; keeperFrame(r[0]); keeperSay(r[1],'prio'); st.classList.remove('hop'); void st.offsetWidth; st.classList.add('hop');
   clearTimeout(scene.kT); scene.kT=setTimeout(()=>{ scene.kBusy=false; keeperFrame(0); st.classList.remove('hop'); },1500);
 }
-/* Appelée chaque seconde par l'horloge : ouvre ou ferme le stand selon la permanence */
-function setStall(open){
-  const st=$('#stall'); if(!st) return;
-  if(open===scene.open) return; const first = scene.open===undefined; scene.open=open;
-  if(open){ st.classList.add('show'); keeperFrame(0); if(!first) { keeperSay('Ouvert !'); keeperFrame(2); setTimeout(()=>keeperFrame(0),1400); } }
-  else { if(!first){ keeperSay('À bientôt !'); keeperFrame(2); setTimeout(()=>{ st.classList.remove('show'); keeperFrame(0); },1400); } else st.classList.remove('show'); }
-}
 function keeperIdle(now){
-  const st=$('#stall'); if(!st || !st.classList.contains('show') || scene.kBusy || now<(scene.kNext||0)) return;
+  if(!scene.built || scene.kWalk || scene.kBusy || now<(scene.kNext||0)) return;
+  if(scene.phase!=='ouvert' && scene.phase!=='montage') return;
+  if(!sceneLibre()){ scene.kNext=now+1200; return; }
+  if(dialoguesOn() && now>=(scene.kTalk||0)){
+    scene.kTalk=now+9000+Math.random()*8000;
+    const L=(scene.phase==='ouvert'?keeperLignes(nowSim()):keeperAttente(nowSim())).filter(x=>x!==scene.kLast), t=pick(L); scene.kLast=t;
+    keeperFrame(2); const d=keeperSay(t); scene.kNext=now+d+600; setTimeout(()=>{ if(!scene.kBusy) keeperFrame(0); },1200); return;
+  }
   scene.kNext=now+2600+Math.random()*3500;
-  if(Math.random()<.14){ keeperFrame(2); keeperSay('Bonjour !'); setTimeout(()=>{ if(!scene.kBusy) keeperFrame(0); },1300); }
-  else { keeperFrame(1); setTimeout(()=>{ if(!scene.kBusy) keeperFrame(0); },160); }
+  keeperFrame(1); setTimeout(()=>{ if(!scene.kBusy) keeperFrame(0); },160);
+}
+
+/* ---- Le vendeur qui marche (arrivée / départ) ---- */
+function keeperWalk(fromX, toX, cb){
+  const w=$('#kwalk'); if(!w) return;
+  scene.kWalk={x:fromX, tx:toX, cb, ft:0, k:0}; w.style.display=''; w.classList.toggle('flip', toX<fromX);
+  w.style.transform=`translateX(${fromX.toFixed(1)}px)`; $('#kwalkimg').src=spriteUrl('vendeur',5);
+}
+function keeperWalkTick(dt){
+  const k=scene.kWalk, w=$('#kwalk'); if(!k || !w) return;
+  if(k.tx===null) return;   // à l'arrêt (montage / démontage)
+  const dir=k.tx>k.x?1:-1; k.x+=dir*30*dt;
+  k.ft+=dt; if(k.ft>.18){ k.ft=0; k.k++; $('#kwalkimg').src=spriteUrl('vendeur',5+(k.k%2)); }
+  if((dir>0&&k.x>=k.tx)||(dir<0&&k.x<=k.tx)){ k.x=k.tx; k.tx=null; $('#kwalkimg').src=spriteUrl('vendeur',0); const cb=k.cb; k.cb=null; if(cb) cb(); }
+  w.style.transform=`translateX(${k.x.toFixed(1)}px)`;
+}
+function keeperHide(){ scene.kWalk=null; const w=$('#kwalk'); if(w) w.style.display='none'; }
+function kwHop(txt){ const w=$('#kwalk'); if(!w) return; w.classList.remove('jump'); void w.offsetWidth; w.classList.add('jump'); setTimeout(()=>w.classList.remove('jump'),600); if(txt){ const b=document.createElement('span'); b.className='bub'; b.textContent=txt; w.appendChild(b); setTimeout(()=>b.remove(),1700); } }
+
+/* ---- Le stand : montage 5 min avant la permanence, ouvert pendant, démonté à la fin ---- */
+const STAND_AVANT = 5*60000;
+function standPhase(now){
+  const ses=prochaineSeance(now); if(!ses) return 'absent';
+  if(now>=ses.start) return 'ouvert';
+  if(ses.today && ses.start-now<=STAND_AVANT) return 'montage';
+  return 'absent';
+}
+const standLater = (ms, fn) => scene.sq.push(setTimeout(fn, ms));
+function standReset(){
+  scene.sq.forEach(clearTimeout); scene.sq=[]; keeperHide();
+  const st=$('#stall'); if(st){ st.classList.remove('build','unbuild','show','hop'); }
+  const k=$('#keeper'); if(k) k.classList.remove('off');
+  scene.built=false; scene.stallOn=false;
+}
+function standSign(open){ const s=$('#stall .stall-sign'); if(!s) return; s.textContent=open?'OUVERT':'BIENTÔT'; s.classList.toggle('wait',!open); }
+/* stand déjà monté (ouverture de l'appli pendant la permanence, ou mode maintenance) */
+function standInstant(open){
+  standReset(); const st=$('#stall'); if(!st) return;
+  st.classList.add('show'); scene.stallOn=true; scene.built=true; standSign(open); keeperFrame(0);
+  scene.kTalk=performance.now()+4000;
+}
+function standOuvre(){
+  standSign(true); keeperFrame(2); keeperSay("C'est ouvert ! Approchez, approchez !",'prio'); setTimeout(()=>keeperFrame(0),1400);
+  scene.crits.forEach((c,i)=>{ if(c.st!=='talk') setTimeout(()=>sceneJump(c,'♪'),300+i*200); });
+  scene.kTalk=performance.now()+9000; scene.visNext=performance.now()+6000;
+}
+function standMontage(){
+  standReset(); const st=$('#stall'), box=$('#scene'); if(!st||!box) return;
+  scene.stallOn=true;                              // la place est réservée : les personnages ne passent plus derrière
+  const tx=Math.max(4, stallLeft()-((($('#kwalk').offsetWidth)||36)*.55));
+  keeperWalk(-40, tx, ()=>{
+    sceneSay($('#kwalk'),"Allez, on monte le stand !",'k','prio');
+    standLater(900, ()=>{ st.classList.add('show','build'); kwHop('🔨'); });
+    standLater(1500, ()=>kwHop('🔨')); standLater(2100, ()=>kwHop('🔨'));
+    standLater(2700, ()=>{ kwHop(); sceneSay($('#kwalk'),'Toc toc toc… et voilà !','k','prio'); });
+    standLater(4300, ()=>{
+      keeperHide(); st.classList.remove('build'); scene.built=true; standSign(false); keeperFrame(2); setTimeout(()=>keeperFrame(0),900);
+      scene.kTalk=performance.now()+3500;
+      if(scene.phase==='ouvert') standOuvre();
+    });
+  });
+  keeperSay("Place, place ! J'arrive !",'prio');
+}
+function standDemontage(){
+  const st=$('#stall'); if(!st) return;
+  if(!scene.built){ standReset(); return; }
+  scene.sq.forEach(clearTimeout); scene.sq=[];
+  standSign(true); keeperFrame(2); keeperSay("C'est l'heure ! On remballe tout…",'prio');
+  standLater(2600, ()=>{
+    scene.built=false; $('#keeper').classList.add('off');
+    const x=Math.max(4, stallLeft()-((($('#kwalk').offsetWidth)||36)*.55));
+    keeperWalk(x, x, null); scene.kWalk.tx=null; $('#kwalk').classList.add('flip');
+    st.classList.add('unbuild'); kwHop('💥');
+  });
+  standLater(3300, ()=>kwHop('💥')); standLater(4000, ()=>kwHop('🔨'));
+  standLater(4700, ()=>{ st.classList.remove('show','unbuild'); $('#keeper').classList.remove('off'); scene.stallOn=false;
+    sceneSay($('#kwalk'),'Salut la compagnie, à la prochaine !','k','prio'); });
+  standLater(6200, ()=>{ const k=scene.kWalk; if(k) keeperWalk(k.x, -50, ()=>keeperHide()); });
+}
+/* Appelée chaque seconde par l'horloge */
+function standUpdate(){
+  if(!$('#stall')) return;
+  const ph=standPhase(nowSim()), prev=scene.phase; if(ph===prev) return;
+  scene.phase=ph;
+  if(ph==='montage'){ standMontage(); return; }
+  if(ph==='ouvert'){
+    if(prev==='montage' && !scene.built) return;          // l'ouverture sera annoncée à la fin du montage
+    if(prev==='montage') return standOuvre();
+    standInstant(true); if(prev!==undefined) standOuvre(); return;
+  }
+  if(prev==='ouvert' || prev==='montage') standDemontage(); else standReset();
 }
 
 /* Réaction aux validations d'actions */
 function sceneCheer(kind){ keeperReact(kind);
-  scene.crits.forEach((c,i)=>setTimeout(()=>sceneJump(c, i%2?'★':'♥'), i*140)); }
+  scene.crits.forEach((c,i)=>{ if(c.st!=='talk') setTimeout(()=>sceneJump(c, i%2?'★':'♥'), i*140); }); }
 function initScene(){
   document.body.classList.toggle('spr16',spr16On());
   const box=$('#scene'); if(!box) return;
-  clearInterval(scene.timer); scene.crits.forEach(c=>c.el.remove()); scene.crits=[]; const oldSt=$('#stall'); if(oldSt) oldSt.remove();
+  clearInterval(scene.timer); scene.crits.forEach(c=>c.el.remove()); scene.crits=[]; const oldSt=$('#stall'); if(oldSt) oldSt.remove(); const oldW=$('#kwalk'); if(oldW) oldW.remove();
+  (scene.sq||[]).forEach(clearTimeout); (scene.dq||[]).forEach(clearTimeout); scene.sq=[]; scene.dq=[]; scene.dlg=0; scene.dlgDone=null; scene.visitor=null; scene.talkUntil=0;
+  (scene.bubs||[]).forEach(b=>b.el.remove()); scene.bubs=[];
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(db.settings.mascots===false || reduced){ box.style.display='none'; return; }
   box.style.display='';
   const names=sceneNames().slice().sort(()=>Math.random()-.5), W=box.clientWidth||200;
-  sceneAdd(names[0], W*.2); if(names.length>1 || true) sceneAdd(names[1]||names[0], W*.6);
+  sceneAdd(names[0], W*.2); sceneAdd(names[1]||names[0], W*.6);
   const stEl=document.createElement('div'); stEl.className='stall'; stEl.id='stall'; stEl.title='Le stand du club';
   const stU=spr16On()?stall16Url:stallUrl; scene16Bg();
   stEl.innerHTML=`<img class="st-back" alt="" src="${stU('back')}"><img id="keeper" class="keeper" alt="" src="${spriteUrl('vendeur',0)}"><img class="st-front" alt="" src="${stU('front')}"><span class="stall-sign">OUVERT</span>`;
-  box.appendChild(stEl); scene.open=undefined; scene.kBusy=false; setStall(clockInfo(nowSim()).pct!=null);
-  scene.swap=performance.now()+15000; scene.last=performance.now();
+  box.appendChild(stEl);
+  const kw=document.createElement('div'); kw.className='crit kw'; kw.id='kwalk'; kw.style.display='none'; kw.title='Le vendeur du club'; kw.innerHTML='<img id="kwalkimg" alt="">'; box.appendChild(kw);
+  scene.phase=undefined; scene.kBusy=false; scene.built=false; scene.stallOn=false; scene.kWalk=null; standUpdate();
+  scene.swap=performance.now()+15000; scene.last=performance.now(); scene.ccNext=performance.now()+12000; scene.visNext=performance.now()+8000;
   scene.timer=setInterval(sceneTick,80);
 }
 function setMascots(v){ db.settings.mascots=!!v; save(); initScene(); }
+function setDialogues(v){ db.settings.sceneDialogues=!!v; save(); if(!v){ dialogStop(); sbClear(); } }
 function setMascotPerso(v){ db.settings.mascotPerso=v; save(); initScene(); }
 
 /* ================= Page « Le bureau » : animations et mini-jeu ================= */
@@ -5719,7 +6003,7 @@ function formBureau(id){
 
 /* ================= Mode maintenance (tests, propre à cette fenêtre) ================= */
 const MAINT = (()=>{ try{ return Object.assign({kind:'auto',offset:0}, JSON.parse(sessionStorage.getItem('assojv_maint')||'{}')); }catch(e){ return {kind:'auto',offset:0}; } })();
-const MAINT_LABELS = {auto:'Heure réelle', open:'Club ouvert (début de permanence)', last:'Dernières minutes avant la fermeture', soon:"Ouverture dans 20 minutes", closed:'Club fermé (hors permanence)'};
+const MAINT_LABELS = {auto:'Heure réelle', montage:'Montage du stand (ouverture dans 1 min)', open:'Club ouvert (début de permanence)', last:'Dernières minutes avant la fermeture', fin:'Fin de permanence dans 20 s (démontage)', soon:"Ouverture dans 20 minutes", closed:'Club fermé (hors permanence)'};
 const nowSim = () => new Date(Date.now() + (MAINT.kind==='auto' ? 0 : MAINT.offset));
 function maintSave(){ try{ sessionStorage.setItem('assojv_maint', JSON.stringify(MAINT)); }catch(e){} }
 function maintBanner(){
@@ -5734,6 +6018,8 @@ function maintSet(kind){
     const {start,end}=ses; let target;
     if(kind==='open') target=new Date(start.getTime()+Math.min(15*60000,(end-start)*.3));
     else if(kind==='last') target=new Date(end.getTime()-5*60000);
+    else if(kind==='montage') target=new Date(start.getTime()-62000);
+    else if(kind==='fin') target=new Date(end.getTime()-20000);
     else if(kind==='soon') target=new Date(start.getTime()-20*60000);
     else target=new Date(start.getTime()-3*86400000);
     MAINT.kind=kind; MAINT.offset=target.getTime()-real.getTime();
@@ -5755,7 +6041,7 @@ function maintPanel(){
     ${S.mascots===false?`<div class="warn orange" style="margin-bottom:10px">⚠️ Les compagnons 8-bit sont désactivés : le stand n'apparaîtra pas. <a onclick="setMascots(true);render()">Les activer</a></div>`:''}
     <h3>① Simuler l'heure du club</h3>
     <div class="actions-left">${Object.entries(MAINT_LABELS).map(([k,l])=>`<button class="btn ${on(k)}" onclick="maintSet('${k}')">${esc(l)}</button>`).join('')}</div>
-    <p class="muted" style="margin:8px 0 0">État actuel : <b>${esc(ci.head)}</b> — ${esc(ci.sub)}. Le stand est ${ci.pct!=null?'<b style="color:var(--green)">visible</b>':'<b>masqué</b>'}.</p>
+    <p class="muted" style="margin:8px 0 0">État actuel : <b>${esc(ci.head)}</b> — ${esc(ci.sub)}. Le stand est ${({ouvert:'<b style="color:var(--green)">ouvert</b>',montage:'<b style="color:var(--orange)">en cours de montage</b> (le vendeur arrive 5 min avant)',absent:'<b>absent</b>'})[standPhase(nowSim())]}.</p>
     <h3>② Déclencher une réaction</h3>
     <div class="actions-left">${tests.map(([k,l])=>`<button class="btn" onclick="maintTest('${k}')">${l}</button>`).join('')}</div>
     <p class="muted" style="margin:8px 0 0">Les réactions du vendeur ne sont visibles que lorsque le stand est affiché (simulez d'abord « Club ouvert »). Regardez la scène dans le menu.</p>
@@ -6076,6 +6362,7 @@ function vParams(){
     <label class="chk"><input type="checkbox" ${S.animations!==false?'checked':''} onchange="setAnim(this.checked)"> Animations de célébration à la validation d'une action (retour, paiement, vente…)</label>
     <label class="chk"><input type="checkbox" ${S.bgAnim!==false?'checked':''} onchange="setBgAnim(this.checked)"> Arrière-plan animé des thèmes Pixel (nuages, étoiles, collines qui défilent)</label>
     <label class="chk"><input type="checkbox" ${S.mascots!==false?'checked':''} onchange="setMascots(this.checked)"> Compagnons dans le menu (petits personnages qui se promènent)</label>
+    <label class="chk"><input type="checkbox" ${S.sceneDialogues!==false?'checked':''} onchange="setDialogues(this.checked)"> Dialogues des personnages et du vendeur (bulles de texte dans la scène du menu)</label>
     <label style="max-width:320px">Personnages affichés<select onchange="setMascotPerso(this.value)">${opts([['tous','Tous (au hasard)'],...Object.entries(MASCOTS)],S.mascotPerso||'tous')}</select></label>
     <label style="max-width:320px">Style des personnages<select onchange="setSpriteStyle(this.value)">${opts([['16','16 bits (nouveau)'],['8','8 bits (original)']],S.spriteStyle||'16')}</select></label>
   </div>
