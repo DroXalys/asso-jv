@@ -63,11 +63,11 @@ PREMIERS PAS
    automatiquement) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
    Le pseudo / gamertag peut être noté dans les notes. Cochez les cotisations payées
    (association 6 € et/ou club JV 5 €, modifiables dans Paramètres).
-   Liste des membres, filtres comme pour les locations : onglets Tous / Location en cours / En retard / Impayés /
-   Portefeuille (avec le nombre de membres concernes), boutons cochables « Cotisation payee : Asso / Club JV »
-   (Asso coche = seulement ceux qui ont paye l'asso ; Club JV = le club ; les deux = les deux cotisations payees,
-   saison en cours), tri (nom, n° de carte, derniers inscrits, nombre de locations) et recherche.
-   Les filtres se combinent (ex. onglet Impayés + Club JV coche).
+   Liste des membres : onglets Tous / Location en cours / En retard / Impayés / Portefeuille (avec le nombre de
+   membres concernes), menu « ⚙️ Filtres » > Cotisation payee : Asso et/ou Club JV (cochez l'une ou les deux :
+   seuls ceux qui ont paye la ou les cotisations de la saison sont affiches), menu « ⇅ Trier » (nom, n° de carte,
+   derniers inscrits, nombre de locations) et recherche. Les filtres se combinent (ex. Impayés + Club JV).
+   Un petit portefeuille 👛 a gauche du nom signale les membres qui ont du credit.
    DISPENSE DE COTISATION (membre du bureau, benevole...) : bouton « 🤝 Dispenser de cotisation » sur la bordure du
    cadre des cotisations (nouveau membre, et fenetre « Payer une cotisation » de la fiche du membre).
    Le cadre bascule (animation) : on choisit la ou les cotisations dispensees et on indique le MOTIF (obligatoire) ;
@@ -137,6 +137,16 @@ Page « Jeux & consoles » :
   valeur, avec « Inverser l'ordre ». Les titres de colonnes du tableau sont aussi cliquables.
 - Les filtres actifs s'affichent en puces au-dessus du tableau : cliquez sur × pour en retirer
   un, ou sur « Tout effacer ». Un clic ailleurs (ou la touche Échap) ferme les menus.
+
+Le meme systeme (« ⚙️ Filtres », « ⇅ Trier », puces des filtres actifs et nombre de resultats) est utilise
+sur les autres listes :
+- Membres : Filtres > cotisation payee (Asso / Club JV) ; Trier > nom, n° de carte, derniers inscrits, nb de locations.
+- Locations : Filtres > type (jeux / consoles) ; Trier > selon l'onglet, date de debut, retour prevu, membre,
+  article, montant.
+- Ventes : Filtres > periode (toutes les saisons / saison en cours) ; jeux a vendre : Filtres > plateforme.
+- Comptabilite (journal des mouvements) : Filtres > mode de paiement.
+- Outils > Journal des actions : Filtres > periode, type d'action, utilisateur.
+- Vitrine : Filtres > plateforme.
 
 RÈGLES APPLIQUÉES
 -----------------

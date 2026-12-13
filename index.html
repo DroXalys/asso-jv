@@ -328,12 +328,6 @@ legend{color:var(--muted);font-size:13px;padding:0 6px;font-weight:600}
 .tabs button{background:none;border:0;color:var(--muted);padding:6px 12px;border-radius:min(var(--radius),8px);cursor:pointer;font-size:14px;font-family:inherit;font-weight:600}
 .tabs button.on{background:var(--accent);color:var(--on-accent)}
 .pf-mini{display:inline-block;font-size:15px;margin-right:6px;cursor:help;vertical-align:-1px;filter:drop-shadow(0 0 4px rgba(255,90,140,.45))}
-.ftog{align-items:center}
-.ftog-l{font-size:12.5px;font-weight:700;color:var(--muted);padding:0 6px 0 8px;text-transform:uppercase;letter-spacing:.04em}
-.ftog button{display:inline-flex;align-items:center;gap:7px}
-.ftog-c{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;border:2px solid currentColor;font-style:normal;font-size:11px;line-height:1;opacity:.75}
-.ftog button.on .ftog-c::after{content:'✓'}
-.ftog button.on .ftog-c{opacity:1;background:var(--on-accent);color:var(--accent);border-color:var(--on-accent)}
 select[size]{padding:4px}
 select[size] option{padding:5px 6px;border-radius:4px}
 select[size] option:checked{background:var(--accent);color:var(--on-accent)}
@@ -1633,7 +1627,7 @@ async function fermerModal(retourFiche){
 }
 document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(subCtx) closeSub(); else if(!$('#modal').classList.contains('hidden')) fermerModal(); else if(ui.cMenu){ ui.cMenu=null; render(); } } });
 /* ferme les menus déroulants quand on clique ailleurs */
-document.addEventListener('click', e=>{ if(ui.cMenu && !(e.target.closest && e.target.closest('.dd'))){ ui.cMenu=null; if(view==='catalogue') render(); } });
+document.addEventListener('click', e=>{ if(ui.cMenu && !(e.target.closest && e.target.closest('.dd'))){ ui.cMenu=null; render(); } });
 let toastT;
 function toast(msg, err, fx, nolog){ if(fx && !err) celebrate(fx); if(!err && !nolog) logJ(msg,fx); const t=$('#toast'); t.textContent=msg; t.className='show'+(err?' err':''); clearTimeout(toastT); toastT=setTimeout(()=>t.className='',2600); }
 const cancelBtn = `<button type="button" class="btn" onclick="fermerModal(true)">Annuler</button>`;
@@ -1710,28 +1704,35 @@ function jRows(){
 }
 const fdt = t => { const [d,h]=String(t).split('T'); return fd(d)+' '+(h||'').slice(0,5); };
 function listJournal(){
-  const rows=jRows(), n=ui.jN||200;
-  if(!rows.length) return `<p class="empty">${(db.journal||[]).length?'Aucune action ne correspond aux filtres.':'Le journal est vide : les actions réalisées à partir de maintenant y seront notées.'}</p>`;
+  const rows=jRows(), n=ui.jN||200, chips=[];
+  if(ui.jP!=='tout') chips.push([(J_PER.find(p=>p[0]===ui.jP)||[,''])[1],"ui.jP='tout';ui.jN=200"]);
+  if(ui.jC!=='toutes') chips.push(['Type : '+ui.jC,"ui.jC='toutes';ui.jN=200"]);
+  if(ui.jO!=='tous') chips.push(['Par : '+ui.jO,"ui.jO='tous';ui.jN=200"]);
+  const bar=resBarG(rows.length,['action','actions'],chips).replace('</div>',rows.length>n?` <span class="muted">·  affichées</span></div>`:'</div>');
+  if(!rows.length) return bar+`<p class="empty">${(db.journal||[]).length?'Aucune action ne correspond aux filtres.':'Le journal est vide : les actions réalisées à partir de maintenant y seront notées.'}</p>`;
   let day='';
   const body=rows.slice(0,n).map(e=>{
     const d=e.t.slice(0,10), sep = d!==day ? (day=d, `<tr class="jday"><td colspan="4">${d===today()?'Aujourd\'hui · ':''}${fd(d)}</td></tr>`) : '';
     return sep+`<tr><td class="muted" style="white-space:nowrap">${esc(e.t.slice(11,16))}</td><td>${esc(e.op)||'<span class="muted">— (non identifié)</span>'}</td><td>${badge(e.cat,JCOL[e.cat]||'grey')}</td><td>${esc(e.txt)}</td></tr>`;
   }).join('');
-  return `<p class="muted" style="margin:0 0 8px">${rows.length} action(s)${rows.length>n?` · ${n} affichée(s)`:''}</p>
+  return bar+`
     <table><thead><tr><th>Heure</th><th>Qui</th><th>Type</th><th>Action</th></tr></thead><tbody>${body}</tbody></table>
     ${rows.length>n?`<p style="text-align:center"><button class="btn" onclick="ui.jN=(ui.jN||200)+300;refreshJ()">Afficher plus</button></p>`:''}`;
 }
 function refreshJ(){ const el=$('#jlist'); if(el) el.innerHTML=listJournal(); }
+const J_PER=[['tout','Toute la période'],['jour','Aujourd\'hui'],['7j','7 derniers jours'],['30j','30 derniers jours']];
 function vJournal(){
   const ops=[...new Set((db.journal||[]).map(e=>e.op))].filter(Boolean).sort();
   const nbJ=(db.journal||[]).filter(e=>e.t.slice(0,10)===today()).length;
   return `${outilsTabs()}<div class="head"><div><h1>Journal des actions</h1><p class="sub" style="margin:0">Qui a fait quoi, et quand · ${(db.journal||[]).length} action(s) notée(s) dont ${nbJ} aujourd'hui</p></div>
     <div class="head-actions"><button class="btn" onclick="exportJournal()">⬇️ Export CSV</button><button class="btn danger" onclick="viderJournal()">🗑 Vider</button></div></div>
   <div class="toolbar">
-    <input type="search" placeholder="Rechercher : nom, article, n° de location…" value="${esc(ui.jQ)}" oninput="ui.jQ=this.value;ui.jN=200;refreshJ()">
-    <select onchange="ui.jC=this.value;ui.jN=200;refreshJ()">${opts([['toutes','Tous les types'],...JCATS.map(c=>[c,c])],ui.jC)}</select>
-    <select onchange="ui.jO=this.value;ui.jN=200;refreshJ()">${opts([['tous','Tous les utilisateurs'],...ops.map(o=>[o,o])],ui.jO)}</select>
-    <select onchange="ui.jP=this.value;ui.jN=200;refreshJ()">${opts([['tout','Toute la période'],['jour','Aujourd\'hui'],['7j','7 derniers jours'],['30j','30 derniers jours']],ui.jP)}</select>
+    <input type="search" placeholder="🔍 Rechercher : nom, article, n° de location…" value="${esc(ui.jQ)}" oninput="ui.jQ=this.value;ui.jN=200;refreshJ()">
+    ${ddMenu('j-filtres','⚙️ Filtres',(ui.jC!=='toutes'?1:0)+(ui.jO!=='tous'?1:0)+(ui.jP!=='tout'?1:0),
+      ddSec('Période', ddChoix('jP',J_PER,'ui.jN=200;'))
+      +ddSec('Type d\'action', ddChoix('jC',[['toutes','Tous'],...JCATS.map(c=>[c,c])],'ui.jN=200;'))
+      +(ops.length?ddSec('Utilisateur', ddChoix('jO',[['tous','Tous'],...ops.map(o=>[o,o])],'ui.jN=200;')):'')
+      +ddFoot("ui.jC='toutes';ui.jO='tous';ui.jP='tout';ui.jN=200"))}
   </div><div id="jlist">${listJournal()}</div>`;
 }
 function exportJournal(){
@@ -2451,7 +2452,7 @@ async function ideeRetirer(id){
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
+const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   if(ENC.ask) return;
@@ -2594,15 +2595,20 @@ function vMembres(){
   if(!MF_ONGLETS[ui.mF]) ui.mF='tous';
   const n=k=>db.membres.filter(MF_ONGLETS[k]).length;
   const tab=(v,l)=>{ const c=v==='tous'?0:n(v); return `<button class="${ui.mF===v?'on':''}" onclick="ui.mF='${v}';render()">${l}${c?' ('+c+')':''}</button>`; };
+  const nA=db.membres.filter(m=>aJour(m,'asso')).length, nC=db.membres.filter(m=>aJour(m,'club')).length;
+  const filtres=ddMenu('m-filtres','⚙️ Filtres',(ui.mCa?1:0)+(ui.mCc?1:0),
+    ddSec(`Cotisation payée · saison ${saisonCour()}`, ddPills([[ui.mCa,'ui.mCa=!ui.mCa;render()','✓ Asso',nA],[ui.mCc,'ui.mCc=!ui.mCc;render()','✓ Club JV',nC]])
+      +`<p class="muted" style="margin:8px 0 0;font-size:12.5px">Cochez l'une ou les deux : seuls les membres qui ont payé la ou les cotisations cochées sont affichés.</p>`)
+    +ddFoot('ui.mCa=false;ui.mCc=false'));
   return `<div class="head"><div><h1>Membres</h1><p class="sub" style="margin:0">${db.membres.length} inscrit(s) · saison ${saisonCour()}</p></div><button class="btn primary" onclick="formMembre()">＋ Nouveau membre</button></div>
   <div class="toolbar">
+    <input type="search" placeholder="🔍 Rechercher : nom, n° de carte, n° de badge, téléphone, email…" value="${esc(ui.mQ)}" oninput="ui.mQ=this.value;refreshList()">
     <div class="tabs">${tab('tous','Tous')}${tab('locs','Location en cours')}${tab('retard','En retard')}${tab('dettes','Impayés')}${tab('pf','Portefeuille')}</div>
-    <div class="tabs ftog" title="Cochez pour n'afficher que les membres qui ont payé cette cotisation (saison ${saisonCour()}) ; les deux cochées = les deux payées">
-      <span class="ftog-l">Cotisation payée</span>${ftog('mCa','Asso')}${ftog('mCc','Club JV')}</div>
-    <select onchange="ui.mS=this.value;refreshList()" title="Ordre d'affichage">${opts([['nom','Tri : nom'],['carte','Tri : n° de carte'],['recent','Tri : derniers inscrits'],['locs','Tri : nombre de locations']],ui.mS)}</select>
-    <input type="search" placeholder="Rechercher : nom, n° de carte, n° de badge, téléphone, email…" value="${esc(ui.mQ)}" oninput="ui.mQ=this.value;refreshList()">
+    ${filtres}
+    ${ddTri('m-tri',MS_TRIS,'mS','mD','nom')}
   </div><div id="list">${listMembres()}</div>`;
 }
+const MS_TRIS=[['nom','Nom'],['carte','N° de carte'],['recent','Derniers inscrits'],['locs','Nombre de locations']];
 /* Onglets de la page Membres (comme pour les locations) */
 const MF_ONGLETS = {
   tous:   ()=>true,
@@ -2611,8 +2617,6 @@ const MF_ONGLETS = {
   dettes: m=>locsDe(m.id).some(l=>!l.paye),
   pf:     m=>soldePF(m.id)>0
 };
-/* Bouton cochable de filtre (on/off) */
-const ftog=(k,l)=>`<button type="button" class="${ui[k]?'on':''}" aria-pressed="${!!ui[k]}" onclick="ui.${k}=!ui.${k};this.classList.toggle('on',ui.${k});this.setAttribute('aria-pressed',ui.${k});refreshList()"><i class="ftog-c"></i>${l}</button>`;
 function listMembres(){
   const onglet=MF_ONGLETS[ui.mF]||MF_ONGLETS.tous;
   const cotis=m=>(!ui.mCa||aJour(m,'asso'))&&(!ui.mCc||aJour(m,'club'));
@@ -2622,10 +2626,13 @@ function listMembres(){
     carte: (a,b)=>numCarte(a)-numCarte(b)||String(a.id).localeCompare(String(b.id)),
     recent: (a,b)=>String(b.inscription||'').localeCompare(String(a.inscription||''))||numCarte(b)-numCarte(a),
     locs: (a,b)=>locsDe(b.id).length-locsDe(a.id).length||byNom(a,b)
-  }[ui.mS]||byNom;
-  const list=db.membres.filter(m=>match(ui.mQ,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel,m.email)).filter(m=>onglet(m)&&cotis(m)).sort(tri);
-  if(!list.length) return `<p class="empty">${db.membres.length?'Aucun membre ne correspond.':'Aucun membre pour le moment. Cliquez sur « Nouveau membre ».'}</p>`;
-  return `<table><thead><tr><th>N° carte</th><th>Badge</th><th>Nom</th><th>Contact</th><th>Cotisation asso</th><th>Club JV</th><th>Locations</th><th></th></tr></thead><tbody>${list.map(m=>{
+  }[ui.mS]||byNom, d=ui.mD||1;
+  const list=db.membres.filter(m=>match(ui.mQ,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel,m.email)).filter(m=>onglet(m)&&cotis(m)).sort((a,b)=>tri(a,b)*d);
+  const chips=[]; if(ui.mCa) chips.push(['Cotisation asso payée','ui.mCa=false']); if(ui.mCc) chips.push(['Cotisation club JV payée','ui.mCc=false']);
+  if(ui.mS!=='nom'||d<0) chips.push(['Tri : '+(MS_TRIS.find(t=>t[0]===ui.mS)||MS_TRIS[0])[1]+(d<0?' (inversé)':''),"ui.mS='nom';ui.mD=1"]);
+  const rb=resBarG(list.length,['membre','membres'],chips);
+  if(!list.length) return rb+`<p class="empty">${db.membres.length?'Aucun membre ne correspond.':'Aucun membre pour le moment. Cliquez sur « Nouveau membre ».'}</p>`;
+  return rb+`<table><thead><tr><th>N° carte</th><th>Badge</th><th>Nom</th><th>Contact</th><th>Cotisation asso</th><th>Club JV</th><th>Locations</th><th></th></tr></thead><tbody>${list.map(m=>{
     const ls=locsDe(m.id), enc=ls.filter(l=>!l.retour), ret=enc.filter(l=>statutLoc(l)==='retard').length, imp=ls.filter(l=>!l.paye).length;
     return `<tr><td><b>${esc(m.id)}</b></td><td>${esc(m.badge)||'<span class="muted">—</span>'}</td><td>${soldePF(m.id)>0?`<span class="pf-mini" title="Portefeuille : ${eur(soldePF(m.id))} de crédit">👛</span>`:''}<a onclick="ficheMembre('${esc(m.id)}')"><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}</a></td>
     <td>${esc(m.tel||'')}${m.email?`<br><span class="muted">${esc(m.email)}</span>`:''}</td>
@@ -2926,6 +2933,31 @@ const SORT_SHORT = {defaut:'Type, nom', nom:'Nom', plateforme:'Plateforme', ref:
 const cntItems = (type,f,plat) => db.items.filter(i=>(type==='tous'||i.type===type) && (plat==='tous'||platKey(i)===plat) && itemMatchState(i,f)).length;
 function toggleMenu(n){ ui.cMenu = ui.cMenu===n ? null : n; render(); }
 function setSort(k){ ui.cS=k; ui.cD=1; ui.cMenu=null; render(); }
+
+/* ===== Menus « ⚙️ Filtres » et « ⇅ Trier » communs à toutes les listes (même style que Jeux & consoles) ===== */
+const jsq = v => esc(JSON.stringify(v));        // valeur JS sûre dans un attribut onclick="…"
+function ddMenu(name, label, nb, inner, width){
+  const on=ui.cMenu===name;
+  return `<div class="dd"><button class="btn ${on?'primary':''}" onclick="toggleMenu('${name}')">${label}${nb?` <span class="cnt">${nb}</span>`:''} ▾</button>${on?`<div class="dd-menu right"${width?` style="width:${width}"`:''}>${inner}</div>`:''}</div>`;
+}
+const ddSec = (titre, html) => `<div class="dd-sec"><h4>${titre}</h4>${html}</div>`;
+/* items = [[actif, js au clic, libellé, nombre?]] */
+const ddPills = items => `<div class="pills">${items.map(([on,js,label,n])=>`<button class="${on?'on':''}" onclick="${js}">${esc(label)}${n!=null?` <span style="opacity:.65">${n}</span>`:''}</button>`).join('')}</div>`;
+/* Choix unique dans ui[k] : list = [[valeur, libellé, nombre?]] ; extra = js à ajouter (ex. remise à zéro de pagination) */
+const ddChoix = (k, list, extra='') => ddPills(list.map(([v,l,n])=>[ui[k]===v, `ui.${k}=${jsq(v)};${extra}render()`, l, n]));
+const ddFoot = resetJs => `<div class="dd-foot"><button class="btn sm ghost" onclick="${resetJs};render()">Réinitialiser</button><button class="btn sm primary" onclick="ui.cMenu=null;render()">Terminé</button></div>`;
+/* Menu de tri : sorts = [[clé, libellé]], ui[k] = clé choisie, ui[dk] = sens (1 / -1) */
+function ddTri(name, sorts, k, dk, defaut){
+  const cur=ui[k], d=ui[dk]||1, it=sorts.find(s=>s[0]===cur)||sorts[0];
+  const lbl=(cur===defaut&&d>0)?'Trier':'Tri : '+it[1]+(d<0?' ▼':' ▲');
+  return ddMenu(name,'⇅ '+esc(lbl),0,`<div class="dd-sec dd-list" style="margin-bottom:8px"><h4>Trier par</h4>${sorts.map(([v,l])=>`<button class="${cur===v?'on':''}" onclick="ui.${k}=${jsq(v)};ui.${dk}=1;ui.cMenu=null;render()">${esc(l)}</button>`).join('')}</div>
+    <div class="dd-foot"><button class="btn sm" onclick="ui.${dk}=-(ui.${dk}||1);render()">⇅ Inverser l'ordre ${d<0?'(actif)':''}</button></div>`,'min(300px,92vw)');
+}
+/* Barre de résultat : nombre + puces des filtres actifs ; chips = [[libellé, js qui retire le filtre]] */
+function resBarG(n, [un, plur], chips){
+  const all=chips.map(c=>c[1]).join(';');
+  return `<div class="resbar"><b>${n} ${n>1?plur:un}</b>${chips.map(([l,js])=>`<span class="fchip">${esc(l)}<button onclick="${js};render()" title="Retirer ce filtre">×</button></span>`).join('')}${chips.length>1?`<a onclick="${all};render()">Tout effacer</a>`:''}</div>`;
+}
 function clearFilter(k){
   if(k==='plat'||k==='all') ui.cP='tous';
   if(k==='statut'||k==='all') ui.cF='actifs';
@@ -3820,24 +3852,38 @@ async function supprItem(id){
 function vLocations(){
   const tab=(v,l)=>`<button class="${ui.lF===v?'on':''}" onclick="ui.lF='${v}';render()">${l}</button>`;
   const nR=db.locations.filter(l=>statutLoc(l)==='retard').length, nI=db.locations.filter(l=>!l.paye).length;
+  const nT=t=>db.locations.filter(l=>locOnglet(l,ui.lF)&&locType(l,t)).length;
+  const filtres=ddMenu('l-filtres','⚙️ Filtres',ui.lType!=='tous'?1:0,
+    ddSec('Type d\'article', ddChoix('lType',[['tous','Jeux et consoles',nT('tous')],['jeu','💿 Jeux',nT('jeu')],['console','🕹️ Consoles',nT('console')]]))
+    +ddFoot("ui.lType='tous'"));
   return `<div class="head"><div><h1>Locations</h1><p class="sub" style="margin:0">Durée fixe : ${db.settings.dureeLocation} jours · Jeu ${eur(db.settings.tarifJeu)} · Console ${eur(db.settings.tarifConsole)}</p></div><button class="btn primary" onclick="formLocation()">＋ Nouvelle location</button></div>
   <div class="toolbar">
+    <input type="search" placeholder="🔍 Rechercher : membre, n° de carte, jeu, console…" value="${esc(ui.lQ)}" oninput="ui.lQ=this.value;refreshList()">
     <div class="tabs">${tab('actives','En cours')}${tab('retard',`En retard${nR?' ('+nR+')':''}`)}${tab('impayees',`Non payées${nI?' ('+nI+')':''}`)}${tab('rendues','Rendues')}${tab('toutes','Toutes')}</div>
-    <select onchange="ui.lType=this.value;refreshList()">${opts([['tous','Jeux et consoles'],['jeu','Jeux'],['console','Consoles']],ui.lType)}</select>
-    <input type="search" placeholder="Rechercher : membre, n° de carte, jeu, console…" value="${esc(ui.lQ)}" oninput="ui.lQ=this.value;refreshList()">
+    ${filtres}
+    ${ddTri('l-tri',LS_TRIS,'lS','lD','defaut')}
   </div><div id="list">${listLocations()}</div>`;
 }
+const LS_TRIS=[['defaut','Selon l\'onglet'],['debut','Date de début (récentes)'],['retour','Retour prévu'],['membre','Membre'],['article','Article'],['montant','Montant']];
+function locOnglet(l,f){ const s=statutLoc(l);
+  if(f==='actives') return s!=='rendu'; if(f==='retard') return s==='retard';
+  if(f==='impayees') return !l.paye; if(f==='rendues') return s==='rendu'; return true; }
+function locType(l,t){ if(t==='tous') return true; const it=item(l.itemId); return (it?it.type:l.type)===t; }
 function listLocations(){
-  const f=ui.lF;
+  const f=ui.lF, d=ui.lD||1;
+  const nm=l=>{ const m=membre(l.membreId); return m?m.nom+' '+m.prenom:''; }, art=l=>{ const it=item(l.itemId); return it?it.nom:(l.itemNom||''); };
+  const nat=(x,y)=>String(x||'').localeCompare(String(y||''),'fr',{numeric:true,sensitivity:'base'});
+  const parDef=(a,b)=> f==='actives'||f==='retard' ? a.finPrevue.localeCompare(b.finPrevue) : b.debut.localeCompare(a.debut)||b.id.localeCompare(a.id);
+  const tri={ debut:(a,b)=>b.debut.localeCompare(a.debut)||b.id.localeCompare(a.id), retour:(a,b)=>a.finPrevue.localeCompare(b.finPrevue),
+    membre:(a,b)=>nat(nm(a),nm(b))||parDef(a,b), article:(a,b)=>nat(art(a),art(b))||parDef(a,b), montant:(a,b)=>num(b.montant)-num(a.montant)||parDef(a,b) }[ui.lS]||parDef;
   const list=db.locations.filter(l=>{
-    const s=statutLoc(l);
-    if(f==='actives'&&s==='rendu') return false; if(f==='retard'&&s!=='retard') return false;
-    if(f==='impayees'&&l.paye) return false; if(f==='rendues'&&s!=='rendu') return false;
+    if(!locOnglet(l,f) || !locType(l,ui.lType)) return false;
     const it=item(l.itemId), m=membre(l.membreId);
-    if(ui.lType!=='tous' && (it?it.type:l.type)!==ui.lType) return false;
     return match(ui.lQ,l.id,l.membreId,m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme);
-  }).sort((a,b)=> f==='actives'||f==='retard' ? a.finPrevue.localeCompare(b.finPrevue) : b.debut.localeCompare(a.debut)||b.id.localeCompare(a.id));
-  return tableLocs(list, 'Aucune location dans cette catégorie.', true);
+  }).sort((a,b)=>tri(a,b)*d);
+  const chips=[]; if(ui.lType!=='tous') chips.push([ui.lType==='jeu'?'Jeux uniquement':'Consoles uniquement',"ui.lType='tous'"]);
+  if(ui.lS!=='defaut'||d<0) chips.push(['Tri : '+(LS_TRIS.find(t=>t[0]===ui.lS)||LS_TRIS[0])[1]+(d<0?' (inversé)':''),"ui.lS='defaut';ui.lD=1"]);
+  return resBarG(list.length,['location','locations'],chips)+tableLocs(list, 'Aucune location dans cette catégorie.', true);
 }
 
 /* Console capable de faire tourner les jeux choisis ? Même plateforme (reconnue comme pour les boîtiers 3D),
@@ -4374,9 +4420,9 @@ function vVentes(){
     ${stat('Acheteurs membres', db.ventes.filter(v=>v.membreId).length, `${db.ventes.filter(v=>!v.membreId).length} acheteur(s) extérieur(s)`)}
   </div>
   <div class="toolbar">
+    <input type="search" placeholder="🔍 Rechercher : jeu, acheteur, n° de carte, n° de vente…" value="${esc(ui.vQ)}" oninput="ui.vQ=this.value;refreshList()">
     <div class="tabs">${tab('toutes','Toutes')}${tab('membres','Membres')}${tab('exterieurs','Extérieurs')}</div>
-    <input type="search" placeholder="Rechercher : jeu, acheteur, n° de carte, n° de vente…" value="${esc(ui.vQ)}" oninput="ui.vQ=this.value;refreshList()">
-    <select onchange="ui.vP=this.value;refreshList()">${opts([['all','Toutes les saisons'],['saison','Saison en cours ('+s+')']],ui.vP)}</select>
+    ${ddMenu('v-filtres','⚙️ Filtres',ui.vP!=='all'?1:0, ddSec('Période', ddChoix('vP',[['all','Toutes les saisons',db.ventes.length],['saison','Saison en cours ('+s+')',vs.length]]))+ddFoot("ui.vP='all'"))}
   </div><div id="list">${listVentes()}</div>`;
 }
 function listVentes(){
@@ -4387,7 +4433,8 @@ function listVentes(){
     const it=item(v.itemId), m=v.membreId&&membre(v.membreId);
     return match(ui.vQ,v.id,acheteur(v),v.itemNom,it&&it.nom,it&&it.plateforme,v.itemId,v.membreId,m&&m.badge);
   }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
-  return tableVentes(list, db.ventes.length?'Aucune vente ne correspond.':'Aucune vente pour le moment. Cliquez sur « Nouvelle vente ».', {act:true,total:true});
+  const chips=ui.vP==='saison'?[['Saison en cours ('+s+')',"ui.vP='all'"]]:[];
+  return resBarG(list.length,['vente','ventes'],chips)+tableVentes(list, db.ventes.length?'Aucune vente ne correspond.':'Aucune vente pour le moment. Cliquez sur « Nouvelle vente ».', {act:true,total:true});
 }
 
 function formVente(id, preM, preI){
@@ -4751,15 +4798,16 @@ function vStockVente(sw){
     ${stat('Ventes cette saison', vs.length, `${eur(vs.reduce((a,v)=>a+num(v.montant),0))} encaissés`)}
   </div>
   <div class="toolbar"><input type="search" placeholder="🔍 Rechercher : titre, plateforme, référence…" value="${esc(ui.sQ)}" oninput="ui.sQ=this.value;refreshList()">
-    ${pl.length>1?`<select onchange="ui.sP=this.value;refreshList()">${opts([['tous','Toutes les plateformes'],...pl.map(x=>[x,x])],ui.sP)}</select>`:''}</div>
+    ${pl.length>1?ddMenu('s-filtres','⚙️ Filtres',ui.sP!=='tous'?1:0, ddSec('Plateforme', ddChoix('sP',[['tous','Toutes',list.length],...pl.map(x=>[x,x,list.filter(i=>i.plateforme===x).length])]))+ddFoot("ui.sP='tous'")):''}</div>
   <div id="list">${listStock()}</div>`;
 }
 function listStock(){
   const all=stockVente();
   const list=all.filter(i=>(ui.sP==='tous'||i.plateforme===ui.sP) && match(ui.sQ,i.id,i.nom,i.plateforme,i.notes)).sort(byNomItem);
   if(!all.length) return `<div class="panel" style="text-align:center"><p style="font-size:17px;margin:6px 0 12px">🏷️ Aucun jeu n'est à vendre pour le moment.</p><p class="muted">Un jeu mis en vente n'est plus proposé à la location. Vous pourrez toujours le remettre en location.</p><button class="btn primary" onclick="formMiseEnVente()">＋ Mettre des jeux en vente</button></div>`;
-  if(!list.length) return `<p class="empty">Aucun jeu ne correspond.</p>`;
-  return `<table><thead><tr><th>Réf.</th><th>Jeu</th><th>Plateforme</th><th>État</th><th>Prix de vente</th><th></th></tr></thead><tbody>${list.map(i=>{ const l=locActive(i.id);
+  const rb=resBarG(list.length,['jeu à vendre','jeux à vendre'],ui.sP!=='tous'?[['Plateforme : '+ui.sP,"ui.sP='tous'"]]:[]);
+  if(!list.length) return rb+`<p class="empty">Aucun jeu ne correspond.</p>`;
+  return rb+`<table><thead><tr><th>Réf.</th><th>Jeu</th><th>Plateforme</th><th>État</th><th>Prix de vente</th><th></th></tr></thead><tbody>${list.map(i=>{ const l=locActive(i.id);
     return `<tr><td><span class="pid">${esc(i.id)}</span></td><td><a onclick="ficheItem('${esc(i.id)}')"><b>${esc(i.nom)}</b></a></td><td>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}</td><td>${esc(i.etat||'')}</td>
       <td><b>${eur(prixVente(i))}</b>${i.prixVente!=null&&i.prixVente!==''?' <span class="muted">(personnalisé)</span>':''}</td>
       <td class="act">${l?`<span class="muted">en location jusqu'au ${fd(l.finPrevue)}</span>`:`<button class="btn sm primary" onclick="formVente(null,null,'${esc(i.id)}')">Vendre</button>`}<button class="btn sm" onclick="prixItem('${esc(i.id)}')">Prix</button><button class="btn sm" onclick="toggleVente('${esc(i.id)}',false)">↩ Remettre en location</button></td></tr>`; }).join('')}</tbody></table>`;
@@ -5842,17 +5890,18 @@ function vCompta(){
   </div>
   <h2>Journal des mouvements</h2>
   <div class="toolbar">
+    <input type="search" placeholder="🔍 Rechercher : libellé, catégorie, mode, saisi par…" value="${esc(ui.cpQ)}" oninput="ui.cpQ=this.value;refreshList()">
     <div class="tabs">${[['tout','Tout'],['recette','Recettes'],['depense','Dépenses']].map(([v,t])=>`<button class="${ui.cpT===v?'on':''}" onclick="ui.cpT='${v}';render()">${t}</button>`).join('')}</div>
-    <select onchange="ui.cpM=this.value;refreshList()">${opts([['tous','Tous les modes'],...modes],ui.cpM)}</select>
-    <input type="search" placeholder="Rechercher : libellé, catégorie, mode, saisi par…" value="${esc(ui.cpQ)}" oninput="ui.cpQ=this.value;refreshList()">
+    ${ddMenu('cp-filtres','⚙️ Filtres',ui.cpM!=='tous'?1:0, ddSec('Mode de paiement', ddChoix('cpM',[['tous','Tous les modes',insC.length],...modes.map(md=>[md,md,insC.filter(x=>x.mode===md).length]).filter(x=>x[2]||ui.cpM===x[0])]))+ddFoot("ui.cpM='tous'"))}
   </div><div id="list">${listCompta()}</div>`;
 }
 function openMouv(src,ref){ if(src==='loc') formLocation(ref); else if(src==='mem') ficheMembre(ref); else if(src==='vente') formVente(ref); else if(src==='manuel'){ const c=db.compta.find(x=>x.id===ref); if(c) formCompta(ref,c.sens); } }
 function listCompta(){
   const rows=comptaRows(false);
-  if(!rows.length) return '<p class="empty">Aucun mouvement pour ces critères.</p>';
+  const bar=resBarG(rows.length,['mouvement','mouvements'],ui.cpM!=='tous'?[['Mode : '+ui.cpM,"ui.cpM='tous'"]]:[]);
+  if(!rows.length) return bar+'<p class="empty">Aucun mouvement pour ces critères.</p>';
   const rb=rows.filter(x=>!x.caution), rec=sumM(rb,'recette'), dep=sumM(rb,'depense');
-  return `<table><thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Recette</th><th class="r">Dépense</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
+  return bar+`<table><thead><tr><th>Date</th><th>Catégorie</th><th>Libellé</th><th>Mode</th><th>Saisi par</th><th class="r">Recette</th><th class="r">Dépense</th><th></th></tr></thead><tbody>${rows.map(x=>`<tr>
     <td>${fd(x.date)}</td><td>${esc(x.cat)}</td><td>${esc(x.lib)}${x.notes?`<br><span class="muted">${esc(x.notes)}</span>`:''}</td><td>${esc(x.mode)}</td><td class="muted">${esc(x.par)}</td>
     <td class="r">${x.sens==='recette'?`<span class="${x.montant<0?'amt-neg':'amt-pos'}">${eur(x.montant)}</span>`:''}</td><td class="r">${x.sens==='depense'?`<span class="amt-neg">${eur(x.montant)}</span>`:''}</td>
     <td class="act"><button class="btn sm ghost" title="${x.src==='manuel'?'Modifier':'Ouvrir la fiche liée'}" onclick="openMouv('${x.src}','${esc(x.ref)}')">${x.src==='manuel'?'✎':'↗'}</button></td></tr>`).join('')}</tbody>
@@ -6155,15 +6204,15 @@ function vVitrine(){
   const per = Number(S.dureeLocation)===7 ? 'semaine' : `${S.dureeLocation} jours`;
   return `<div class="head"><div><h1>Jeux disponibles</h1><p class="sub" style="margin:0">Location : jeu ${eur(S.tarifJeu)} · console ${eur(S.tarifConsole)} par ${per} · ${esc(S.nomAsso)}</p></div></div>
   <div class="toolbar">
-    <select onchange="ui.vtP=this.value;refreshList()">${opts([['tous','Toutes les plateformes'],...plats],ui.vtP)}</select>
-    <input type="search" placeholder="Rechercher un jeu ou une console…" value="${esc(ui.vtQ)}" oninput="ui.vtQ=this.value;refreshList()">
+    <input type="search" placeholder="🔍 Rechercher un jeu ou une console…" value="${esc(ui.vtQ)}" oninput="ui.vtQ=this.value;refreshList()">
+    ${plats.length>1?ddMenu('vt-filtres','⚙️ Filtres',ui.vtP!=='tous'?1:0, ddSec('Plateforme', ddChoix('vtP',[['tous','Toutes'],...plats.map(p=>[p,p])]))+ddFoot("ui.vtP='tous'")):''}
   </div><div id="list">${listVitrine()}</div>`;
 }
 function listVitrine(){
   const S=db.settings, q=ui.vtQ, p=ui.vtP, ok=i=>(p==='tous'||i.plateforme===p) && match(q,i.nom,i.plateforme);
   const loc=db.items.filter(i=>louable(i)&&ok(i)).sort(byNomItem), vte=db.items.filter(i=>vendable(i)&&ok(i)).sort(byNomItem);
   const tb=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="empty">${empty}</p>`;
-  return `<h2>🔁 À louer (${loc.length})</h2>`+tb(['Article','Plateforme','État','Tarif'], loc.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td>${eur(i.type==='console'?S.tarifConsole:S.tarifJeu)}</td></tr>`), 'Aucun article disponible à la location pour le moment.')
+  return (ui.vtP!=='tous'?resBarG(loc.length+vte.length,['article','articles'],[['Plateforme : '+ui.vtP,"ui.vtP='tous'"]]):'')+`<h2>🔁 À louer (${loc.length})</h2>`+tb(['Article','Plateforme','État','Tarif'], loc.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td>${eur(i.type==='console'?S.tarifConsole:S.tarifJeu)}</td></tr>`), 'Aucun article disponible à la location pour le moment.')
    +`<h2>🏷️ À vendre (${vte.length})</h2>`+tb(['Jeu','Plateforme','État','Prix'], vte.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td><b>${eur(prixVente(i))}</b></td></tr>`), 'Aucun jeu à vendre pour le moment.');
 }
 
