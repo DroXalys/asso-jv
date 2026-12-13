@@ -63,6 +63,18 @@ PREMIERS PAS
    automatiquement) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
    Le pseudo / gamertag peut être noté dans les notes. Cochez les cotisations payées
    (association 6 € et/ou club JV 5 €, modifiables dans Paramètres).
+   DISPENSE DE COTISATION (membre du bureau, benevole...) : bouton « 🤝 Dispenser de cotisation » sur la bordure du
+   cadre des cotisations (nouveau membre, et fenetre « Payer une cotisation » de la fiche du membre).
+   Le cadre bascule (animation) : on choisit la ou les cotisations dispensees et on indique le MOTIF (obligatoire) ;
+   « 💶 Faire payer » pour revenir. Une cotisation dispensee compte comme a jour (0 EUR, aucune recette) ; la fiche
+   affiche « Dispensee » avec le motif et le montant non demande, et l'export cotisations (.csv) l'indique.
+   Fiche du membre : l'historique des cotisations est affiche directement ; le bouton « 💶 Payer une cotisation » ouvre
+   une fenetre : choix de la saison (la premiere ou il manque une cotisation est proposee), association et/ou club JV
+   (montants modifiables, celles deja enregistrees pour la saison sont grisees), mode de paiement, portefeuille deduit
+   d'office, et bouton de dispense sur la bordure.
+   Depuis la fiche, les fenetres « Payer une cotisation », « Crediter » et « Rembourser » s'ouvrent par-dessus la fiche,
+   qui reste visible derriere : Annuler, ✕, Echap ou clic a cote ferment seulement la petite fenetre, et la fiche
+   se met a jour apres l'enregistrement.
    Dans une nouvelle location, on peut retrouver un membre en tapant son n° de badge.
 4. Locations : « Nouvelle location » > choisir le membre et l'article disponible.
    Le retour est calculé automatiquement (+7 jours). Le paiement peut être fait tout de suite

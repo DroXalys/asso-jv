@@ -373,8 +373,14 @@ select[size] option:checked{background:var(--accent);color:var(--on-accent)}
 /* Modale */
 #modal{position:fixed;inset:0;background:rgba(5,4,15,.72);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;z-index:50;backdrop-filter:blur(3px)}
 #modal.hidden{display:none}
-#modal .box{background:var(--panel);background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));border:var(--bw) solid var(--line);border-radius:calc(var(--radius) + 2px);width:100%;max-width:660px;padding:20px 22px;box-shadow:var(--shadow),0 24px 70px rgba(0,0,0,.5);animation:pop .16s ease-out}
+#modal .box,.sub-ov .box{background:var(--panel);background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));border:var(--bw) solid var(--line);border-radius:calc(var(--radius) + 2px);width:100%;max-width:660px;padding:20px 22px;box-shadow:var(--shadow),0 24px 70px rgba(0,0,0,.5);animation:pop .16s ease-out}
 #modal .box.wide{max-width:1000px}
+/* Fenêtre superposée : petite action lancée depuis une fiche (cotisation, portefeuille) ; la fiche reste visible derrière */
+.sub-ov{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 40px;overflow-y:auto;background:rgba(5,4,15,.5);backdrop-filter:blur(2px);animation:subFade .18s ease-out}
+.sub-ov .box{max-width:600px;animation:subIn .24s cubic-bezier(.2,1.2,.4,1)}
+.sub-ov.out{animation:subFade .16s ease-in reverse forwards}.sub-ov.out .box{animation:subIn .16s ease-in reverse forwards}
+@keyframes subFade{from{opacity:0}}@keyframes subIn{from{transform:translateY(16px) scale(.97);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sub-ov,.sub-ov .box{animation:none!important}}
 @keyframes pop{from{transform:scale(.97);opacity:0}}
 .mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--accent)}
 /* Fenêtre de confirmation : au-dessus de la fiche ouverte, elle bloque tout le reste tant qu'on n'a pas répondu */
@@ -616,7 +622,7 @@ body.nav-top .side .foot{margin:0}
 .cd-disp,.swfs.disp .cd-normal{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .3s ease,visibility 0s .3s}
 .cd-disp{transform:translateX(40px)}.swfs.disp .cd-normal{transform:translateX(-40px)}
 .swfs.disp .cd-disp{position:relative;opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .28s ease .08s,transform .36s cubic-bezier(.2,.8,.2,1) .08s,visibility 0s}
-.pd-choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.pd-opt{display:flex;flex-direction:column;gap:3px;padding:9px 12px 9px 34px;position:relative;border:var(--bw) solid var(--line);border-radius:10px;cursor:pointer;font-weight:400;transition:border-color .2s,background .2s}.pd-opt input[type=radio]{position:absolute;left:12px;top:12px;width:auto;margin:0;padding:0;accent-color:var(--accent)}.pd-opt>span{color:var(--txt);font-size:14px}.pd-opt small{color:var(--muted);line-height:1.4}.pd-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.pd-choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.pd-opt{display:flex;flex-direction:column;gap:3px;padding:9px 12px 9px 34px;position:relative;border:var(--bw) solid var(--line);border-radius:10px;cursor:pointer;font-weight:400;transition:border-color .2s,background .2s}.pd-opt input[type=radio],.pd-opt input[type=checkbox]{position:absolute;left:12px;top:12px;width:auto;margin:0;padding:0;accent-color:var(--accent)}.pd-opt>span{color:var(--txt);font-size:14px}.pd-opt small{color:var(--muted);line-height:1.4}.pd-opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 @media (max-width:640px){.pd-choix{grid-template-columns:1fr}}
 .vf-n{font-weight:400;color:var(--muted);margin-left:.2em}
 .vf-list{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;align-items:start}.vf-col{display:grid;gap:8px;align-content:start}.vf-h{margin:0 0 2px;font-size:13px;font-weight:700;color:var(--txt);text-transform:none;letter-spacing:0}.vf-h .muted{font-weight:400}
@@ -629,6 +635,9 @@ body.nav-top .side .foot{margin:0}
 .vf-done{border-style:solid;border-color:var(--green)}
 .vf-flash{animation:vfFlash 1s ease}
 @keyframes vfFlash{0%,100%{box-shadow:0 0 0 0 transparent}25%,65%{box-shadow:0 0 0 3px var(--red)}}
+.cot-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}.cot-head h3{margin:0}
+.cot-opt .cot-mt{display:flex;align-items:center;gap:6px;color:var(--txt);margin-top:4px}.cot-opt .cot-mt input{width:90px;margin:0}
+.cot-opt small:empty{display:none}.cot-off{opacity:.5;cursor:not-allowed}.cot-off small{color:var(--green)}
 @media (prefers-reduced-motion:reduce){.cd-face,.cd-tog span,.cd-lg,.swfs{transition:none!important}}
 
 
@@ -1532,6 +1541,18 @@ function pfLigne(el, membreId, du){
   el.innerHTML=`<label class="chk pf-use"><input type="checkbox" ${on?'checked':''}> 👛 Utiliser le portefeuille : <b>${eur(Math.min(s,du))}</b> <span class="muted">(solde ${eur(s)})</span></label>`;
   return w;
 }
+/* Bascule sur la bordure d'un cadre (caution, paiement, cotisations) : les deux faces glissent
+   et le cadre prend en douceur la hauteur de la nouvelle face. */
+function basculeFS(fs, chk, sync, focus){
+  const c=$(chk), st=document.querySelector(fs+' .cd-stage'), h0=st.offsetHeight;
+  c.checked=!c.checked; sync();
+  st.style.height=''; const h1=st.offsetHeight; st.style.height=h0+'px'; void st.offsetHeight; st.style.height=h1+'px';
+  clearTimeout(st._t); st._t=setTimeout(()=>{ st.style.height=''; },420);
+  if(c.checked && focus) setTimeout(()=>{ const f=document.querySelector(focus); if(f) f.focus(); },320);
+}
+/* Cotisation dispensée : c.dispense = {motif, montant (normalement dû), par, le}, montant 0, aucune recette */
+const dispCotisTxt = c => { const x=c.dispense; return x ? `Cotisation dispensée${num(x.montant)>0?' ('+eur(x.montant)+')':''} : ${x.motif||'sans motif'}${x.par?' · par '+x.par:''}${x.le?' le '+fd(x.le):''}` : ''; };
+const motifsDispCotis = () => [...new Set(db.membres.flatMap(m=>(m.cotisations||[]).map(c=>c.dispense&&c.dispense.motif)).filter(Boolean))].slice(-30);
 const pfPaye = l => Math.round((l.paiements||[]).filter(p=>p.mode===PF).reduce((a,p)=>a+num(p.montant),0)*100)/100;
 const pfType = {credit:['Crédit','green'], usage:['Utilisé','blue'], rembours:['Remboursé','orange'], annulation:['Restitué','grey']};
 const offerteTxt = l => { const x=l.offerte; return x ? `Location offerte${num(x.montant)>0?' ('+eur(x.montant)+')':''} : ${x.motif||'sans motif'}${x.par?' · par '+x.par:''}${x.le?' le '+fd(x.le):''}` : ''; };
@@ -1552,10 +1573,36 @@ function badgeCaution(l){
   if(e==='detenue') return l.retour ? badge('Caution '+eur(c.montant)+' à rendre','red') : badge('Caution '+eur(c.montant)+' détenue','violet');
   return num(c.retenue)>0 ? badge('Caution rendue · '+eur(c.retenue)+' retenus','orange') : badge('Caution rendue','grey');
 }
-const badgeCotis = (m,type) => aJour(m,type) ? badge('✓ '+saisonCour(),'green') : badge('Non à jour', type==='asso'?'red':'grey');
+const badgeCotis = (m,type) => { if(!aJour(m,type)) return badge('Non à jour', type==='asso'?'red':'grey'); const c=(m.cotisations||[]).find(x=>x.type===type && x.saison===saisonCour() && x.dispense);
+  return c ? `<span class="badge green" title="${esc(dispCotisTxt(c))}">✓ ${saisonCour()} · dispensée</span>` : badge('✓ '+saisonCour(),'green'); };
 
 /* ================= Modale & toast ================= */
 let currentFiche = null;
+/* Fenêtre superposée au-dessus de la fiche ouverte : la fiche reste visible derrière (assombrie) et est mise à jour
+   à l'enregistrement. ✕, Échap, clic à côté ou Annuler ferment seulement cette fenêtre. */
+let subCtx=null;
+function openSub(title, html){
+  closeSub(true);
+  const w=document.createElement('div'); w.className='sub-ov'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
+  w.innerHTML=`<div class="box"><div class="mhead"><h2>${title}</h2><button type="button" class="x" title="Fermer" aria-label="Fermer">×</button></div><div class="sub-body">${html}</div></div>`;
+  document.body.appendChild(w);
+  w.addEventListener('mousedown',e=>{ if(e.target===w) closeSub(); });
+  w.querySelector('.x').onclick=()=>closeSub();
+  w.querySelectorAll('[data-sub-cancel]').forEach(b=>b.onclick=()=>closeSub());
+  subCtx={w, back:document.activeElement};
+  const f=w.querySelector('.sub-body input:not([readonly]):not([type=hidden]),.sub-body select,.sub-body textarea'); if(f) setTimeout(()=>f.focus(),30);
+}
+function closeSub(now){
+  if(!subCtx) return; const {w,back}=subCtx; subCtx=null;
+  w.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));     // pas de doublon d'id pendant l'animation de sortie
+  if(now || matchMedia('(prefers-reduced-motion:reduce)').matches) w.remove(); else { w.classList.add('out'); setTimeout(()=>w.remove(),170); }
+  if(back && back.focus && document.contains(back)) back.focus();
+}
+// formulaire en fenêtre superposée (depuis une fiche) ou en fenêtre normale (tableau de bord)
+const dlgOpen = (sur,title,html) => sur ? openSub(title,html) : openModal(title,html);
+const dlgCancel = sur => sur ? `<button type="button" class="btn" data-sub-cancel>Annuler</button>` : cancelBtn;
+// après enregistrement : ferme la fenêtre superposée et met à jour la fiche du membre derrière, à la même position
+function dlgFin(sur, membreId){ if(!sur) return finish(); closeSub(); const sc=$('#modal').scrollTop; render(); ficheMembre(membreId); $('#modal').scrollTop=sc; }
 function openModal(title, html, wide){
   gardeModal=null;
   $('#mtitle').innerHTML = title; $('#mbody').innerHTML = html;
@@ -1573,9 +1620,10 @@ function finish(){ gardeModal=null; const f=currentFiche; currentFiche=null; $('
 let gardeModal=null;
 async function fermerModal(retourFiche){
   if(gardeModal){ const g=gardeModal; if(!await g()) return; }
-  retourFiche ? finish() : closeAll();
+  // une fenêtre ouverte depuis une fiche (ou une liste) y revient, quelle que soit la façon de la fermer (✕, Échap, clic à côté, Annuler)
+  (retourFiche || currentFiche) ? finish() : closeAll();
 }
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(!$('#modal').classList.contains('hidden')) fermerModal(); else if(ui.cMenu){ ui.cMenu=null; render(); } } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(subCtx) closeSub(); else if(!$('#modal').classList.contains('hidden')) fermerModal(); else if(ui.cMenu){ ui.cMenu=null; render(); } } });
 /* ferme les menus déroulants quand on clique ailleurs */
 document.addEventListener('click', e=>{ if(ui.cMenu && !(e.target.closest && e.target.closest('.dd'))){ ui.cMenu=null; if(view==='catalogue') render(); } });
 let toastT;
@@ -2573,15 +2621,42 @@ function formMembre(id){
       <label>Date d'inscription<input type="date" name="inscription" value="${esc(m?.inscription||today())}"></label>
     </div>
     <label>Notes (pseudo / gamertag, remarques…)<textarea name="notes" rows="2">${esc(m?.notes)}</textarea></label>
-    ${m?'':`<fieldset><legend>Cotisations payées à l'inscription (saison ${saisonCour()})</legend>
+    ${m?'':`<fieldset class="swfs" id="cotfs"><legend>Cotisations payées à l'inscription (saison ${saisonCour()})<span class="cd-lg"> · dispense</span></legend>
+      <button type="button" class="cd-tog" id="ctog" title="Ne pas faire payer une ou les deux cotisations (membre du bureau, bénévole…)"><span class="cd-t1">🤝 Dispenser de cotisation</span><span class="cd-t2">💶 Faire payer</span></button>
+      <input type="checkbox" name="cdisp" id="cdispm" hidden>
+      <div class="cd-stage"><div class="cd-face cd-normal">
       <label class="chk"><input type="checkbox" name="cAsso" checked> Cotisation association : <input type="number" step="0.01" min="0" name="mAsso" class="mini" value="${S.cotisAsso}"> €</label>
       <label class="chk"><input type="checkbox" name="cClub"> Cotisation club jeux vidéo : <input type="number" step="0.01" min="0" name="mClub" class="mini" value="${S.cotisClub}"> €</label>
       <label>Mode de paiement<select name="mode">${opts(MODES)}</select></label>
+      </div><div class="cd-face cd-disp">
+        <div class="pd-choix">
+          <label class="pd-opt"><span><input type="checkbox" name="dAsso" tabindex="-1"><b>Association</b></span><small id="dasm"></small></label>
+          <label class="pd-opt"><span><input type="checkbox" name="dClub" tabindex="-1"><b>Club jeux vidéo</b></span><small id="dclm"></small></label>
+        </div>
+        <label style="max-width:560px">Motif de la dispense <span class="muted">(obligatoire, gardé dans la fiche du membre)</span><input name="dmotif" id="dmotifm" list="dmotifs" maxlength="160" placeholder="Ex. membre du bureau, bénévole du stand…" tabindex="-1"></label>
+        <p class="muted" id="dinfom" style="margin:6px 0 0"></p>
+      </div></div>
+      <datalist id="dmotifs">${motifsDispCotis().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     </fieldset>`}
     <div class="actions">${cancelBtn}<button class="btn primary">Enregistrer</button></div></form>`);
-  $('#f').onsubmit = e => {
+  // dispense : on choisit la ou les cotisations dispensées ; les autres cochées restent payées normalement
+  const f=$('#f'), q=n=>f.querySelector(`[name=${n}]`);
+  const syncCot=()=>{ if(!$('#cotfs')) return; const disp=$('#cdispm').checked;
+    $('#cotfs').classList.toggle('disp', disp);
+    $('#dasm').textContent=`${eur(num(q('mAsso').value))} non demandés`; $('#dclm').textContent=`${eur(num(q('mClub').value))} non demandés`;
+    const payees=[['asso','cAsso','dAsso','mAsso','association'],['club','cClub','dClub','mClub','club JV']].filter(([,c,dd])=>q(c).checked && !q(dd).checked);
+    $('#dinfom').innerHTML = payees.length ? `Restera à payer : ${payees.map(([,,,mm,lb])=>`cotisation ${lb} (${eur(num(q(mm).value))}, ${esc(q('mode').value)})`).join(' et ')}.` : 'Aucune cotisation à payer.';
+    f.querySelectorAll('#cotfs .cd-normal input, #cotfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); f.querySelectorAll('#cotfs .cd-disp input').forEach(x=>x.tabIndex=disp?0:-1); };
+  if($('#cotfs')){
+    $('#ctog').onclick=()=>{ if(!$('#cdispm').checked){ q('dAsso').checked=q('cAsso').checked; q('dClub').checked=q('cClub').checked; if(!q('dAsso').checked&&!q('dClub').checked) q('dAsso').checked=true; }
+      basculeFS('#cotfs','#cdispm',syncCot,'#dmotifm'); };
+    f.querySelectorAll('#cotfs input, #cotfs select').forEach(x=>x.addEventListener('input',syncCot)); syncCot(); }
+  f.onsubmit = e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
+    const disp=!m && !!d.cdisp, dmotif=(d.dmotif||'').trim(), dTypes=disp?['asso','club'].filter(t=>d[t==='asso'?'dAsso':'dClub']):[];
+    if(disp && !dTypes.length) return toast('Cochez la ou les cotisations dispensées', true);
+    if(disp && !dmotif){ $('#dmotifm').focus(); return toast('Indiquez le motif de la dispense de cotisation (ex. membre du bureau)', true); }
     const badge = String(d.badge||'').trim();
     if(!/^\d{6}$/.test(badge)) return toast('Le n° de badge doit comporter exactement 6 chiffres', true);
     const other = db.membres.find(x=>x!==m && x.badge===badge);
@@ -2594,9 +2669,10 @@ function formMembre(id){
     if(membre(nid)) return toast(`Le n° de carte ${nid} est déjà utilisé`, true);
     const nm = Object.assign({id:nid, cotisations:[]}, fields);
     const s = saisonCour();
-    if(d.cAsso) nm.cotisations.push({type:'asso', saison:s, date:today(), montant:num(d.mAsso), mode:d.mode, par:operateur()});
-    if(d.cClub) nm.cotisations.push({type:'club', saison:s, date:today(), montant:num(d.mClub), mode:d.mode, par:operateur()});
-    db.membres.push(nm); save(); toast(`Membre n° ${nid} créé`,false,'membre');
+    [['asso',d.cAsso,d.mAsso],['club',d.cClub,d.mClub]].forEach(([t,coche,mt])=>{
+      if(dTypes.includes(t)) nm.cotisations.push({type:t, saison:s, date:today(), montant:0, mode:'', par:operateur(), dispense:{motif:dmotif, montant:num(mt), par:operateur()||'', le:today()}});
+      else if(coche) nm.cotisations.push({type:t, saison:s, date:today(), montant:num(mt), mode:d.mode, par:operateur()}); });
+    db.membres.push(nm); save(); toast(`Membre n° ${nid} créé${dTypes.length?` · cotisation ${dTypes.map(t=>t==='asso'?'association':'club JV').join(' et ')} dispensée (${dmotif})`:''}`,false,'membre');
     currentFiche = ()=>ficheMembre(nid); finish();
   };
 }
@@ -2617,8 +2693,8 @@ function ficheMembre(id){
       ${m.notes?`<div style="grid-column:1/-1"><span>Notes</span>${esc(m.notes)}</div>`:''}
       <div class="pf-card${soldePF(id)>0?' on':''}"><span class="pf-ic">👛</span>
         <span class="pf-t"><small>Portefeuille</small><b>${eur(soldePF(id))}</b>${soldePF(id)>0?'<em>déduit d\'office des prochaines dépenses</em>':'<em>aucune avance</em>'}</span>
-        <span class="pf-btns"><button type="button" class="pf-btn add" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formCredit('${esc(id)}')"><i>＋</i> Créditer</button>
-        <button type="button" class="pf-btn out" ${soldePF(id)>0?'':'disabled title="Aucun solde à rembourser"'} onclick="currentFiche=()=>ficheMembre('${esc(id)}');formRembourser('${esc(id)}')"><i>↩</i> Rembourser</button></span></div>
+        <span class="pf-btns"><button type="button" class="pf-btn add" onclick="formCredit('${esc(id)}',true)"><i>＋</i> Créditer</button>
+        <button type="button" class="pf-btn out" ${soldePF(id)>0?'':'disabled title="Aucun solde à rembourser"'} onclick="formRembourser('${esc(id)}',true)"><i>↩</i> Rembourser</button></span></div>
     </div>
     ${!el.ok||el.infos.length?`<div class="warn ${el.ok?'orange':'red'}" style="margin-top:12px">${[...el.bloq,...el.infos].map(esc).join('<br>')}</div>`:''}
     <div class="actions-left">
@@ -2629,17 +2705,8 @@ function ficheMembre(id){
       <button class="btn" onclick="printMembre('${esc(id)}')" title="Imprimer la fiche, ou l'enregistrer en PDF">🖨️ Imprimer / PDF</button>
       <button class="btn danger" onclick="supprMembre('${esc(id)}')">Supprimer</button>
     </div>
-    <h3>Cotisations</h3>
-    <form id="fc" class="toolbar" style="background:var(--panel2);padding:10px;border-radius:8px">
-      <select name="type" id="ctype">${opts([['asso','Association'],['club','Club jeux vidéo']])}</select>
-      <select name="saison">${opts(saisonsList(), saisonCour())}</select>
-      <input type="date" name="date" value="${today()}" style="width:auto">
-      <input type="number" step="0.01" min="0" name="montant" id="cmont" value="${S.cotisAsso}" style="width:100px"> €
-      <select name="mode">${opts(MODES)}</select>
-      <span id="cpf"></span>
-      <button class="btn green">Enregistrer le paiement</button>
-    </form>
-    ${cot.length?`<table><thead><tr><th>Type</th><th>Saison</th><th>Payée le</th><th>Montant</th><th>Mode</th><th></th></tr></thead><tbody>${cot.map(c=>`<tr><td>${c.type==='asso'?badge('Association','violet'):badge('Club JV','blue')}</td><td>${esc(c.saison)}</td><td>${fd(c.date)}</td><td>${eur(c.montant)}</td><td>${esc(c.mode||'')}${num(c.pf)>0&&c.mode!==PF?' <span class="muted">+ portefeuille '+eur(c.pf)+'</span>':''}</td><td class="act"><button class="btn sm ghost" title="Supprimer" onclick="supprCotis('${esc(id)}',${m.cotisations.indexOf(c)})">🗑</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune cotisation enregistrée.</p>'}
+    <div class="cot-head"><h3>Cotisations</h3><button class="btn green sm" onclick="formCotisation('${esc(id)}',true)">💶 Payer une cotisation</button></div>
+    ${cot.length?`<table><thead><tr><th>Type</th><th>Saison</th><th>Payée le</th><th>Montant</th><th>Mode</th><th></th></tr></thead><tbody>${cot.map(c=>`<tr><td>${c.type==='asso'?badge('Association','violet'):badge('Club JV','blue')}</td><td>${esc(c.saison)}</td><td>${fd(c.date)}</td><td>${eur(c.montant)}${c.dispense&&num(c.dispense.montant)>0?` <span class="muted">(au lieu de ${eur(c.dispense.montant)})</span>`:''}</td><td>${c.dispense?`<span class="badge grey" title="${esc(dispCotisTxt(c))}">🤝 Dispensée</span> <span class="muted">${esc(c.dispense.motif||'')}</span>`:esc(c.mode||'')}${num(c.pf)>0&&c.mode!==PF?' <span class="muted">+ portefeuille '+eur(c.pf)+'</span>':''}</td><td class="act"><button class="btn sm ghost" title="Supprimer" onclick="supprCotis('${esc(id)}',${m.cotisations.indexOf(c)})">🗑</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune cotisation enregistrée.</p>'}
     <h3>Achats de jeux (${achats.length})</h3>
     ${tableVentes(achats,'Aucun achat.',{total:true})}
     <h3>Historique des locations (${locs.length})</h3>
@@ -2647,21 +2714,75 @@ function ficheMembre(id){
     ${tablePF(id)}
   `, true);
   currentFiche = null;
-  const cpfSync=()=>pfLigne($('#cpf'), id, num($('#cmont').value));
-  $('#ctype').onchange = e => { $('#cmont').value = e.target.value==='asso'?S.cotisAsso:S.cotisClub; cpfSync(); };
-  $('#cmont').oninput = cpfSync; cpfSync();
-  $('#fc').onsubmit = e => {
-    e.preventDefault(); if(estVerrouille()) return lockMsg(); const d=Object.fromEntries(new FormData(e.target));
-    if(m.cotisations.some(c=>c.type===d.type && c.saison===d.saison)) return toast(`Cotisation ${d.type==='asso'?'association':'club JV'} ${d.saison} déjà enregistrée`, true);
-    // portefeuille déduit d'office : c.pf = part payée avec (la comptabilité la range au mode « Portefeuille »)
-    const mt=num(d.montant), W=Math.min(num($('#cpf').dataset.w), soldePF(id), mt), lib=`Cotisation ${d.type==='asso'?'association':'club JV'} ${d.saison}`;
-    const c={type:d.type, saison:d.saison, date:d.date||today(), montant:mt, mode:W>=mt-0.004&&W>0?PF:d.mode, par:operateur()};
-    if(W>0){ c.pf=W; pfMouv(id, -W, 'usage', {date:c.date, lib, ref:'cotis:'+d.type+':'+d.saison}); }
-    m.cotisations.push(c);
-    save(); toast(`Cotisation enregistrée${W>0?` (dont ${eur(W)} du portefeuille, solde ${eur(soldePF(id))})`:''}`,false,'paiement'); render(); ficheMembre(id);
-  };
   // Les boutons d'action dans les tableaux de la fiche reviennent à la fiche
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheMembre(id); },true));
+}
+/* Payer une / les deux cotisations d'une saison (fiche membre). Les cotisations déjà enregistrées pour la saison
+   sont grisées ; bouton sur la bordure pour en dispenser (motif obligatoire) ; portefeuille déduit d'office. */
+function formCotisation(id, sur){
+  const m=membre(id); if(!m) return; const S=db.settings;
+  const TY=[['asso','Association','cotisAsso'],['club','Club jeux vidéo','cotisClub']];
+  const deja=(t,s)=>m.cotisations.find(c=>c.type===t && c.saison===s);
+  const s0=[saisonCour(),...saisonsList()].find(s=>TY.some(([t])=>!deja(t,s)))||saisonCour();
+  dlgOpen(sur, '💶 Payer une cotisation', `<form id="f">
+    <p style="margin-top:0"><b>${esc(nomM(m))}</b> <span class="muted">· carte n° ${esc(id)}</span></p>
+    <div class="grid3"><label>Saison<select name="saison" id="csais">${opts(saisonsList(), s0)}</select></label>
+      <label>Date<input type="date" name="date" value="${today()}"></label><span></span></div>
+    <fieldset class="swfs" id="cotfs"><legend>Cotisations<span class="cd-lg"> · dispense</span></legend>
+      <button type="button" class="cd-tog" id="ctog" title="Enregistrer sans faire payer (membre du bureau, bénévole…)"><span class="cd-t1">🤝 Dispenser de cotisation</span><span class="cd-t2">💶 Faire payer</span></button>
+      <input type="checkbox" name="cdisp" id="cdispm" hidden>
+      <div class="cd-stage"><div class="cd-face cd-normal">
+        <div class="pd-choix">${TY.map(([t,lb,k])=>`<label class="pd-opt cot-opt" data-t="${t}"><span><input type="checkbox" name="c_${t}"><b>${lb}</b></span>
+          <span class="cot-mt"><input type="number" step="0.01" min="0" name="m_${t}" class="mini" value="${num(S[k])}"> €</span><small class="cot-st"></small></label>`).join('')}</div>
+        <div class="grid3"><label>Mode de paiement<select name="mode">${opts(MODES)}</select></label>
+          <div class="payinfo"><div>Total : <b id="ctot">0,00 €</b></div><div id="cpinfo" class="muted"></div></div><span></span></div>
+        <div id="cpf"></div>
+      </div><div class="cd-face cd-disp">
+        <div class="pd-choix">${TY.map(([t,lb])=>`<label class="pd-opt cot-opt" data-t="${t}"><span><input type="checkbox" name="d_${t}" tabindex="-1"><b>${lb}</b></span><small class="cot-dst"></small></label>`).join('')}</div>
+        <label style="max-width:560px">Motif de la dispense <span class="muted">(obligatoire, gardé dans la fiche du membre)</span><input name="dmotif" id="dmotifm" list="dmotifs" maxlength="160" placeholder="Ex. membre du bureau, bénévole du stand…" tabindex="-1"></label>
+        <p class="muted" id="dinfom" style="margin:6px 0 0"></p>
+      </div></div>
+      <datalist id="dmotifs">${motifsDispCotis().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    </fieldset>
+    <div class="actions">${dlgCancel(sur)}<button class="btn green" id="cok">Enregistrer</button></div></form>`);
+  const f=$('#f'), q=n=>f.querySelector(`[name="${n}"]`), mt=t=>num(q('m_'+t).value);
+  // changement de saison : les cotisations déjà enregistrées sont grisées, les autres cochées d'office
+  const setSaison=()=>{ const s=$('#csais').value;
+    TY.forEach(([t])=>{ const c=deja(t,s);
+      [q('c_'+t),q('d_'+t)].forEach(x=>{ x.disabled=!!c; x.checked=!c; x.closest('.pd-opt').classList.toggle('cot-off',!!c); });
+      const st=c?(c.dispense?`Déjà dispensée (${esc(c.dispense.motif||'')})`:`Déjà payée le ${fd(c.date)} · ${eur(c.montant)}`):'';
+      f.querySelector(`.cd-normal .cot-opt[data-t=${t}] .cot-st`).innerHTML=st; q('m_'+t).disabled=!!c; });
+    sync(); };
+  const sync=()=>{ const disp=$('#cdispm').checked, s=$('#csais').value;
+    $('#cotfs').classList.toggle('disp',disp);
+    TY.forEach(([t])=>{ const c=deja(t,s); f.querySelector(`.cd-disp .cot-opt[data-t=${t}] .cot-dst`).innerHTML = c ? (c.dispense?'Déjà dispensée':'Déjà payée') : `${eur(mt(t))} non demandés`; });
+    const payees=TY.filter(([t])=>q('c_'+t).checked && !q('c_'+t).disabled && !(disp && q('d_'+t).checked));
+    const tot=payees.reduce((a,[t])=>a+mt(t),0), W=disp&&!payees.length?(pfLigne($('#cpf'),'',0),0):pfLigne($('#cpf'), id, tot);
+    $('#ctot').textContent=eur(tot); $('#cpinfo').innerHTML = W>0 ? `👛 ${eur(W)} pris sur le portefeuille · à encaisser ${eur(tot-W)}` : '';
+    $('#dinfom').innerHTML = payees.length ? `Restera à payer : ${payees.map(([t,lb])=>`${lb.toLowerCase()} (${eur(mt(t))})`).join(' et ')}, ${esc(q('mode').value)}.` : 'Aucune cotisation à payer.';
+    f.querySelectorAll('#cotfs .cd-normal input, #cotfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); f.querySelectorAll('#cotfs .cd-disp input').forEach(x=>x.tabIndex=disp?0:-1);
+    const nD=disp?TY.filter(([t])=>q('d_'+t).checked&&!q('d_'+t).disabled).length:0;
+    $('#cok').textContent = nD&&payees.length ? 'Enregistrer (payer + dispenser)' : nD ? 'Enregistrer la dispense' : payees.length ? `Encaisser ${eur(tot)}` : 'Enregistrer'; };
+  $('#csais').onchange=setSaison;
+  $('#ctog').onclick=()=>{ if(!$('#cdispm').checked) TY.forEach(([t])=>{ if(!q('d_'+t).disabled) q('d_'+t).checked=q('c_'+t).checked; }); basculeFS('#cotfs','#cdispm',sync,'#dmotifm'); };
+  f.addEventListener('input',e=>{ if(e.target.id!=='csais') sync(); }); f.addEventListener('change',e=>{ if(e.target.id!=='csais') sync(); });
+  setSaison();
+  f.onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(f)), s=d.saison, date=d.date||today(), disp=!!d.cdisp, motif=(d.dmotif||'').trim();
+    const dT=disp?TY.filter(([t])=>d['d_'+t] && !deja(t,s)).map(([t])=>t):[], pT=TY.filter(([t])=>d['c_'+t] && !deja(t,s) && !dT.includes(t)).map(([t])=>t);
+    if(!dT.length && !pT.length) return toast(disp?'Cochez la ou les cotisations dispensées':'Cochez la ou les cotisations à payer', true);
+    if(dT.length && !motif){ $('#dmotifm').focus(); return toast('Indiquez le motif de la dispense de cotisation (ex. membre du bureau)', true); }
+    const lb=t=>t==='asso'?'association':'club JV';
+    dT.forEach(t=>m.cotisations.push({type:t, saison:s, date, montant:0, mode:'', par:operateur(), dispense:{motif, montant:mt(t), par:operateur()||'', le:today()}}));
+    // portefeuille réparti sur les cotisations payées (association d'abord)
+    let wR=Math.min(num($('#cpf').dataset.w), soldePF(id), pT.reduce((a,t)=>a+mt(t),0)); const W=wR;
+    pT.forEach(t=>{ const x=mt(t), w=Math.min(wR,x); wR=Math.round((wR-w)*100)/100;
+      const c={type:t, saison:s, date, montant:x, mode:w>0&&w>=x-0.004?PF:d.mode, par:operateur()};
+      if(w>0){ c.pf=w; pfMouv(id, -w, 'usage', {date, lib:`Cotisation ${lb(t)} ${s}`, ref:'cotis:'+t+':'+s}); }
+      m.cotisations.push(c); });
+    save();
+    toast([pT.length?`Cotisation ${pT.map(lb).join(' + ')} ${s} payée (${eur(pT.reduce((a,t)=>a+mt(t),0))}${W>0?`, dont ${eur(W)} du portefeuille`:''})`:'',
+      dT.length?`cotisation ${dT.map(lb).join(' + ')} ${s} dispensée (${motif})`:''].filter(Boolean).join(' · ')+` : ${nomM(m)}`,false,'paiement');
+    dlgFin(sur, id); };
 }
 async function supprCotis(id, idx){
   const m=membre(id), c=m.cotisations[idx];
@@ -2677,8 +2798,8 @@ function tablePF(id){
     <table><thead><tr><th>Date</th><th>Opération</th><th>Détail</th><th class="r">Montant</th><th>Mode</th><th>Par</th></tr></thead><tbody>${L.map(x=>{ const [t,c]=pfType[x.type]||[x.type,'grey'];
       return `<tr><td>${fd(x.date)}</td><td>${badge(t,c)}</td><td>${esc(x.lib||'')}</td><td class="r" style="color:${x.montant>0?'var(--green)':'var(--orange)'}">${x.montant>0?'+':'−'}${eur(Math.abs(x.montant))}</td><td>${esc(x.mode||'')}</td><td>${esc(x.par||'')}</td></tr>`; }).join('')}</tbody></table>`;
 }
-function formCredit(preM){
-  openModal('👛 Créditer un portefeuille', `<form id="f">
+function formCredit(preM, sur){
+  dlgOpen(sur, '👛 Créditer un portefeuille', `<form id="f">
     ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· carte n° ${esc(preM)}</span></p>`
       :`<label>Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="6"></select>`}
     <p id="psolde" style="margin:10px 0"></p>
@@ -2686,7 +2807,7 @@ function formCredit(preM){
       <label>Mode<select name="mode">${opts(MODES)}</select></label><label>Date<input type="date" name="date" value="${today()}"></label></div>
     <label>Note <span class="muted">(facultatif)</span><input name="lib" maxlength="120" placeholder="Ex. avance pour les prochaines locations"></label>
     <p class="muted" style="margin:4px 0 0">Le solde est déduit d'office de ses prochaines dépenses au club (locations, cotisations, achats de jeux). L'argent entre en caisse mais n'est compté en recette qu'au moment où il sert à payer.</p>
-    <div class="actions">${cancelBtn}<button class="btn green">Créditer</button></div></form>`);
+    <div class="actions">${dlgCancel(sur)}<button class="btn green">Créditer</button></div></form>`);
   const msel=$('#msel');
   const sync=()=>{ const m=membre(msel.value), v=num($('#pmt').value); $('#psolde').innerHTML = m ? `Solde actuel : <b>${eur(soldePF(m.id))}</b>${v>0?` → après versement : <b style="color:var(--green)">${eur(soldePF(m.id)+v)}</b>`:''}` : '<span class="muted">Choisissez le membre.</span>'; };
   if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=db.membres.filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
@@ -2699,20 +2820,20 @@ function formCredit(preM){
     if(!m) return toast('Choisissez le membre', true);
     if(mt<=0) return toast('Indiquez la somme versée', true);
     pfMouv(m.id, mt, 'credit', {date:d.date||today(), mode:d.mode, lib:(d.lib||'').trim()||'Versement d\'avance'});
-    save(); toast(`Portefeuille de ${nomM(m)} crédité de ${eur(mt)} (${d.mode}) · solde ${eur(soldePF(m.id))}`,false,'paiement'); finish(); };
+    save(); toast(`Portefeuille de ${nomM(m)} crédité de ${eur(mt)} (${d.mode}) · solde ${eur(soldePF(m.id))}`,false,'paiement'); dlgFin(sur, m.id); };
 }
 /* Rembourser : depuis la fiche (membre connu) ou le tableau de bord (choix parmi les membres qui ont un solde) */
-function formRembourser(preM){
+function formRembourser(preM, sur){
   if(preM && soldePF(preM)<=0) return toast('Aucun solde à rembourser', true);
   if(!preM && !pfMembres().length) return toast('Aucun portefeuille à rembourser : aucun membre n\'a de solde', true);
-  openModal('👛 Rembourser un portefeuille', `<form id="f">
+  dlgOpen(sur, '👛 Rembourser un portefeuille', `<form id="f">
     ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· carte n° ${esc(preM)}</span></p>`
       :`<label>Membre <span class="muted">(seuls les membres qui ont un solde)</span><input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="6"></select>`}
     <p id="psolde" style="margin:10px 0"></p>
     <div class="grid3"><label>Somme rendue (€)<input type="number" step="0.01" min="0.01" name="montant" id="pmt" required></label>
       <label>Mode<select name="mode">${opts(MODES)}</select></label><label>Date<input type="date" name="date" value="${today()}"></label></div>
     <label>Motif <span class="muted">(facultatif)</span><input name="lib" maxlength="120" placeholder="Ex. départ du club"></label>
-    <div class="actions">${cancelBtn}<button class="btn primary">Rembourser</button></div></form>`);
+    <div class="actions">${dlgCancel(sur)}<button class="btn primary">Rembourser</button></div></form>`);
   const msel=$('#msel'); let last=null;
   // changer de membre propose son solde entier ; la somme reste modifiable (remboursement partiel)
   const sync=()=>{ const m=membre(msel.value), s=m?soldePF(m.id):0;
@@ -2731,7 +2852,7 @@ function formRembourser(preM){
     if(mt<=0) return toast('Indiquez la somme rendue', true);
     if(mt>s+0.004) return toast(`Le solde n'est que de ${eur(s)}`, true);
     pfMouv(m.id, -mt, 'rembours', {date:d.date||today(), mode:d.mode, lib:(d.lib||'').trim()||'Remboursement du solde'});
-    save(); toast(`Portefeuille : ${eur(mt)} rendus à ${nomM(m)} (${d.mode}) · solde ${eur(soldePF(m.id))}`); finish(); };
+    save(); toast(`Portefeuille : ${eur(mt)} rendus à ${nomM(m)} (${d.mode}) · solde ${eur(soldePF(m.id))}`); dlgFin(sur, m.id); };
 }
 async function supprMembre(id){
   const m=membre(id), ls=locsDe(id);
@@ -3890,11 +4011,7 @@ function formLocation(id, preM, preI){
   };
   $('#vflist').onchange=e=>{ const c=e.target; if(!c.dataset||!c.dataset.k) return; if(c.checked) vf[c.dataset.k]={sig:c.dataset.sig}; else delete vf[c.dataset.k]; syncVerif(); };
   // bascule sur la bordure d'un cadre (caution / paiement) : les faces glissent et le cadre prend en douceur la hauteur de la nouvelle face
-  const bascule=(fs,chk,sync,focus)=>{ const c=$(chk), st=document.querySelector(fs+' .cd-stage'), h0=st.offsetHeight;
-    c.checked=!c.checked; sync();
-    st.style.height=''; const h1=st.offsetHeight; st.style.height=h0+'px'; void st.offsetHeight; st.style.height=h1+'px';
-    clearTimeout(st._t); st._t=setTimeout(()=>{ st.style.height=''; },420);
-    if(c.checked) setTimeout(()=>document.querySelector(focus).focus(),320); };
+  const bascule=basculeFS;
   $('#cdtog').onclick=()=>bascule('#cautfs','#cdisp',syncCaut,'#cdmotif');
   $('#pdtog').onclick=()=>{ if(!$('#pdisp').checked) payTouched=false; bascule('#payfs','#pdisp',syncPay,'#payfs [name=pdtype]:checked'); };
   document.querySelectorAll('#payfs [name=pdtype]').forEach(r=>r.onchange=()=>{ syncPay(); if(r.value==='offert') $('#pdmotif').focus(); });
@@ -5653,7 +5770,7 @@ function mouvements(){
   });
   // une cotisation ou une vente payée en partie avec le portefeuille donne deux lignes : la part portefeuille et le reste au mode choisi
   const pfSplit=(r,pf)=>{ pf=Math.min(num(pf),r.montant); if(pf<=0) return [r]; return [{...r, montant:r2(r.montant-pf)},{...r, montant:pf, mode:PF}].filter(x=>x.montant>0); };
-  db.membres.forEach(m=>(m.cotisations||[]).filter(c=>!c.horsCompta).forEach(c=>out.push(...pfSplit({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id}, c.pf))));
+  db.membres.forEach(m=>(m.cotisations||[]).filter(c=>!c.horsCompta && !c.dispense).forEach(c=>out.push(...pfSplit({date:c.date, saison:c.saison||saisonOf(c.date), sens:'recette', cat:c.type==='asso'?'Cotisations association':'Cotisations club JV', lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} — ${nomM(m)}`, montant:num(c.montant), mode:c.mode||'', par:c.par||'', src:'mem', ref:m.id}, c.pf))));
   db.ventes.forEach(v=>out.push(...pfSplit({date:v.date, saison:saisonOf(v.date), sens:'recette', cat:'Ventes de jeux', lib:`Vente ${v.id} — ${v.itemNom||(item(v.itemId)||{}).nom||''} → ${acheteur(v)}`, montant:num(v.montant), mode:v.mode||'', par:v.par||'', src:'vente', ref:v.id}, v.pf)));
   // portefeuilles : versements et remboursements = argent qui entre / sort de la caisse, hors bilan (comme les cautions)
   (db.portefeuille||[]).forEach(p=>{ const m=membre(p.membreId), nm=m?nomM(m):p.membreId;
@@ -5968,7 +6085,7 @@ function exportCSV(kind){
   if(kind==='membres'){ rows=[['N° carte','N° badge','Nom','Prénom','Téléphone','Email','Naissance','Inscription',`Asso ${saisonCour()}`,`Club JV ${saisonCour()}`,'Locations en cours','Notes']];
     db.membres.slice().sort(byNom).forEach(m=>rows.push([m.id,m.badge,m.nom,m.prenom,m.tel,m.email,fd(m.naissance),fd(m.inscription),aJour(m,'asso')?'Oui':'Non',aJour(m,'club')?'Oui':'Non',locsDe(m.id).filter(l=>!l.retour).length,m.notes])); }
   if(kind==='cotisations'){ rows=[['N° carte','Nom','Prénom','Type','Saison','Date','Montant','Mode']];
-    db.membres.forEach(m=>m.cotisations.forEach(c=>rows.push([m.id,m.nom,m.prenom,c.type==='asso'?'Association':'Club JV',c.saison,fd(c.date),n(c.montant),c.mode]))); }
+    db.membres.forEach(m=>m.cotisations.forEach(c=>rows.push([m.id,m.nom,m.prenom,c.type==='asso'?'Association':'Club JV',c.saison,fd(c.date),n(c.montant),c.dispense?'Dispensée : '+(c.dispense.motif||'')+(c.dispense.par?' (par '+c.dispense.par+')':''):c.mode]))); }
   if(kind==='catalogue'){ rows=[['Réf.','Type','Nom','Plateforme / modèle','État','Acquis le','Valeur','Statut','Loué à','Retour prévu','Notes']];
     db.items.forEach(i=>{ const l=locActive(i.id); rows.push([i.id,typeLabel(i.type),i.nom,i.plateforme,i.etat,fd(i.dateAchat),i.valeur===''||i.valeur==null?'':n(i.valeur),i.vendu?'Vendu':i.archive?'Retiré':i.aVendre?'À vendre':l?'Loué':'Disponible',l?nomM(membre(l.membreId))+' ('+l.membreId+')':'',l?fd(l.finPrevue):'',i.notes]); }); }
   if(kind==='locations'){ rows=[['N°','N° carte','Membre','Type','Article','Début','Retour prévu','Retour effectif','Statut','Montant','Versé','Payé','Date paiement','Mode','Notes','Caution','Caution : état','Caution reçue le','Caution rendue le','Caution retenue','Dispense de caution : motif','Offerte / paiement différé : motif']];
@@ -6128,7 +6245,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['setRawgKey','setComparateur','formCredit','formRembourser','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['setRawgKey','setComparateur','formCredit','formRembourser','formCotisation','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
