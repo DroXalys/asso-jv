@@ -635,6 +635,39 @@ body.nav-top .side .foot{margin:0}
 .vf-todo{cursor:pointer;border-style:dashed;border-color:var(--accent)}.vf-todo input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}
 .vf-done{border-style:solid;border-color:var(--green)}
 .vf-flash{animation:vfFlash 1s ease}
+/* photos de l'état */
+.phfs .ph-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.phfs .ph-non{margin:0}
+.phfs.ph-ok{border-color:color-mix(in srgb,var(--green) 60%,var(--line))}
+.ph-raison{max-width:560px;margin:10px 0 0}
+.ph-items{display:grid;gap:10px;margin-top:12px}
+.ph-it,.ph-h1{border:var(--bw) solid var(--line);border-radius:10px;padding:9px 11px}
+.ph-n{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ph-n .btn{margin-left:auto}
+.ph-c{font-size:12.5px;color:var(--orange)}.ph-c.ok{color:var(--green)}
+.ph-row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin-top:8px}
+.ph-lab{font-size:12.5px;color:var(--muted)}
+.ph-ths{display:flex;flex-wrap:wrap;gap:6px}
+.ph-th{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;background:#000;border:var(--bw) solid var(--line)}
+.ph-th img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.ph-x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.ph-qrw{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+.ph-qr svg{width:220px;height:220px;display:block;border-radius:8px}
+.ph-steps{margin:0 0 6px 18px;padding:0;font-size:14px;line-height:1.5}
+.ph-url{word-break:break-all;user-select:all}
+.ph-st{font-weight:600;margin:10px 0 0}
+.ph-live{margin-top:12px}
+.ph-zoom{position:fixed;inset:0;z-index:80;background:rgba(5,4,15,.93);display:flex;flex-direction:column;padding:14px 18px;overflow:auto;outline:none}
+.ph-zh{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:10px;min-height:34px}
+.ph-zh .x{margin-left:auto;background:none;border:0;color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.ph-zc{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
+.ph-zc h4{color:#fff;margin:0 0 8px}
+.ph-zc img{width:100%;max-height:82vh;object-fit:contain;display:block;margin:0 auto 10px;border-radius:8px}
+.ph-no{color:var(--orange);font-size:13.5px}
+.ph-hist{display:grid;gap:10px}.ph-hh{font-size:14px}
+.ph-loc>.btn{margin-top:8px}
+@media (max-width:640px){.ph-qrw,.ph-row,.ph-zc{grid-template-columns:1fr}}
+
 @keyframes vfFlash{0%,100%{box-shadow:0 0 0 0 transparent}25%,65%{box-shadow:0 0 0 3px var(--red)}}
 .cot-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}.cot-head h3{margin:0}
 .cot-opt .cot-mt{display:flex;align-items:center;gap:6px;color:var(--txt);margin-top:4px}.cot-opt .cot-mt input{width:90px;margin:0}
@@ -1396,7 +1429,7 @@ async function conflict(){
   pending = false; saveErr = false; serverDown = false; clearTimeout(retryT);
   await alertBox({titre:'🔄 Données modifiées ailleurs', ok:'Mettre à jour', html:dlgP("Les données ont été modifiées entre-temps depuis un autre navigateur.\nLa page va se mettre à jour avec la dernière version : refaites votre dernière action si besoin.")});
   try{ await fetchDb(); }catch(e){}
-  currentFiche = null; $('#modal').classList.add('hidden'); setStatus(); render();
+  currentFiche = null; phAbandon(); $('#modal').classList.add('hidden'); setStatus(); render();
 }
 function setStatus(){
   const el = $('#status'); if(!el) return;
@@ -1632,7 +1665,7 @@ const dlgCancel = sur => sur ? `<button type="button" class="btn" data-sub-cance
 // après enregistrement : ferme la fenêtre superposée et met à jour la fiche du membre derrière, à la même position
 function dlgFin(sur, membreId){ if(!sur) return finish(); closeSub(); const sc=$('#modal').scrollTop; render(); ficheMembre(membreId); $('#modal').scrollTop=sc; }
 function openModal(title, html, wide){
-  gardeModal=null;
+  gardeModal=null; phAbandon();
   $('#mtitle').innerHTML = title; $('#mbody').innerHTML = html;
   $('#modal .box').classList.toggle('wide', !!wide);
   $('#modal').classList.remove('hidden');
@@ -1640,9 +1673,9 @@ function openModal(title, html, wide){
   const f = $('#mbody').querySelector('input:not([readonly]):not([type=hidden]),select,textarea');
   if(f && !wide) setTimeout(()=>f.focus(),30);
 }
-function closeAll(){ gardeModal=null; currentFiche=null; $('#modal').classList.add('hidden'); render(); }
+function closeAll(){ gardeModal=null; currentFiche=null; phAbandon(); $('#modal').classList.add('hidden'); render(); }
 /* Termine une action : revient à la fiche ouverte (si une fiche était ouverte) */
-function finish(){ gardeModal=null; const f=currentFiche; currentFiche=null; $('#modal').classList.add('hidden'); render(); if(f) f(); }
+function finish(){ gardeModal=null; phAbandon(); const f=currentFiche; currentFiche=null; $('#modal').classList.add('hidden'); render(); if(f) f(); }
 /* Garde de fermeture : quand une fenêtre en a une (fonction async -> true pour fermer), Annuler, ×, Échap et le clic
    à côté lui demandent d'abord. Remise à zéro à chaque ouverture et fermeture de fenêtre. */
 let gardeModal=null;
@@ -2513,6 +2546,7 @@ async function init(){
   if(migratedFlag){ migratedFlag = false; save(); }
   dbReady = true;
   render();
+  setTimeout(phMenage, 5000);
   if(ENC.recFlag) setTimeout(formNouveauMdp, 500);
   if(db.settings.versionVue!==APP_VERSION){ const maj=!!db.settings.versionVue; db.settings.versionVue=APP_VERSION; save(); if(maj) toast(`🆕 Application mise à jour en version ${APP_VERSION} : voir les nouveautés dans Paramètres`, false, null, true); }
 }
@@ -3150,6 +3184,7 @@ function ficheItem(id){
     </div></div>
     ${it.vendu&&vente(it.vendu)?`<h3>Vente</h3>${tableVentes([vente(it.vendu)],'',{})}`:''}
     <h3>Historique des locations (${locs.length})</h3>${tableLocs(locs,'Jamais loué.',true)}
+    ${phHistItem(id)}
   `, true);
   currentFiche=null; init3d(it); ntInit(it,P);
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheItem(id); },true));
@@ -3920,6 +3955,7 @@ function formLocation(id, preM, preI){
   const tarif = t => (Number(t==='console'?S.tarifConsole:S.tarifJeu)||0);
   const sel = new Map();                       // id article -> prix de la location (pour toute la durée)
   let weeks = 1, payTouched = false;
+  const ph = phEtat('depart'); let phDraw = ()=>{};          // photos de l'état au départ
   let tab = preI && item(preI) ? item(preI).type : 'jeu';
   if(preI && item(preI) && louable(item(preI))) sel.set(preI, tarif(item(preI).type));  // × semaines appliqué à chaque changement
   openModal('Nouvelle location', `<form id="f">
@@ -3967,6 +4003,7 @@ function formLocation(id, preM, preI){
         <p class="muted" id="cdinfo" style="margin:6px 0 0"></p>
       </div></div>
       <datalist id="cdmotifs">${[...new Set(db.locations.map(x=>x.cautionDispense&&x.cautionDispense.motif).filter(Boolean))].slice(-30).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></fieldset>
+    ${phCadre('depart')}
     <fieldset class="payfs" id="vffs"><legend>⑥ Vérifications avant le départ<span class="vf-n" id="vfn"></span></legend>
       <div class="vf-list" id="vflist"></div>
       <label style="margin:0">Notes (état au départ, accessoires prêtés…)<input name="notes"></label></fieldset>
@@ -4022,7 +4059,7 @@ function formLocation(id, preM, preI){
       <div class="b-total"><span>Total à payer${weeks>1?` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}`:''}</span><b id="btot">${eur(total())}</b></div>`;
     document.querySelectorAll('#basket .b-x').forEach(b=>b.onclick=()=>{ sel.delete(b.dataset.id); fillI(); fillTabs(); fillBasket(); checkWarn(); });
     document.querySelectorAll('#basket input[data-id]').forEach(inp=>inp.oninput=()=>{ sel.set(inp.dataset.id,num(inp.value)); $('#btot').textContent=eur(total()); syncPay(); });
-    syncPay(); syncCaut();
+    syncPay(); syncCaut(); phDraw();
     $('#okbtn').textContent = ks.length>1 ? `Enregistrer les ${ks.length} locations` : 'Enregistrer la location';
   };
   // portefeuille : déduit d'office du total ; la somme encaissée couvre le reste, un surplus est crédité au portefeuille
@@ -4087,6 +4124,11 @@ function formLocation(id, preM, preI){
     if(its.length) man('materiel',its.map(i=>i.id).join(','),'État du matériel vérifié avec le membre',
       its.map(i=>{ const c=jqChecks(i), kd=c.filter(x=>!x.ok).map(x=>x.d); return `${icon(i.type)} <b>${esc(i.nom)}</b> : ${c.filter(x=>x.ok).map(x=>esc(x.t.toLowerCase())).join(', ')}${kd.length?` · <span class="vf-def">défaut déjà connu : ${esc(kd.join(', '))}</span>`:''}`; }).join('<br>'));
     if(its.length && fin) man('retour',fin,`Date de retour annoncée au membre : <b>${esc(fin)}</b>`,'');
+    // photos de l'état : prises pour chaque article, ou « Pas de photo » coché (noté sur la location)
+    if(its.length && phOn()){ const mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
+      if(!mq.length) L.push({e:'ok',t:`📷 Photos de l'état prises (${np})`});
+      else if(ph.non) L.push({e:'warn',t:`📷 Pas de photo au départ${np?` pour ${mq.length} article(s)`:''}`,d:ph.raison.trim()?esc(ph.raison.trim()):'Aucune raison indiquée'});
+      else L.push({e:'ko',t:`📷 Photos de l'état : à prendre, ou cocher « Pas de photo »`,d:`Sans photo : ${mq.map(i=>esc(i.nom)).join(', ')}`}); }
     return L;
   };
   const syncVerif=()=>{ const L=verifs(), ic={ok:'✓',warn:'!',ko:'✕'};
@@ -4115,6 +4157,7 @@ function formLocation(id, preM, preI){
   $('#pfl').onchange=()=>{ payTouched=false; syncPay(); };
   $('#cc').oninput=syncCaut; $('#cj').oninput=syncCaut; $('#cmode').onchange=syncVerif; document.querySelector('#payfs select[name=mode]').onchange=syncVerif; $('#cdmotif').oninput=syncVerif; $('#pdmotif').oninput=syncVerif;
   $('#mq').oninput=fillM; $('#iq').oninput=fillI; $('#ip').onchange=fillI; msel.onchange=checkWarn; $('#deb').oninput=upd;
+  phDraw = phBind(ph, ()=>[...sel.keys()].map(item).filter(Boolean), null, ()=>syncVerif());
   fillM(); fillPlat(); fillI(); fillTabs(); fillBasket(); upd();
   (preM ? $('#iq') : $('#mq')).focus();
   $('#f').onsubmit = e => {
@@ -4138,7 +4181,7 @@ function formLocation(id, preM, preI){
     let aPayer=pdisp?0:num(d.pay); const exces=Math.max(0,Math.round((aPayer-(totalDu-W0))*100)/100); aPayer=Math.round((aPayer-exces)*100)/100;
     // ⑥ : tout ce qui est bloquant ou reste à cocher empêche l'enregistrement
     { syncVerif(); const L=verifs(), ko=L.find(x=>x.e==='ko'), nc=L.filter(x=>x.e==='todo'&&!x.ok), txt=h=>h.replace(/<[^>]+>/g,'');
-      if(ko||nc.length){ document.querySelectorAll('#vflist .vf-ko, #vflist .vf-todo:not(.vf-done)').forEach(x=>{ x.classList.remove('vf-flash'); void x.offsetWidth; x.classList.add('vf-flash'); });
+      if(ko||nc.length){ if(!phPret(ph,[...sel.keys()].map(item).filter(Boolean))) phFlash(); document.querySelectorAll('#vflist .vf-ko, #vflist .vf-todo:not(.vf-done)').forEach(x=>{ x.classList.remove('vf-flash'); void x.offsetWidth; x.classList.add('vf-flash'); });
         $('#vffs').scrollIntoView({block:'nearest',behavior:'smooth'});
         return toast(ko ? txt(ko.t) : `À vérifier avant d'enregistrer (⑥) : ${nc.map(x=>({caution:'caution reçue',materiel:'matériel vérifié',retour:'date de retour annoncée'})[x.k]||txt(x.t)).join(' · ')}`, true); } }
     for(const [k,prix] of sel){
@@ -4152,16 +4195,18 @@ function formLocation(id, preM, preI){
         else if(cm>0) nl.caution={montant:cm, dateVerse:today(), modeVerse:d.cmode||'Espèces', parVerse:operateur()}; }
       if(offert && prix>0){ nl.montant=0; nl.offerte={motif:pmotif, montant:prix, par:operateur()||'', le:today()}; }
       else if(pdisp && prix>0) nl.paiementDiffere={note:pmotif, par:operateur()||'', le:today()};
+      { const pr=phRecord(ph,k); if(pr) nl.photos={depart:pr}; }
       if(w>0) setVerse(nl, w, today(), PF);
       if(part>0 || w<=0) setVerse(nl, w+part, w+part>0?today():null, d.mode);
       db.locations.push(nl);
     }
+    phFin(ph, phGardees(ph,[...sel.keys()].map(item).filter(Boolean)));      // photos des articles retirés de la sélection : supprimées
     const n=sel.size, it0=item([...sel.keys()][0]), wUsed=Math.round((W0-wRest)*100)/100;
     if(wUsed>0) pfMouv(m.id, -wUsed, 'usage', {lib:n>1?`${n} locations (${grp}…)`:`Location ${grp} — ${it0.nom}`, ref:grp});
     if(exces>0) pfMouv(m.id, exces, 'credit', {mode:d.mode, lib:`Trop-perçu sur la location ${grp}`, ref:grp});
     save();
     const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = (offert ? ` · offerte (${pmotif})` : pdisp ? ` · ${eur(totalDu)} à régler plus tard${pmotif?' ('+pmotif+')':''}` : (wUsed>0?` · ${eur(wUsed)} pris sur le portefeuille`:'') + (totalDu-wUsed-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-wUsed-num(d.pay))} à payer` : '') + (exces>0?` · +${eur(exces)} crédités au portefeuille (solde ${eur(soldePF(m.id))})`:'')) + (cautTot>0 ? (disp ? ` · caution dispensée (${dmotif})` : ` · caution ${eur(cautTot)} encaissée`) : '');
-    toast(n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`,false,'location');
+    toast((n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`)+phNote(ph,[...sel.keys()].map(item).filter(Boolean)),false,'location');
 
     finish();
   };
@@ -4171,6 +4216,7 @@ function formLocationEdit(id){
   const m=membre(l.membreId), it=item(l.itemId);
   openModal(`Location ${esc(l.id)}`, `<form id="f">
     <div class="fiche" style="margin-bottom:14px"><div><span>Membre</span>${esc(nomM(m))} (${esc(l.membreId)})</div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div></div>
+    ${l.photos?`<h3 style="margin-top:0">📷 Photos de l'état</h3>${phLoc(l)}`:''}
     <div class="grid3">
       <label>Date de début<input type="date" name="debut" value="${esc(l.debut)}" required></label>
       <label>Retour prévu<input type="date" name="finPrevue" value="${esc(l.finPrevue)}" required></label>
@@ -4324,6 +4370,7 @@ function retourLoc(id){
     <label>État de l'article au retour<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label></div>
     ${it?`<fieldset><legend>🔍 Contrôle de l'article <span class="muted">(repris de la notice)</span></legend><div class="grid2">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
       <p class="muted" style="margin:6px 0 0;font-size:13px">Décochez ce qui manque ou est abîmé. Un défaut apparu pendant la location propose une retenue sur la caution.</p></fieldset>`:''}
+    ${phCadre('retour')}
     ${!l.paye?`<fieldset><legend>⚠️ Cette location n'est pas encore payée (reste ${eur(reste(l))})</legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
     ${cautionEtat(l)==='detenue'?`<fieldset><legend>💶 Caution : ${eur(l.caution.montant)} détenue</legend>
       <div class="grid3"><label>Que faire de la caution ?<select name="cact" id="cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie (dégâts…)</option><option value="garder">La garder pour l'instant</option></select></label>
@@ -4334,13 +4381,18 @@ function retourLoc(id){
     <div class="actions">${cancelBtn}<button class="btn primary">Valider le retour</button></div></form>`);
   if($('#cact')){ const sync=()=>{ const v=$('#cact').value; $('#lret').style.display=v==='retenir'?'':'none'; $('#lmot').style.display=v==='retenir'?'':'none'; $('#lcm').style.display=v==='garder'?'none':''; }; $('#cact').onchange=sync; sync(); }
   const ck0=it?jqChecks(it):[], mot=$('#f [name=cmotif]'), st={manuel:false};
+  const ph=phEtat('retour'), phIts=()=>it?[it]:[]; phBind(ph, phIts, ()=>l);
   if(mot) mot.addEventListener('input',()=>{ st.manuel=true; });
   document.querySelectorAll('#f input[data-k]').forEach(inp=>inp.addEventListener('change',()=>retenueAuto(ck0,k=>!$(`#f input[data-k="${k}"]`).checked,$('#cact'),mot,st)));
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    if(!phPret(ph,phIts())){ phFlash(); return toast("Photos de l'état au retour : prenez-les avec un téléphone, ou cochez « Pas de photo »", true); }
     const r=appliquerRetour(l,{date:d.retour, etat:d.etat, rq:d.rq, encaisser:!!d.paye, mode:d.mode, cact:d.cact, cret:d.cret, cmotif:d.cmotif, cmode:d.cmode,
       cks:Object.fromEntries(ck0.map(c=>[c.k,!!d['ck_'+c.k]]))});
     if(r.err) return toast(r.err,true);
-    const cmsg=r.go(); save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible${cmsg}`,false,'retour'); finish(); };
+    const cmsg=r.go();
+    if(it){ const pr=phRecord(ph,it.id); if(pr){ l.photos=l.photos||{}; l.photos.retour=pr; } }
+    phFin(ph, phGardees(ph,phIts()));
+    save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible${cmsg}`+phNote(ph,phIts()),false,'retour'); finish(); };
 }
 /* Retour groupé : un membre rend plusieurs articles (ou tous) en une seule fois.
    Chaque article garde son état, sa liste de contrôle et sa caution ; la date, le paiement du reste et la remarque sont communs. */
@@ -4366,16 +4418,20 @@ function retourMulti(mid, pre){
     <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<deb?deb:today()}" required></label>
       <label>Remarque commune (ajoutée aux notes)<input name="rq" placeholder="Facultatif"></label></div>
     <div class="rm-list">${ls.map(row).join('')}</div>
+    ${phCadre('retour')}
     ${anyDue?`<fieldset id="rmpay"><legend>⚠️ Reste à payer : <span id="rmreste"></span></legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
     ${anyDet?`<label id="rmcm" style="max-width:320px">Remboursement des cautions : mode<select name="cmode">${opts(MODES)}</select></label>`:''}
     <div class="actions">${cancelBtn}<button class="btn primary" id="rmgo">Valider le retour</button></div></form>`, true);
   const rows=[...document.querySelectorAll('#f .rm-row')], loc=r=>ls.find(l=>l.id===r.dataset.id);
+  const ph=phEtat('retour'), phIts=()=>rows.filter(r=>r.querySelector('[name^=sel_]').checked).map(r=>item(loc(r).itemId)).filter(Boolean);
+  const phDraw=phBind(ph, phIts, k=>ls.find(l=>l.itemId===k));
   const refresh=()=>{
     const sel=rows.filter(r=>r.querySelector('[name^=sel_]').checked);
     rows.forEach(r=>r.classList.toggle('on',sel.includes(r)));
     $('#rmgo').textContent=sel.length?`Valider le retour (${sel.length} article${sel.length>1?'s':''})`:'Valider le retour';
     if($('#rmpay')){ const du=sel.map(loc).filter(l=>!l.paye).reduce((a,l)=>a+reste(l),0); $('#rmpay').style.display=du>0?'':'none'; $('#rmreste').textContent=eur(du); }
     if($('#rmcm')) $('#rmcm').style.display=sel.some(r=>{ const c=r.querySelector('.rm-cact'); return c&&c.value!=='garder'; })?'':'none';
+    phDraw();
   };
   rows.forEach(r=>{
     r.querySelector('[name^=sel_]').addEventListener('change',refresh);
@@ -4390,6 +4446,7 @@ function retourMulti(mid, pre){
   $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     const sel=ls.filter(l=>d['sel_'+l.id]);
     if(!sel.length) return toast('Cochez au moins un article rendu', true);
+    if(!phPret(ph,phIts())){ phFlash(); return toast("Photos de l'état au retour : prenez-les avec un téléphone, ou cochez « Pas de photo »", true); }
     const plans=[];
     for(const l of sel){ const it=item(l.itemId);
       const r=appliquerRetour(l,{date:d.retour, etat:d['etat_'+l.id], rq:d.rq, encaisser:!!d.paye, mode:d.mode, cact:d['cact_'+l.id], cret:d['cret_'+l.id], cmotif:d['cmot_'+l.id], cmode:d.cmode,
@@ -4397,7 +4454,257 @@ function retourMulti(mid, pre){
       if(r.err) return toast(r.err,true);
       plans.push([it?it.nom:l.itemId,r]); }
     const det=plans.map(([n,r])=>n+r.go());
-    save(); toast(`Retour enregistré — ${nomM(m)} rend ${sel.length} article${sel.length>1?'s':''} : ${det.join(' ; ')}`,false,'retour'); finish(); };
+    sel.forEach(l=>{ const pr=item(l.itemId)&&phRecord(ph,l.itemId); if(pr){ l.photos=l.photos||{}; l.photos.retour=pr; } });
+    phFin(ph, phGardees(ph,phIts()));
+    save(); toast(`Retour enregistré — ${nomM(m)} rend ${sel.length} article${sel.length>1?'s':''} : ${det.join(' ; ')}`+phNote(ph,phIts()),false,'retour'); finish(); };
+}
+
+/* ================= Photos de l'état (prises avec un téléphone) =================
+   Au départ et au retour d'une location, on photographie chaque article avec un téléphone : l'appli affiche un QR code,
+   le téléphone ouvre une petite page (servie par serveur.ps1 sur le port des photos, lien valable 30 min) et les photos
+   arrivent en direct ici. Elles sont rangées dans donnees\photos et la location garde leurs noms :
+   l.photos = {depart:{f:[...], le, par} | {non:true, raison, le, par}, retour:{...}}.
+   Sans photo, on le dit explicitement (case « Pas de photo », raison facultative) : c'est noté sur la location et au journal. */
+const phOn = () => db.settings.photosEtat!==false;
+const phMois = () => db.settings.photosMois==null ? 24 : (Number(db.settings.photosMois)||0);   // conservation en mois (0 = toujours)
+const phSrc = f => '/photos/'+f;
+const phEtat = phase => ({phase, f:{}, non:false, raison:'', all:new Set(), tok:new Set()});
+/* Les photos n'appartiennent à la location qu'une fois le formulaire validé : fermé sans valider (Annuler, ✕, Échap,
+   verrouillage, onglet fermé…), toutes ses photos sont supprimées et le lien du téléphone est coupé. */
+let phCourant = null;
+const phGardees = (st,its) => phOn() ? its.flatMap(i=>st.f[i.id]||[]) : [];
+function phFin(st, garder){
+  const g=new Set(garder||[]), del=[...st.all].filter(f=>!g.has(f));
+  st.tok.forEach(t=>fetch('/api/photo-session/'+t+'/fin',{method:'POST'}).catch(()=>{}));
+  if(del.length) fetch('/api/photo-del',{method:'POST',body:del.join('\n')}).catch(()=>{});
+  st.all.clear(); st.tok.clear(); if(phCourant===st) phCourant=null;
+}
+function phAbandon(){ if(phCourant) phFin(phCourant,[]); }
+addEventListener('pagehide',()=>{ const st=phCourant; if(!st || !navigator.sendBeacon) return;
+  st.tok.forEach(t=>navigator.sendBeacon('/api/photo-session/'+t+'/fin',''));
+  if(st.all.size) navigator.sendBeacon('/api/photo-del',[...st.all].join('\n'));
+  st.all.clear(); st.tok.clear(); phCourant=null; });
+const phNb = (st,k) => (st.f[k]||[]).length;
+const phManque = (st,its) => its.filter(i=>!phNb(st,i.id));
+const phPret = (st,its) => !phOn() || !its.length || st.non || !phManque(st,its).length;
+// ce qui est enregistré sur la location pour un article
+function phRecord(st,k){
+  if(!phOn()) return null;
+  return phNb(st,k) ? {f:[...st.f[k]], le:today(), par:operateur()||''} : {non:true, raison:(st.raison||'').trim(), le:today(), par:operateur()||''};
+}
+// texte ajouté au message (et donc au journal des actions) quand des articles partent ou reviennent sans photo
+function phNote(st,its){
+  if(!phOn()||!its.length) return '';
+  const mq=phManque(st,its), n=its.length-mq.length, ph=st.phase==='retour'?'au retour':'au départ';
+  if(!mq.length) return ` · 📷 ${its.reduce((a,i)=>a+phNb(st,i.id),0)} photo(s) ${ph}`;
+  return ` · sans photo ${ph}${n?` pour ${mq.map(i=>i.nom).join(', ')}`:''}${st.raison.trim()?` (${st.raison.trim()})`:''}`;
+}
+// photos de référence d'un article : celles du départ de la location, sinon celles du dernier retour
+function phRef(itemId, loc){
+  if(loc && loc.photos && loc.photos.depart && (loc.photos.depart.f||[]).length) return {f:loc.photos.depart.f, lab:`Au départ, le ${fd(loc.debut)}`};
+  const prev=db.locations.filter(x=>x.itemId===itemId && (!loc||x.id!==loc.id) && x.retour && x.photos && x.photos.retour && (x.photos.retour.f||[]).length)
+    .sort((a,b)=>String(b.retour).localeCompare(String(a.retour)))[0];
+  return prev ? {f:prev.photos.retour.f, lab:`Dernier retour, le ${fd(prev.retour)}`} : null;
+}
+const phThumbs = (fs,del) => fs.map(f=>`<span class="ph-th"><img src="${esc(phSrc(f))}" alt="" loading="lazy" data-zoom="${esc(f)}">${del?`<button type="button" class="ph-x" data-del="${esc(f)}" title="Retirer cette photo">✕</button>`:''}</span>`).join('');
+
+/* Cadre « 📷 Photos de l'état » dans les formulaires de location et de retour.
+   items() donne les articles concernés ; locOf(id) la location (au retour) pour retrouver les photos de référence. */
+function phCadre(phase){
+  return phOn() ? `<fieldset class="payfs phfs" id="phfs"><legend>📷 Photos de l'état ${phase==='retour'?'au retour':'au départ'}<span class="ph-lg"></span></legend><div id="phbody"></div></fieldset>` : '';
+}
+function phBind(st, items, locOf, onChange){
+  const box=$('#phbody'); if(!box) return ()=>{};
+  phCourant=st;
+  const draw=()=>{
+    if(!$('#phbody')) return;
+    const its=items(), mq=phManque(st,its), rt=st.phase==='retour';
+    const raisons=[...new Set(db.locations.flatMap(l=>['depart','retour'].map(p=>l.photos&&l.photos[p]&&l.photos[p].raison)).filter(Boolean))].slice(-20);
+    $('#phfs .ph-lg').textContent = !its.length ? '' : !mq.length ? ' · ✓ complètes' : st.non ? ' · sans photo' : ` · ${mq.length} article${mq.length>1?'s':''} sans photo`;
+    $('#phfs').classList.toggle('ph-ok', !!its.length && (!mq.length || st.non));
+    box.innerHTML = !its.length ? `<p class="muted" style="margin:0">Choisissez d'abord ${rt?'les articles rendus':'les jeux et consoles'}.</p>` : `
+      <div class="ph-bar">${SERVER?`<button type="button" class="btn primary" data-ph="go">📱 Prendre les photos avec un téléphone</button>`:`<span class="muted">📵 Photos indisponibles : l'appli n'a pas été lancée par <b>Demarrer-Club-JV.bat</b>.</span>`}
+        <label class="chk ph-non"><input type="checkbox" data-ph="non" ${st.non?'checked':''}> 🚫 Pas de photo${its.length-mq.length&&mq.length?' pour les autres articles':''}</label></div>
+      ${st.non?`<label class="ph-raison">Raison <span class="muted">(facultatif, notée sur la location et au journal)</span><input data-ph="raison" value="${esc(st.raison)}" maxlength="160" list="phraisons" placeholder="Ex. téléphone déchargé, membre pressé…"><datalist id="phraisons">${raisons.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></label>`:''}
+      <div class="ph-items">${its.map(i=>{ const l=locOf&&locOf(i.id), ref=phRef(i.id,l), cur=st.f[i.id]||[];
+        return `<div class="ph-it"><div class="ph-n">${icon(i.type)} <b>${esc(i.nom)}</b> <span class="muted">${esc(i.id)}</span>
+            <span class="ph-c ${cur.length?'ok':''}">${cur.length?`✓ ${cur.length} photo${cur.length>1?'s':''}`:st.non?'sans photo':'aucune photo'}</span>
+            ${ref&&cur.length?`<button type="button" class="btn sm" data-cmp="${esc(i.id)}">🔍 Comparer</button>`:''}</div>
+          ${ref?`<div class="ph-row"><span class="ph-lab">${esc(ref.lab)}</span><div class="ph-ths">${phThumbs(ref.f)}</div></div>`:''}
+          ${cur.length?`<div class="ph-row"><span class="ph-lab">${rt?'Au retour':'Au départ'}</span><div class="ph-ths">${phThumbs(cur,true)}</div></div>`:''}</div>`; }).join('')}</div>`;
+  };
+  const changed=()=>{ draw(); if(onChange) onChange(); };
+  box.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.closest('[data-ph=go]')) return phTelephone(st, items(), changed);
+    if(t.dataset.del){ phRetirer(st,t.dataset.del); return changed(); }
+    if(t.dataset.zoom) return phZoom([{titre:'', f:[t.dataset.zoom]}]);
+    if(t.dataset.cmp){ const k=t.dataset.cmp, it=item(k), ref=phRef(k,locOf&&locOf(k));
+      return phZoom([{titre:ref.lab, f:ref.f},{titre:st.phase==='retour'?'Au retour':'Au départ', f:st.f[k]||[]}], `${icon(it.type)} ${esc(it.nom)}`); }
+  });
+  box.addEventListener('change',e=>{ if(e.target.dataset.ph==='non'){ st.non=e.target.checked; changed(); if(st.non) setTimeout(()=>{ const r=$('#phbody [data-ph=raison]'); if(r) r.focus(); },20); } });
+  box.addEventListener('input',e=>{ if(e.target.dataset.ph==='raison'){ st.raison=e.target.value; if(onChange) onChange(); } });
+  draw(); return draw;
+}
+function phRetirer(st,f){
+  for(const k in st.f) st.f[k]=st.f[k].filter(x=>x!==f);
+  st.all.delete(f);
+  fetch('/api/photo-del',{method:'POST',body:f}).catch(()=>{});
+}
+// le formulaire n'est pas validé : le formulaire signale le cadre des photos
+function phFlash(){ const f=$('#phfs'); if(!f) return; f.scrollIntoView({block:'nearest',behavior:'smooth'}); f.classList.remove('vf-flash'); void f.offsetWidth; f.classList.add('vf-flash'); }
+
+/* Fenêtre du QR code : le téléphone scanne, les photos arrivent ici en direct (interrogation toutes les 1,5 s) */
+async function phTelephone(st, its, changed){
+  if(!its.length) return;
+  let s;
+  try{ const r=await fetch('/api/photo-session',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
+      body:JSON.stringify({phase:st.phase, club:db.settings.nomAsso, items:its.map(i=>({k:i.id, nom:i.nom, plat:i.plateforme||'', type:i.type, n:phNb(st,i.id)}))})});
+    if(!r.ok) throw new Error('HTTP '+r.status); s=await r.json(); }
+  catch(e){ return alertBox({titre:'📵 Photos indisponibles', html:dlgP("Le serveur du club ne répond pas, ou c'est une ancienne version.\nFermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat.")}); }
+  if(!s.lan) return alertBox({titre:'📱 Autoriser les téléphones (une seule fois)', html:dlgP("Les téléphones ne sont pas encore autorisés à envoyer des photos à ce PC.\n\n1. Dans le dossier de l'appli, double-cliquez sur Autoriser-Photos-Telephone.bat et acceptez la demande de Windows (droits administrateur).\n2. Fermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat.\n\nEn attendant, cochez « Pas de photo » pour continuer.")});
+  if(!s.ips.length) return alertBox({titre:'📶 PC hors réseau', html:dlgP("Ce PC n'est connecté à aucun réseau. Connectez-le au partage de connexion d'un téléphone (ou au Wi-Fi), puis réessayez.")});
+  st.tok.add(s.token);
+  let ip=s.ips[0];
+  const url=()=>`http://${ip}:${s.port}/p/${s.token}`, vu=new Set();
+  openSub('📱 Photos avec un téléphone', `<div class="ph-qrw"><div class="ph-qr" id="phqr">${qrSvg(url())}</div><div>
+      <ol class="ph-steps"><li>Le téléphone doit être sur <b>le même réseau</b> que ce PC (le partage de connexion du club).</li>
+        <li>Scannez le QR code avec l'<b>appareil photo</b> du téléphone et ouvrez le lien.</li>
+        <li>Photographiez chaque article : les photos s'affichent ici.</li></ol>
+      <p class="muted" style="margin:6px 0">Ou tapez l'adresse :<br><b class="ph-url" id="phurl">${esc(url())}</b></p>
+      ${s.ips.length>1?`<label style="max-width:260px">Le QR code ne marche pas ? Autre adresse du PC<select id="phip">${opts(s.ips.map(x=>[x,x]),ip)}</select></label>`:''}
+      <p class="ph-st" id="phst">⏳ En attente du téléphone…</p></div></div>
+    <div class="ph-live" id="phlive"></div>
+    <div class="actions"><button type="button" class="btn primary" data-sub-cancel>✓ Terminé</button></div>`);
+  const w=subCtx.w;
+  if($('#phip')) $('#phip').onchange=e=>{ ip=e.target.value; $('#phqr').innerHTML=qrSvg(url()); $('#phurl').textContent=url(); };
+  const live=()=>{ const el=w.querySelector('.ph-live'); if(!el) return;
+    el.innerHTML=its.map(i=>`<div class="ph-row"><span class="ph-lab">${icon(i.type)} ${esc(i.nom)}</span><div class="ph-ths">${phNb(st,i.id)?phThumbs(st.f[i.id]):'<span class="muted">aucune photo</span>'}</div></div>`).join(''); };
+  live();
+  const tick=async()=>{
+    if(!document.contains(w) || w.classList.contains('out')) return clearInterval(T);
+    try{ const r=await fetch('/api/photo-session/'+s.token,{cache:'no-store'});
+      if(r.status===404){ clearInterval(T); if(!st.tok.has(s.token)) return; const e=w.querySelector('.ph-st'); if(e) e.textContent='⌛ Lien expiré : fermez et rouvrez cette fenêtre.'; return; }
+      const j=await r.json(), now=new Set(j.files.map(x=>x.f)); let ch=false;
+      j.files.forEach(x=>{ if(!vu.has(x.f)){ vu.add(x.f); st.all.add(x.f); (st.f[x.k]=st.f[x.k]||[]).push(x.f); ch=true; } });
+      vu.forEach(f=>{ if(!now.has(f)){ vu.delete(f); for(const k in st.f) st.f[k]=st.f[k].filter(x=>x!==f); ch=true; } });   // retirée depuis le téléphone
+      const n=j.files.length, e=w.querySelector('.ph-st');
+      if(e) e.innerHTML = n ? `✅ <b>${n} photo${n>1?'s':''}</b> reçue${n>1?'s':''}` : j.seen ? '📱 Téléphone connecté : prenez les photos' : '⏳ En attente du téléphone…';
+      if(ch){ if(!phManque(st,its).length) st.non=false; live(); changed(); }
+    }catch(_){}
+  };
+  const T=setInterval(tick,1500);
+  w.addEventListener('click',e=>{ if(e.target.dataset.zoom) phZoom([{titre:'',f:[e.target.dataset.zoom]}]); });
+}
+
+/* Agrandissement d'une photo, ou comparaison côte à côte (colonnes : avant / après) */
+function phZoom(cols, titre){
+  const o=document.createElement('div'); o.className='ph-zoom'; o.tabIndex=-1;
+  o.innerHTML=`<div class="ph-zh">${titre?`<b>${titre}</b>`:''}<button type="button" class="x" title="Fermer">×</button></div>
+    <div class="ph-zc" style="--n:${cols.length}">${cols.map(c=>`<div>${c.titre?`<h4>${esc(c.titre)}</h4>`:''}${c.f.length?c.f.map(f=>`<img src="${esc(phSrc(f))}" alt="">`).join(''):'<p class="muted">Aucune photo</p>'}</div>`).join('')}</div>`;
+  const close=()=>{ o.remove(); document.removeEventListener('keydown',k,true); };
+  const k=e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); close(); } };
+  document.addEventListener('keydown',k,true);
+  o.addEventListener('click',e=>{ if(e.target===o||e.target.closest('.x')||e.target.tagName==='IMG'&&cols.length===1) close(); });
+  document.body.appendChild(o); o.focus();
+}
+
+/* Photos d'une location, en lecture (fiche de l'article, fenêtre de la location) */
+function phLoc(l){
+  const p=l.photos||{}, cell=(x,ph)=> !x ? `<span class="muted">${ph==='retour'&&!l.retour?'en cours':'—'}</span>`
+    : x.non ? `<span class="ph-no">🚫 Sans photo${x.raison?` : ${esc(x.raison)}`:''}</span>`
+    : x.purge ? `<span class="muted">Photos supprimées (conservation)</span>` : `<div class="ph-ths">${phThumbs(x.f)}</div>`;
+  const ok=x=>x&&(x.f||[]).length;
+  return `<div class="ph-loc"><div class="ph-row"><span class="ph-lab">Départ · ${fd(l.debut)}</span>${cell(p.depart,'depart')}</div>
+    <div class="ph-row"><span class="ph-lab">Retour${l.retour?' · '+fd(l.retour):''}</span>${cell(p.retour,'retour')}</div>
+    ${ok(p.depart)&&ok(p.retour)?`<button type="button" class="btn sm" data-lcmp="${esc(l.id)}">🔍 Comparer départ / retour</button>`:''}</div>`;
+}
+function phHistItem(id){
+  const ls=db.locations.filter(l=>l.itemId===id && l.photos).sort((a,b)=>b.debut.localeCompare(a.debut));
+  if(!ls.length) return '';
+  return `<h3>📷 Photos de l'état (${ls.length} location${ls.length>1?'s':''})</h3><div class="ph-hist">${ls.map(l=>`<div class="ph-h1"><div class="ph-hh"><b>${esc(l.id)}</b> · ${esc(nomM(membre(l.membreId)))}</div>${phLoc(l)}</div>`).join('')}</div>`;
+}
+// clics sur les vignettes en lecture (délégué : fonctionne dans n'importe quelle fenêtre)
+document.addEventListener('click',e=>{
+  const t=e.target; if(!t.closest || !t.closest('.ph-loc')) return;
+  if(t.dataset.zoom) return phZoom([{titre:'',f:[t.dataset.zoom]}]);
+  if(t.dataset.lcmp){ const l=db.locations.find(x=>x.id===t.dataset.lcmp), it=item(l.itemId);
+    phZoom([{titre:`Au départ, le ${fd(l.debut)}`, f:l.photos.depart.f},{titre:`Au retour, le ${fd(l.retour)}`, f:l.photos.retour.f}], it?`${icon(it.type)} ${esc(it.nom)} · ${esc(l.id)}`:esc(l.id)); }
+});
+
+/* Ménage (une fois par jour, au démarrage) : photos au-delà de la durée de conservation (on garde toujours
+   les dernières photos de chaque article, qui servent de référence), puis fichiers qui ne sont liés à aucune location. */
+async function phMenage(){
+  if(mode!=='serveur' || !dbReady || ENC.ask || !db || !db.locations.length) return;
+  const jour=today(), cle=KEY+'_phmenage'; try{ if(localStorage.getItem(cle)===jour) return; }catch(_){}
+  const mois=phMois(), avec=db.locations.filter(l=>l.photos);
+  let ch=0;
+  if(mois>0){
+    const lim=addDays(jour,-Math.round(mois*30.44)), dern={};
+    avec.forEach(l=>['depart','retour'].forEach(p=>{ const x=l.photos[p]; if(x&&(x.f||[]).length){ const d=p==='retour'?l.retour:l.debut; if(!dern[l.itemId]||d>dern[l.itemId].d) dern[l.itemId]={d,l}; } }));
+    avec.forEach(l=>{ if(!l.retour || l.retour>=lim || (dern[l.itemId]&&dern[l.itemId].l===l)) return;
+      ['depart','retour'].forEach(p=>{ const x=l.photos[p]; if(x&&(x.f||[]).length){ l.photos[p]={purge:today(), n:x.f.length, le:x.le, par:x.par}; ch++; } }); });
+  }
+  if(ch) save();
+  const garder=[...new Set(avec.flatMap(l=>['depart','retour'].flatMap(p=>(l.photos[p]&&l.photos[p].f)||[])))];
+  try{ const r=await fetch('/api/photo-gc',{method:'POST',headers:{'X-Keep-Count':String(garder.length)},body:garder.join('\n')}); if(r.ok) localStorage.setItem(cle,jour); }catch(_){}
+}
+async function phTester(){
+  let s; try{ const r=await fetch('/api/photo-status',{cache:'no-store'}); if(!r.ok) throw 0; s=await r.json(); }
+  catch(e){ return alertBox({titre:'📷 Photos par téléphone', html:dlgP(SERVER?"Le serveur ne connaît pas encore les photos : fermez sa fenêtre et relancez Demarrer-Club-JV.bat.":"L'appli a été ouverte directement (mode local) : lancez Demarrer-Club-JV.bat.")}); }
+  alertBox({titre:'📷 Photos par téléphone', html:dlgP(!s.lan ? "⚠️ Les téléphones ne sont pas encore autorisés.\nDouble-cliquez une fois sur Autoriser-Photos-Telephone.bat (droits administrateur), puis relancez Demarrer-Club-JV.bat."
+    : !s.ips.length ? "✅ Autorisé, mais ce PC n'est connecté à aucun réseau en ce moment."
+    : `✅ Prêt. Les téléphones connectés au même réseau que ce PC peuvent envoyer leurs photos.\nAdresse du PC : ${s.ips.join(' ou ')} (port ${s.port})`)});
+}
+
+/* QR code (versions 1 à 6, correction M, mode octet), dessiné en SVG sans internet */
+function qrSvg(text){
+  const data=[...new TextEncoder().encode(text)], EC=[0,10,16,26,18,24,16], NB=[0,1,1,1,2,2,4], TOT=[0,26,44,70,100,134,172];
+  let v=1; while(v<=6 && TOT[v]-EC[v]*NB[v] < data.length+2) v++;
+  if(v>6) return '';
+  const size=v*4+17, dc=TOT[v]-EC[v]*NB[v], bits=[], put=(x,n)=>{ for(let i=n-1;i>=0;i--) bits.push((x>>>i)&1); };
+  put(4,4); put(data.length,8); data.forEach(b=>put(b,8)); put(0,Math.min(4,dc*8-bits.length)); while(bits.length%8) bits.push(0);
+  const cw=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=b<<1|bits[i+j]; cw.push(b); }
+  for(let p=0xEC; cw.length<dc; p^=0xEC^0x11) cw.push(p);
+  const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; };
+  const deg=EC[v], dv=new Array(deg).fill(0); dv[deg-1]=1; let root=1;
+  for(let i=0;i<deg;i++){ for(let j=0;j<deg;j++){ dv[j]=mul(dv[j],root); if(j+1<deg) dv[j]^=dv[j+1]; } root=mul(root,2); }
+  const rem=blk=>{ const r=new Array(deg).fill(0); blk.forEach(b=>{ const f=b^r.shift(); r.push(0); dv.forEach((c,i)=>r[i]^=mul(c,f)); }); return r; };
+  const nb=NB[v], bl=dc/nb, blocks=[], ecs=[];
+  for(let i=0;i<nb;i++){ const b=cw.slice(i*bl,(i+1)*bl); blocks.push(b); ecs.push(rem(b)); }
+  const fin=[]; for(let i=0;i<bl;i++) blocks.forEach(b=>fin.push(b[i])); for(let i=0;i<deg;i++) ecs.forEach(e=>fin.push(e[i]));
+  const M=[...Array(size)].map(()=>new Array(size).fill(false)), F=[...Array(size)].map(()=>new Array(size).fill(false));
+  const set=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+  for(let i=0;i<size;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), x=cx+dx, y=cy+dy; if(x>=0&&x<size&&y>=0&&y<size) set(x,y,d!==2&&d!==4); } };
+  finder(3,3); finder(size-4,3); finder(3,size-4);
+  if(v>1){ const a=4*v+10; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(a+dx,a+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); }
+  const fmt=mask=>{ let r=mask; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=((mask<<10)|r)^0x5412, g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8)); for(let i=9;i<15;i++) set(14-i,8,g(i));
+    for(let i=0;i<8;i++) set(size-1-i,8,g(i)); for(let i=8;i<15;i++) set(8,size-15+i,g(i)); set(8,size-8,true); };
+  fmt(0);
+  let k=0;
+  for(let right=size-1;right>=1;right-=2){ if(right===6) right=5;
+    for(let vert=0;vert<size;vert++) for(let j=0;j<2;j++){ const x=right-j, y=((right+1)&2)===0?size-1-vert:vert;
+      if(!F[y][x] && k<fin.length*8){ M[y][x]=((fin[k>>>3]>>>(7-(k&7)))&1)===1; k++; } } }
+  const MK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,
+    (x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&MK[m](x,y)) M[y][x]=!M[y][x]; };
+  const pen=()=>{ let p=0;
+    const line=g=>{ let run=0, prev=null;
+      for(let i=0;i<size;i++){ const c=g(i); if(c===prev) run++; else { if(run>=5) p+=run-2; run=1; prev=c; } } if(run>=5) p+=run-2;
+      for(let i=0;i+6<size;i++) if(g(i)&&!g(i+1)&&g(i+2)&&g(i+3)&&g(i+4)&&!g(i+5)&&g(i+6)){
+        if([1,2,3,4].every(d=>i-d<0||!g(i-d)) || [7,8,9,10].every(d=>i+d>=size||!g(i+d))) p+=40; } };
+    for(let y=0;y<size;y++) line(x=>M[y][x]); for(let x=0;x<size;x++) line(y=>M[y][x]);
+    for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+    let dk=0; M.forEach(r=>r.forEach(c=>{ if(c) dk++; })); p+=Math.max(0,Math.ceil(Math.abs(dk*20-size*size*10)/(size*size))-1)*10;
+    return p; };
+  let best=0, bp=Infinity;
+  for(let m=0;m<8;m++){ apply(m); fmt(m); const p=pen(); if(p<bp){ bp=p; best=m; } apply(m); }
+  apply(best); fmt(best);
+  let d=''; for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(M[y][x]) d+=`M${x+4},${y+4}h1v1h-1z`;
+  const S=size+8;
+  return `<svg viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="${S}" height="${S}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 
 /* ================= Ventes ================= */
@@ -6400,6 +6707,9 @@ function vParams(){
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="caisseAuto" ${S.caisseAuto!==false?'checked':''}> Ouvrir la <b>caisse automatiquement</b> au début de la permanence (fond repris de la dernière fermeture)</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
+    <label class="chk"><input type="checkbox" name="photosEtat" ${S.photosEtat!==false?'checked':''}> Demander des <b>photos de l'état</b> au départ et au retour des locations (prises avec un téléphone ; « Pas de photo » reste possible, noté sur la location)</label>
+    <div class="actions-left" style="align-items:flex-end;margin:4px 0 10px 26px"><label style="max-width:300px;margin:0">Conserver les photos<select name="photosMois">${opts([[6,'6 mois après le retour'],[12,'1 an après le retour'],[24,'2 ans après le retour'],[0,'Toujours']],phMois())}</select></label>
+      <button type="button" class="btn" onclick="phTester()">📱 Vérifier l'accès des téléphones</button></div>
     <label class="chk"><input type="checkbox" name="jaquette3d" ${S.jaquette3d!==false?'checked':''}> Afficher la <b>jaquette 3D</b> sur la fiche des jeux (décoché : la fiche n'affiche que la notice, plus léger pour un PC modeste)</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
@@ -6443,7 +6753,7 @@ document.addEventListener('submit', e=>{
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
     tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), cautionConsole:num(d.cautionConsole), cautionJeu:num(d.cautionJeu), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
-    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto, jaquette3d:!!d.jaquette3d,
+    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto, jaquette3d:!!d.jaquette3d, photosEtat:!!d.photosEtat, photosMois:Math.max(0,parseInt(d.photosMois,10)||0),
     refSep:d.refSep==='-'?'-':' ', refPad:Math.min(4,Math.max(1,parseInt(d.refPad,10)||1))});
   save(); toast('Réglages enregistrés'); render();
 });
@@ -6627,7 +6937,7 @@ async function resetPin(id){
 function setVerrou(v){ if(estVerrouille()) return lockMsg(); db.settings.verrouMinutes=Math.max(0,Math.min(240,parseInt(v,10)||0)); save(); toast('Délai de verrouillage enregistré'); render(); }
 function verrouiller(auto){
   setOperateur('');
-  if(!$('#modal').classList.contains('hidden')){ currentFiche=null; $('#modal').classList.add('hidden'); }
+  if(!$('#modal').classList.contains('hidden')){ currentFiche=null; phAbandon(); $('#modal').classList.add('hidden'); }
   render(); toast(auto?'🔒 Session verrouillée après inactivité':'🔒 Session verrouillée');
 }
 let lastAct = Date.now();

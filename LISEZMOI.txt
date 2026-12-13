@@ -8,6 +8,9 @@ CONTENU DU DOSSIER
   index.html            → l'application
   donnees\base.json     → LA BASE DE DONNÉES (créée automatiquement)
   donnees\sauvegardes\  → copies automatiques quotidiennes (60 derniers jours)
+  donnees\photos\       → photos de l'état des jeux et consoles (prises au départ et au retour)
+  photo.html            → page qui s'ouvre sur le téléphone pour prendre les photos
+  Autoriser-Photos-Telephone.bat → à lancer UNE FOIS pour autoriser les téléphones (voir PHOTOS DE L'ÉTAT)
 
 DÉMARRER
 --------
@@ -245,6 +248,40 @@ PAGE LE BUREAU (ludique)
 - Mini-jeu "La course du bureau" : Espace / fleche haut / clic pour sauter. Le record du club est enregistre
   avec le profil connecte qui l'a fait (ou "un visiteur"), le personnage et la date.
 - Les personnages de la page se desactivent dans Parametres > Animations (Compagnons dans le menu).
+
+PHOTOS DE L'ÉTAT (AU DÉPART ET AU RETOUR)
+- But : garder des photos de chaque jeu / console à chaque location, pour comparer son état d'une location
+  à l'autre et voir si un membre l'a abîmé.
+- Mise en place, UNE SEULE FOIS sur le PC du club :
+  1. Double-cliquez sur « Autoriser-Photos-Telephone.bat » et acceptez la demande de Windows (administrateur).
+     Il autorise le port 8766, seulement pour les appareils du réseau local (partage de connexion, Wi-Fi).
+  2. Fermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat : elle affiche « Photos (telephone) : actif ».
+  Vérification : Paramètres > Réglages > « Vérifier l'accès des téléphones ».
+  Pour annuler : ouvrir une invite de commandes dans le dossier et taper  Autoriser-Photos-Telephone.bat retirer
+- Le téléphone qui prend les photos doit être sur LE MÊME RÉSEAU que le PC : si le PC utilise le partage de
+  connexion d'un membre, soit c'est ce téléphone-là qui prend les photos, soit l'autre téléphone se connecte
+  aussi à ce partage de connexion.
+- Nouvelle location, retour (simple ou groupé) : cadre « 📷 Photos de l'état ».
+  « 📱 Prendre les photos avec un téléphone » affiche un QR code : on le scanne avec l'appareil photo du téléphone,
+  une page s'ouvre avec un bouton « Prendre une photo » par article (ou 🖼️ pour choisir dans la galerie).
+  Les photos (réduites automatiquement) apparaissent en direct sur le PC. ✕ pour en retirer une.
+  Si le QR code ne passe pas, l'adresse est affichée en clair pour la taper dans le navigateur du téléphone.
+  Le lien n'est valable que 30 minutes et ne donne accès à rien d'autre que l'envoi des photos.
+- Pas de photo ? Cochez « 🚫 Pas de photo » (raison facultative). C'est obligatoire pour valider sans photo :
+  l'absence de photo est notée sur la location et dans le journal des actions (« sans photo au départ (raison) »).
+- Comparaison : au retour, le cadre montre les photos du départ (ou, à défaut, celles du dernier retour) à côté
+  des nouvelles ; « 🔍 Comparer » les affiche en grand, côte à côte. Clic sur une vignette = agrandir.
+- Historique : fiche du jeu / de la console, rubrique « 📷 Photos de l'état » (toutes les locations, avec
+  « Sans photo : raison » le cas échéant), et fenêtre de chaque location (✎).
+- Conservation (Paramètres > Réglages) : 6 mois, 1 an, 2 ans (par défaut) après le retour, ou toujours.
+  Les dernières photos de chaque article sont toujours gardées (elles servent de référence).
+- Les photos ne sont gardées que si la location (ou le retour) est VALIDÉE. Formulaire annulé (Annuler, ✕, Échap,
+  verrouillage, onglet fermé) : ses photos sont supprimées du dossier tout de suite et le lien du téléphone ne
+  marche plus. Photos d.un article retiré de la sélection avant de valider : supprimées aussi.
+  (Filet de sécurité : une photo restée sans location est effacée au bout de 2 jours.)
+- Les photos restent sur le PC du club (donnees\photos), ne sont jamais envoyées sur internet ni sur GitHub.
+  Elles ne sont pas chiffrées : évitez d'y faire figurer des personnes.
+- Désactivation : Paramètres > Réglages, décocher « Demander des photos de l'état ».
 
 STAND DU CLUB
 - 5 minutes avant la permanence (jour et heures definis dans Parametres), le vendeur arrive en marchant dans
