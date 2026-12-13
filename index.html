@@ -2452,7 +2452,7 @@ async function ideeRetirer(id){
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
+const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',sT:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   if(ENC.ask) return;
@@ -2531,7 +2531,7 @@ function vDash(){
         <button class="act-tile primary" onclick="formLocation()"><span class="act-ic">🔁</span><span class="act-tx"><b>Nouvelle location</b><small>Un ou plusieurs jeux / consoles</small></span></button>
         <button class="act-tile" onclick="formPicker('retour')">${retards.length?`<span class="act-badge red">${retards.length} en retard</span>`:''}<span class="act-ic">↩️</span><span class="act-tx"><b>Retour d'un article</b><small>${actives.length} location(s) en cours</small></span></button>
         <button class="act-tile" onclick="formPicker('paiement')">${impayes.length?`<span class="act-badge orange">${eur(sumImp)}</span>`:''}<span class="act-ic">💶</span><span class="act-tx"><b>Encaisser</b><small>${impayes.length} location(s) à payer</small></span></button>
-        <button class="act-tile" onclick="formVente()"><span class="act-ic">🏷️</span><span class="act-tx"><b>Vendre un jeu</b><small>${nVente} jeu(x) en vente</small></span></button>
+        <button class="act-tile" onclick="formVente()"><span class="act-ic">🏷️</span><span class="act-tx"><b>Vendre un article</b><small>${nVente} article(s) en vente</small></span></button>
         <button class="act-tile" onclick="formCredit()"><span class="act-ic">👛</span><span class="act-tx"><b>Créditer un portefeuille</b><small>${pfMembres().length?`${pfMembres().length} membre(s) · ${eur(pfTotal())} en réserve`:'Avance d\'un membre'}</small></span></button>
         <button class="act-tile" onclick="formRembourser()"><span class="act-ic">💸</span><span class="act-tx"><b>Rembourser un portefeuille</b><small>${pfMembres().length?`Rendre le solde d'un membre`:'Aucun solde à rendre'}</small></span></button>
         ${tileCaisse()}
@@ -2561,7 +2561,7 @@ function vDash(){
     <section class="dsec c-fin"><h2 class="dsec-t"><i>💰</i> Recettes de la saison</h2><div class="stats">
       ${stat('Encaissé au total', eur(encCotis+encLoc+encV+recoS), `cotis. ${eur(encCotis)} · loc. ${eur(encLoc)} · ventes ${eur(encV)}${recoS?` · autres ${eur(recoS)}`:''}`)}
       ${stat('Dépenses', eur(depS), `résultat ${eur(encCotis+encLoc+encV+recoS-depS)} · <a onclick="go('compta')">comptabilité</a>`, depS>0?'orange':'')}
-      ${stat('Ventes de jeux', ventesS.length, `${eur(encV)} cette saison`)}
+      ${stat('Ventes', ventesS.length, `${eur(encV)} cette saison`)}
     </div></section>
   </div>
   <section class="dsec c-watch"><h2 class="dsec-t"><i>🔔</i> À surveiller</h2>
@@ -2741,7 +2741,7 @@ function ficheMembre(id){
     </div>
     <div class="cot-head"><h3>Cotisations</h3><button class="btn green sm" onclick="formCotisation('${esc(id)}',true)">💶 Payer une cotisation</button></div>
     ${cot.length?`<table><thead><tr><th>Type</th><th>Saison</th><th>Payée le</th><th>Montant</th><th>Mode</th><th></th></tr></thead><tbody>${cot.map(c=>`<tr><td>${c.type==='asso'?badge('Association','violet'):badge('Club JV','blue')}</td><td>${esc(c.saison)}</td><td>${fd(c.date)}</td><td>${eur(c.montant)}${c.dispense&&num(c.dispense.montant)>0?` <span class="muted">(au lieu de ${eur(c.dispense.montant)})</span>`:''}</td><td>${c.dispense?`<span class="badge grey" title="${esc(dispCotisTxt(c))}">🤝 Dispensée</span> <span class="muted">${esc(c.dispense.motif||'')}</span>`:esc(c.mode||'')}${num(c.pf)>0&&c.mode!==PF?' <span class="muted">+ portefeuille '+eur(c.pf)+'</span>':''}</td><td class="act"><button class="btn sm ghost" title="Supprimer" onclick="supprCotis('${esc(id)}',${m.cotisations.indexOf(c)})">🗑</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune cotisation enregistrée.</p>'}
-    <h3>Achats de jeux (${achats.length})</h3>
+    <h3>Achats au club (${achats.length})</h3>
     ${tableVentes(achats,'Aucun achat.',{total:true})}
     <h3>Historique des locations (${locs.length})</h3>
     ${tableLocs(locs,'Aucune location.',true)}
@@ -3012,18 +3012,14 @@ function listCatalogue(){
     const st = i.vendu ? badge('Vendu','violet') : i.archive ? badge('Retiré','grey') : i.aVendre ? badge('À vendre · '+eur(prixVente(i)),'violet') : !l ? badge('Disponible','green') :
       `${badge(statutLoc(l)==='retard'?'Loué · EN RETARD':'Loué', statutLoc(l)==='retard'?'red':'orange')}<br><span class="muted">${esc(nomM(membre(l.membreId)))} · retour ${fd(l.finPrevue)}</span>`;
     return `<tr><td class="muted">${esc(i.id)}</td><td><a onclick="ficheItem('${esc(i.id)}')">${icon(i.type)} <b>${esc(i.nom)}</b></a></td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td>${st}</td>
-    <td class="act">${louable(i)?`<button class="btn sm primary" onclick="formLocation(null,null,'${esc(i.id)}')">Louer</button>`:''}${vendable(i)?`<button class="btn sm primary" onclick="formVente(null,null,'${esc(i.id)}')">Vendre</button><button class="btn sm" onclick="toggleVente('${esc(i.id)}',false)">↩ Location</button>`:''}${i.type==='jeu'&&!i.archive&&!l&&!i.aVendre?`<button class="btn sm" onclick="toggleVente('${esc(i.id)}',true)">🏷️ Mettre en vente</button>`:''}${l?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button>`:''}<button class="btn sm" onclick="ficheItem('${esc(i.id)}')">Fiche</button></td></tr>`;}).join('')}</tbody></table>`;
+    <td class="act">${louable(i)?`<button class="btn sm primary" onclick="formLocation(null,null,'${esc(i.id)}')">Louer</button>`:''}${vendable(i)?`<button class="btn sm primary" onclick="formVente(null,null,'${esc(i.id)}')">Vendre</button><button class="btn sm" onclick="toggleVente('${esc(i.id)}',false)">↩ Location</button>`:''}${l?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button>`:''}<button class="btn sm" onclick="ficheItem('${esc(i.id)}')">Fiche</button></td></tr>`;}).join('')}</tbody></table>`;
 }
 
 function formItem(id, type, dest0, apresAjout){   // apresAjout(article) : appelé une fois le nouvel article enregistré
   const it = id ? item(id) : null; type = it ? it.type : (type||'jeu');
-  const dest = it ? (it.aVendre?'vente':'location') : (dest0||'location');
-  const canDest = !(it && (it.vendu||it.archive));
   let idTouched = false;
   openModal(it?'Modifier l\'article':'Ajouter au catalogue', `<form id="f">
     ${it?'':`<div class="seg">${['jeu','console'].map(t=>`<label><input type="radio" name="type" value="${t}" ${t===type?'checked':''}> ${icon(t)} ${typeLabel(t)}</label>`).join('')}</div>`}
-    ${canDest?`<div id="destbox" style="${type==='console'?'display:none':''}"><div class="seg" style="margin-bottom:6px">${[['location','🔁 Pour la location'],['vente','🏷️ À vendre']].map(([v,l])=>`<label><input type="radio" name="dest" value="${v}" ${v===dest?'checked':''}> ${l}</label>`).join('')}</div>
-      <label id="pvbox" style="${dest==='vente'?'':'display:none'}">Prix de vente (€) <span class="muted">— laissez vide pour le tarif habituel</span><input type="number" step="0.01" min="0" name="pv" value="${esc(it&&it.prixVente!=null?it.prixVente:'')}" placeholder="${eur(num(db.settings.prixVenteJeu))} (PC : ${eur(num(db.settings.prixVentePC))})"></label></div>`:''}
     <div class="grid2">
       <label><span id="lnom">${type==='console'?'Nom de la console':'Titre du jeu'}</span><input name="nom" required value="${esc(it?.nom)}"></label>
       <label><span id="lplat">${type==='console'?'Modèle / fabricant':'Plateforme (console du jeu)'}</span><input name="plateforme" id="iplat" list="plats" value="${esc(it?.plateforme)}"></label>
@@ -3049,9 +3045,8 @@ function formItem(id, type, dest0, apresAjout){   // apresAjout(article) : appel
   document.querySelectorAll('#f input[name=type]').forEach(r=>r.addEventListener('change',showCov));
   showCov();
   const sugg = () => { if(!it && !idTouched) $('#iid').value = suggestItemId(type, $('#iplat').value); };
-  const setType = t => { type=t; if($('#destbox')) $('#destbox').style.display = t==='console'?'none':''; $('#lnom').textContent=t==='console'?'Nom de la console':'Titre du jeu'; $('#lplat').textContent=t==='console'?'Modèle / fabricant':'Plateforme (console du jeu)'; $('#lnotes').textContent=t==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'; document.querySelectorAll('#f .jeu-only').forEach(x=>x.style.display=t==='console'?'none':''); $('#cvdrop').style.display=t==='console'?'':'none'; sugg(); };
+  const setType = t => { type=t; $('#lnom').textContent=t==='console'?'Nom de la console':'Titre du jeu'; $('#lplat').textContent=t==='console'?'Modèle / fabricant':'Plateforme (console du jeu)'; $('#lnotes').textContent=t==='console'?'Contenu / accessoires (manettes, câbles…), n° de série, notes':'Notes'; document.querySelectorAll('#f .jeu-only').forEach(x=>x.style.display=t==='console'?'none':''); $('#cvdrop').style.display=t==='console'?'':'none'; sugg(); };
   document.querySelectorAll('#f input[name=type]').forEach(r=>r.onchange=()=>setType(r.value));
-  document.querySelectorAll('#f input[name=dest]').forEach(r=>r.onchange=()=>{ $('#pvbox').style.display = r.value==='vente'?'':'none'; });
   $('#iplat').addEventListener('input', sugg);
   $('#iid').addEventListener('input', ()=>{ idTouched = true; });
   $('#f').onsubmit = e => {
@@ -3061,19 +3056,15 @@ function formItem(id, type, dest0, apresAjout){   // apresAjout(article) : appel
     const photo = type==='console' ? cov : null;   // jeux : boîtier dessiné, aucune image stockée
     const dup = db.items.find(x=>x!==it && !x.archive && x.type===type && norm(x.nom)===norm(fields.nom) && norm(x.plateforme)===norm(fields.plateforme));
     if(dup) return toast(`« ${dup.nom} » (${dup.plateforme||'—'}) existe déjà (réf. ${dup.id}) : un seul exemplaire par article`, true);
-    const vente = canDest && type==='jeu' && d.dest==='vente';
-    const pv = vente && d.pv!=='' && d.pv!=null ? num(d.pv) : null;
     if(it){
-      if(vente && locActive(it.id)) return toast('Ce jeu est actuellement loué : attendez son retour avant de le mettre en vente', true);
       Object.assign(it, fields);
       if(photo) Object.assign(it, photo); else { delete it.cover; delete it.coverColor; delete it.coverAR; }
       ['art','artColor','artSrc','artTry','coverOff','gtdb','gtdbTitle','gtdbOff','gtdbTry'].forEach(k=>delete it[k]);
-      if(canDest && type==='jeu'){ it.aVendre = vente; if(pv!=null) it.prixVente=pv; else delete it.prixVente; }
       save(); toast('Article modifié'); return finish(); }
     const nid=cleanItemId(d.id); if(!nid) return toast('Référence invalide', true);
     if(db.items.some(x=>norm(x.id)===norm(nid))) return toast(`La référence « ${nid} » est déjà utilisée`, true);
-    const ni=Object.assign({id:nid, type, archive:false}, fields); if(photo) Object.assign(ni, photo); if(vente){ ni.aVendre=true; if(pv!=null) ni.prixVente=pv; }
-    db.items.push(ni); save(); toast(`${typeLabel(type)} ajouté(e) ${vente?'à la vente':'à la location'} : ${fields.nom} (${nid})`,false,'item');
+    const ni=Object.assign({id:nid, type, archive:false}, fields); if(photo) Object.assign(ni, photo);
+    db.items.push(ni); save(); toast(`${typeLabel(type)} ajouté(e) au catalogue : ${fields.nom} (${nid})`,false,'item');
     if(apresAjout) apresAjout(ni);
     finish();
   };
@@ -3107,7 +3098,6 @@ function ficheItem(id){
   const more=[
     `<button class="btn" onclick="${keep}formItem('${E}')">✏️ Modifier</button>`,
     `<button class="btn" onclick="printItem('${E}')" title="Imprimer la fiche, ou l'enregistrer en PDF">🖨️ Imprimer / PDF</button>`,
-    jeu&&!it.vendu&&!it.archive&&!l&&!it.aVendre?`<button class="btn" onclick="toggleVente('${E}',true,true)">🏷️ Mettre en vente</button>`:'',
     vendable(it)?`<button class="btn" onclick="toggleVente('${E}',false,true)">↩ Remettre en location</button><button class="btn" onclick="${keep}prixItem('${E}')">Prix de vente</button>`:'',
     it.vendu?'':it.archive?`<button class="btn" onclick="archiver('${E}',false)">Remettre au catalogue</button>`:`<button class="btn" onclick="archiver('${E}',true)">Retirer du catalogue</button>`,
     !locs.length&&!it.vendu?`<button class="btn danger" onclick="supprItem('${E}')">Supprimer</button>`:''].join('');
@@ -4386,10 +4376,12 @@ function retourMulti(mid, pre){
 
 /* ================= Ventes ================= */
 const isPC = it => norm(it.plateforme)==='pc';
-const prixVente = it => (it.prixVente!=null && it.prixVente!=='') ? num(it.prixVente) : num(isPC(it) ? db.settings.prixVentePC : db.settings.prixVenteJeu);
+/* Prix de vente : prix personnalisé, sinon tarif habituel (jeux). Une console n'a pas de tarif habituel : son prix est fixé à la mise en vente. */
+const prixDefaut = it => it.type==='console' ? null : num(isPC(it) ? db.settings.prixVentePC : db.settings.prixVenteJeu);
+const prixVente = it => (it.prixVente!=null && it.prixVente!=='') ? num(it.prixVente) : (it.type==='console' ? num(it.valeur) : prixDefaut(it));
 const vente = id => db.ventes.find(v=>v.id===id);
 const ventesDe = mid => db.ventes.filter(v=>v.membreId===mid);
-const vendable = i => i.type==='jeu' && !i.archive && !!i.aVendre && !locActive(i.id);
+const vendable = i => !i.archive && !!i.aVendre && !locActive(i.id);
 const louable = i => !i.archive && !i.aVendre && !locActive(i.id);
 function acheteur(v){ const m = v.membreId && membre(v.membreId); return m ? nomM(m) : (v.acheteurNom || (v.membreId ? '(membre supprimé)' : 'Acheteur extérieur')); }
 
@@ -4407,12 +4399,12 @@ function tableVentes(list, emptyMsg, o={}){
 
 function vVentes(){
   const S=db.settings, s=saisonCour(), sum=a=>a.reduce((x,v)=>x+num(v.montant),0);
-  const sw=`<div class="tabs big" style="width:fit-content;margin-bottom:16px"><button class="${ui.vView==='stock'?'on':''}" onclick="ui.vView='stock';render()">🏷️ Jeux à vendre <span style="opacity:.65">${stockVente().length}</span></button><button class="${ui.vView==='histo'?'on':''}" onclick="ui.vView='histo';render()">🧾 Historique des ventes <span style="opacity:.65">${db.ventes.length}</span></button></div>`;
+  const sw=`<div class="tabs big" style="width:fit-content;margin-bottom:16px"><button class="${ui.vView==='stock'?'on':''}" onclick="ui.vView='stock';render()">🏷️ À vendre <span style="opacity:.65">${stockVente().length}</span></button><button class="${ui.vView==='histo'?'on':''}" onclick="ui.vView='histo';render()">🧾 Historique des ventes <span style="opacity:.65">${db.ventes.length}</span></button></div>`;
   if(ui.vView==='stock') return vStockVente(sw);
   const tab=(v,l)=>`<button class="${ui.vF===v?'on':''}" onclick="ui.vF='${v}';render()">${l}</button>`;
   const vs=db.ventes.filter(v=>saisonOf(v.date)===s);
   const stat=(l,v,sub)=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
-  return `<div class="head"><div><h1>Ventes</h1><p class="sub" style="margin:0">Jeux vendus par le club · ${eur(S.prixVenteJeu)} le jeu de console · ${eur(S.prixVentePC)} le jeu PC</p></div><button class="btn primary" onclick="formVente()">＋ Nouvelle vente</button></div>
+  return `<div class="head"><div><h1>Ventes</h1><p class="sub" style="margin:0">Jeux et consoles vendus par le club · ${eur(S.prixVenteJeu)} le jeu de console · ${eur(S.prixVentePC)} le jeu PC</p></div><button class="btn primary" onclick="formVente()">＋ Nouvelle vente</button></div>
   ${sw}
   <div class="stats">
     ${stat('Ventes cette saison', vs.length, `${eur(sum(vs))} encaissés`)}
@@ -4441,7 +4433,7 @@ function formVente(id, preM, preI){
   let who = 'membre', last = '';
   openModal('Nouvelle vente', `<form id="f">
     <div class="grid2">
-      <div><label>Jeu vendu<input type="search" id="iq" placeholder="Filtrer : titre, plateforme, référence…"></label><select id="isel" size="8"></select></div>
+      <div><label>Jeu ou console vendu(e)<input type="search" id="iq" placeholder="Filtrer : titre, plateforme, référence…"></label><select id="isel" size="8"></select></div>
       <div>
         <div class="seg"><label><input type="radio" name="who" value="membre" checked> 👥 Membre du club</label><label><input type="radio" name="who" value="ext"> 🙋 Personne extérieure</label></div>
         <div id="wm"><label>Membre acheteur<input type="search" id="mq" placeholder="Filtrer : nom, n° de carte ou de badge…"></label><select id="msel" size="5"></select></div>
@@ -4460,7 +4452,7 @@ function formVente(id, preM, preI){
   const fillI=()=>{
     const cur=isel.value||preI||'';
     const list=db.items.filter(i=>vendable(i)&&match($('#iq').value,i.id,i.nom,i.plateforme)).sort(byNomItem);
-    isel.innerHTML = list.length ? list.map(i=>`<option value="${esc(i.id)}" ${i.id===cur?'selected':''}>${esc(i.nom)} (${esc(i.plateforme||'—')}) — ${esc(i.id)}</option>`).join('') : '<option disabled>Aucun jeu à vendre : ajoutez-en dans l\'onglet « Jeux à vendre »</option>';
+    isel.innerHTML = list.length ? list.map(i=>`<option value="${esc(i.id)}" ${i.id===cur?'selected':''}>${icon(i.type)} ${esc(i.nom)} (${esc(i.plateforme||'—')}) — ${esc(i.id)}</option>`).join('') : '<option disabled>Aucun jeu à vendre : ajoutez-en dans l\'onglet « Jeux à vendre »</option>';
     if(!isel.value && list.length===1) isel.value=list[0].id;
     setPrice();
   };
@@ -4480,7 +4472,7 @@ function formVente(id, preM, preI){
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     const it=item(isel.value);
     if(!it) return toast('Choisissez le jeu vendu', true);
-    if(!vendable(it)) return toast("Ce jeu n'est plus disponible à la vente", true);
+    if(!vendable(it)) return toast("Cet article n'est plus disponible à la vente", true);
     let m=null; if(who==='membre'){ m=membre(msel.value); if(!m) return toast('Choisissez le membre acheteur', true); }
     if(!d.date) return toast('Date de vente manquante', true);
     const v={id:'V'+String(db.seq.vente++).padStart(5,'0'), itemId:it.id, itemNom:it.nom, plateforme:it.plateforme||'',
@@ -4599,17 +4591,17 @@ function printMembre(id){
       ${row('Cotisation association',aJour(m,'asso')?`À jour (saison ${saison})`:`<b style="min-width:0">NON À JOUR</b> (saison ${saison})`)}
       ${row('Club jeux vidéo',aJour(m,'club')?`À jour (saison ${saison})`:`Non inscrit (saison ${saison})`)}
       ${row('Locations en cours',String(enCours.length))}${row('Locations en retard',String(retards.length))}
-      ${row('Impayés',imp.length?`<b style="min-width:0">${eur(sumImp)}</b> (${imp.length} location(s))`:'Aucun')}${row('Jeux achetés',`${ach.length}`)}
+      ${row('Impayés',imp.length?`<b style="min-width:0">${eur(sumImp)}</b> (${imp.length} location(s))`:'Aucun')}${row('Articles achetés',`${ach.length}`)}
     </div>
     ${imp.length||retards.length?`<div class="pz-alert">${retards.length?`⚠ ${retards.length} location(s) en retard. `:''}${imp.length?`⚠ ${eur(sumImp)} restant à payer.`:''}</div>`:''}
     <h2>Cotisations (${cot.length})</h2>
     ${tbl(['Type','Saison','Payée le','Montant','Mode'],cot.map(c=>`<tr><td>${c.type==='asso'?'Association':'Club jeux vidéo'}</td><td>${esc(c.saison)}</td><td>${fd(c.date)}</td><td class="r">${eur(c.montant)}</td><td>${esc(c.mode||'')}</td></tr>`),'Aucune cotisation enregistrée.')}
     <h2>Locations (${ls.length})</h2>
     ${tbl(['N°','Article','Début','Retour prévu','Statut','Montant','Paiement'],ls.map(l=>{ const it=item(l.itemId); return `<tr><td>${esc(l.id)}</td><td>${it?`${typeLabel(it.type)} · <b style="min-width:0">${esc(it.nom)}</b>${it.plateforme?` (${esc(it.plateforme)})`:''}`:'(article supprimé)'}</td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${statLoc(l)}</td><td class="r">${eur(l.montant)}</td><td>${l.paye?`Payé le ${fd(l.datePaiement)}${l.mode?` (${esc(l.mode)})`:''}`:verse(l)>0?`<b style="min-width:0">Acompte ${eur(verse(l))} · reste ${eur(reste(l))}</b>`:'<b style="min-width:0">NON PAYÉ</b>'}</td></tr>`; }),'Aucune location.')}
-    <h2>Achats de jeux (${ach.length})</h2>
+    <h2>Achats au club (${ach.length})</h2>
     ${tbl(['N°','Date','Jeu','Prix','Mode'],ach.map(v=>{ const it=item(v.itemId); return `<tr><td>${esc(v.id)}</td><td>${fd(v.date)}</td><td>${esc(it?it.nom:v.itemNom)}${(it?it.plateforme:v.plateforme)?` (${esc(it?it.plateforme:v.plateforme)})`:''}</td><td class="r">${eur(v.montant)}</td><td>${esc(v.mode||'')}</td></tr>`; }),'Aucun achat.')}
     <h2>Récapitulatif des sommes réglées</h2>
-    <div class="pz-grid">${row('Cotisations',eur(totCot))}${row('Locations payées',eur(totLoc))}${row('Achats de jeux',eur(totAch))}${row('Total',`<b style="min-width:0">${eur(totCot+totLoc+totAch)}</b>`)}</div>
+    <div class="pz-grid">${row('Cotisations',eur(totCot))}${row('Locations payées',eur(totLoc))}${row('Achats au club',eur(totAch))}${row('Total',`<b style="min-width:0">${eur(totCot+totLoc+totAch)}</b>`)}</div>
     <div class="pz-foot">Document généré par la gestion du club « ${esc(S.nomAsso)} » le ${fd(today())}.</div>`;
   let z=$('#printzone'); if(!z){ z=document.createElement('div'); z.id='printzone'; document.body.appendChild(z); }
   z.innerHTML=html;
@@ -4782,95 +4774,130 @@ function corrigerFond(){
 }
 
 /* ================= Jeux à vendre ================= */
-const stockVente = () => db.items.filter(i=>i.aVendre && !i.archive && i.type==='jeu');
+const stockVente = () => db.items.filter(i=>i.aVendre && !i.archive);
 function vStockVente(sw){
   const S=db.settings, list=stockVente(), val=list.reduce((a,i)=>a+prixVente(i),0), enLoc=list.filter(i=>locActive(i.id)).length;
   const pl=[...new Set(list.map(i=>i.plateforme).filter(Boolean))].sort();
   if(ui.sP!=='tous' && !pl.includes(ui.sP)) ui.sP='tous';
   const stat=(l,v,sub)=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
   const vs=db.ventes.filter(v=>saisonOf(v.date)===saisonCour());
-  return `<div class="head"><div><h1>Ventes</h1><p class="sub" style="margin:0">Jeux proposés à la vente · ${eur(S.prixVenteJeu)} le jeu de console · ${eur(S.prixVentePC)} le jeu PC (prix modifiable jeu par jeu)</p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="formMiseEnVente()">＋ Mettre des jeux en vente</button><button class="btn primary" onclick="formVente()">🏷️ Nouvelle vente</button></div></div>
+  return `<div class="head"><div><h1>Ventes</h1><p class="sub" style="margin:0">Jeux et consoles proposés à la vente · ${eur(S.prixVenteJeu)} le jeu de console · ${eur(S.prixVentePC)} le jeu PC · consoles : prix fixé à la mise en vente</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="formMiseEnVente()">＋ Mettre en vente</button><button class="btn primary" onclick="formVente()">🏷️ Nouvelle vente</button></div></div>
   ${sw}
   <div class="stats">
-    ${stat('Jeux à vendre', list.length, list.length?'retirés de la location':'aucun pour le moment')}
+    ${stat('Articles à vendre', list.length, list.length?`${list.filter(i=>i.type==='jeu').length} jeu(x) · ${list.filter(i=>i.type==='console').length} console(s)`:'aucun pour le moment')}
     ${stat('Valeur à la vente', eur(val), 'si tout est vendu')}
     ${stat('Ventes cette saison', vs.length, `${eur(vs.reduce((a,v)=>a+num(v.montant),0))} encaissés`)}
   </div>
   <div class="toolbar"><input type="search" placeholder="🔍 Rechercher : titre, plateforme, référence…" value="${esc(ui.sQ)}" oninput="ui.sQ=this.value;refreshList()">
-    ${pl.length>1?ddMenu('s-filtres','⚙️ Filtres',ui.sP!=='tous'?1:0, ddSec('Plateforme', ddChoix('sP',[['tous','Toutes',list.length],...pl.map(x=>[x,x,list.filter(i=>i.plateforme===x).length])]))+ddFoot("ui.sP='tous'")):''}</div>
+    ${ddMenu('s-filtres','⚙️ Filtres',(ui.sT!=='tous'?1:0)+(ui.sP!=='tous'?1:0), ddSec('Type d\'article', ddChoix('sT',[['tous','Jeux et consoles',list.length],['jeu','💿 Jeux',list.filter(i=>i.type==='jeu').length],['console','🕹️ Consoles',list.filter(i=>i.type==='console').length]]))
+      +(pl.length>1?ddSec('Plateforme', ddChoix('sP',[['tous','Toutes',list.length],...pl.map(x=>[x,x,list.filter(i=>i.plateforme===x).length])])):'')+ddFoot("ui.sP='tous';ui.sT='tous'"))}</div>
   <div id="list">${listStock()}</div>`;
 }
 function listStock(){
   const all=stockVente();
-  const list=all.filter(i=>(ui.sP==='tous'||i.plateforme===ui.sP) && match(ui.sQ,i.id,i.nom,i.plateforme,i.notes)).sort(byNomItem);
-  if(!all.length) return `<div class="panel" style="text-align:center"><p style="font-size:17px;margin:6px 0 12px">🏷️ Aucun jeu n'est à vendre pour le moment.</p><p class="muted">Un jeu mis en vente n'est plus proposé à la location. Vous pourrez toujours le remettre en location.</p><button class="btn primary" onclick="formMiseEnVente()">＋ Mettre des jeux en vente</button></div>`;
-  const rb=resBarG(list.length,['jeu à vendre','jeux à vendre'],ui.sP!=='tous'?[['Plateforme : '+ui.sP,"ui.sP='tous'"]]:[]);
-  if(!list.length) return rb+`<p class="empty">Aucun jeu ne correspond.</p>`;
-  return rb+`<table><thead><tr><th>Réf.</th><th>Jeu</th><th>Plateforme</th><th>État</th><th>Prix de vente</th><th></th></tr></thead><tbody>${list.map(i=>{ const l=locActive(i.id);
-    return `<tr><td><span class="pid">${esc(i.id)}</span></td><td><a onclick="ficheItem('${esc(i.id)}')"><b>${esc(i.nom)}</b></a></td><td>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}</td><td>${esc(i.etat||'')}</td>
-      <td><b>${eur(prixVente(i))}</b>${i.prixVente!=null&&i.prixVente!==''?' <span class="muted">(personnalisé)</span>':''}</td>
+  const list=all.filter(i=>(ui.sT==='tous'||i.type===ui.sT) && (ui.sP==='tous'||i.plateforme===ui.sP) && match(ui.sQ,i.id,i.nom,i.plateforme,i.notes)).sort(byNomItem);
+  if(!all.length) return `<div class="panel" style="text-align:center"><p style="font-size:17px;margin:6px 0 12px">🏷️ Aucun jeu ni console n'est à vendre pour le moment.</p><p class="muted">Un article mis en vente n'est plus proposé à la location. Vous pourrez toujours le remettre en location.</p><button class="btn primary" onclick="formMiseEnVente()">＋ Mettre en vente</button></div>`;
+  const chips=[]; if(ui.sT!=='tous') chips.push([ui.sT==='jeu'?'Jeux uniquement':'Consoles uniquement',"ui.sT='tous'"]); if(ui.sP!=='tous') chips.push(['Plateforme : '+ui.sP,"ui.sP='tous'"]);
+  const rb=resBarG(list.length,['article à vendre','articles à vendre'],chips);
+  if(!list.length) return rb+`<p class="empty">Aucun article ne correspond.</p>`;
+  return rb+`<table><thead><tr><th>Réf.</th><th>Article</th><th>Plateforme</th><th>État</th><th>Prix de vente</th><th></th></tr></thead><tbody>${list.map(i=>{ const l=locActive(i.id);
+    return `<tr><td><span class="pid">${esc(i.id)}</span></td><td>${icon(i.type)} <a onclick="ficheItem('${esc(i.id)}')"><b>${esc(i.nom)}</b></a></td><td>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}</td><td>${esc(i.etat||'')}</td>
+      <td><b>${eur(prixVente(i))}</b>${i.type==='jeu'&&i.prixVente!=null&&i.prixVente!==''?' <span class="muted">(personnalisé)</span>':''}</td>
       <td class="act">${l?`<span class="muted">en location jusqu'au ${fd(l.finPrevue)}</span>`:`<button class="btn sm primary" onclick="formVente(null,null,'${esc(i.id)}')">Vendre</button>`}<button class="btn sm" onclick="prixItem('${esc(i.id)}')">Prix</button><button class="btn sm" onclick="toggleVente('${esc(i.id)}',false)">↩ Remettre en location</button></td></tr>`; }).join('')}</tbody></table>`;
 }
-/* Met un jeu en vente (ou le remet en location). fiche = true : rouvre la fiche ensuite */
+/* Met un article en vente (ou le remet en location). La mise en vente se fait depuis la page Ventes (formMiseEnVente). fiche = true : rouvre la fiche ensuite */
 function toggleVente(id, on, fiche){
   const it=item(id); if(!it) return;
-  if(on){
-    if(it.type!=='jeu') return toast('Seuls les jeux peuvent être mis en vente', true);
-    if(it.archive||it.vendu) return toast('Cet article n\'est plus au catalogue', true);
-    if(locActive(id)) return toast('Ce jeu est actuellement loué : attendez son retour', true);
-    it.aVendre=true; toast(`« ${it.nom} » est maintenant à vendre`);
-  } else { it.aVendre=false; delete it.prixVente; toast(`« ${it.nom} » est de nouveau disponible à la location`); }
+  if(on){ ui.vView='stock'; go('ventes'); return formMiseEnVente(); }   // mise en vente : uniquement via la page Ventes (avec avertissement)
+  { it.aVendre=false; delete it.prixVente; toast(`« ${it.nom} » est de nouveau disponible à la location`); }
   save(); render(); if(fiche) ficheItem(id);
 }
 function prixItem(id){
   const it=item(id); if(!it) return;
-  const def = num(isPC(it) ? db.settings.prixVentePC : db.settings.prixVenteJeu);
+  const def = prixDefaut(it);
   openModal('Prix de vente', `<form id="f"><p><b>${esc(it.nom)}</b> <span class="muted">${esc(it.plateforme||'')} · ${esc(it.id)}</span></p>
     <label>Prix de vente (€)<input type="number" step="0.01" min="0" name="p" value="${prixVente(it)}" required></label>
-    <p class="muted">Prix habituel : ${eur(def)}.</p>
-    <div class="actions"><button type="button" class="btn" id="pdef" style="margin-right:auto">Prix habituel</button>${cancelBtn}<button class="btn primary">Enregistrer</button></div></form>`);
-  $('#pdef').onclick=()=>{ delete it.prixVente; save(); toast('Prix habituel rétabli'); finish(); };
-  $('#f').onsubmit=e=>{ e.preventDefault(); const v=num(new FormData(e.target).get('p')); if(v===def) delete it.prixVente; else it.prixVente=v; save(); toast('Prix mis à jour'); finish(); };
+    <p class="muted">${def==null?'Console : pas de tarif habituel, le prix est fixé ici.':`Prix habituel : ${eur(def)}.`}</p>
+    <div class="actions">${def==null?'':`<button type="button" class="btn" id="pdef" style="margin-right:auto">Prix habituel</button>`}${cancelBtn}<button class="btn primary">Enregistrer</button></div></form>`);
+  if($('#pdef')) $('#pdef').onclick=()=>{ delete it.prixVente; save(); toast('Prix habituel rétabli'); finish(); };
+  $('#f').onsubmit=e=>{ e.preventDefault(); const v=num(new FormData(e.target).get('p')); if(def!=null && v===def) delete it.prixVente; else it.prixVente=v; save(); toast('Prix mis à jour'); finish(); };
 }
-/* Choisit plusieurs jeux de l'inventaire à mettre en vente */
+/* Choisit des jeux et/ou consoles du catalogue à mettre en vente.
+   C'est le SEUL endroit de l'appli où l'on met en vente (page Ventes), avec un avertissement avant de valider. */
 function formMiseEnVente(){
-  const sel=new Set(); let plat='tous';
-  openModal('Mettre des jeux en vente', `<p class="muted" style="margin-top:0">Cliquez sur les jeux à vendre. Ils ne seront plus proposés à la location (vous pourrez les remettre en location à tout moment).</p>
-    <div class="pick-tools"><input type="search" id="iq" placeholder="Filtrer : titre, plateforme…"><select id="ip"></select></div>
+  const sel=new Set(); let plat='tous', typ='tous', added=0;
+  openModal('Mettre en vente', `<div id="mv1"><p class="muted" style="margin-top:0">Cliquez sur les jeux et consoles à vendre, puis sur « Continuer ».</p>
+    <div class="tabs" id="mvt" style="width:fit-content;margin-bottom:8px">${[['tous','Tout'],['jeu','💿 Jeux'],['console','🕹️ Consoles']].map(([v,l])=>`<button type="button" data-t="${v}" class="${v==='tous'?'on':''}">${l} <span style="opacity:.65" data-n="${v}"></span></button>`).join('')}</div>
+    <div class="pick-tools"><input type="search" id="iq" placeholder="Filtrer : titre, plateforme, référence…"><select id="ip"></select></div>
     <div id="ilist" class="pick-list" style="height:260px"></div>
-    <details id="qa" class="qa"><summary>＋ Ajouter un jeu qui n'est pas encore dans le catalogue</summary>
-      <div class="grid2" style="margin-top:10px">
-        <label>Titre du jeu<input id="qn" placeholder="Ex. Sonic the Hedgehog"></label>
-        <label>Plateforme<input id="qp" list="qplats" placeholder="Ex. Rétro, PC, PS4…"></label>
+    <details id="qa" class="qa"><summary>＋ Ajouter un article qui n'est pas encore dans le catalogue</summary>
+      <div class="seg" style="margin-top:10px"><label><input type="radio" name="qt" value="jeu" checked> 💿 Jeu</label><label><input type="radio" name="qt" value="console"> 🕹️ Console</label></div>
+      <div class="grid2" style="margin-top:6px">
+        <label><span id="qnl">Titre du jeu</span><input id="qn" placeholder="Ex. Sonic the Hedgehog"></label>
+        <label><span id="qpl">Plateforme</span><input id="qp" list="qplats" placeholder="Ex. Rétro, PC, PS4…"></label>
         <label>État<select id="qe">${opts(ETATS,'Bon')}</select></label>
-        <label>Prix de vente (€) <span class="muted">— vide = tarif habituel</span><input id="qv" type="number" step="0.01" min="0"></label>
+        <label>Prix de vente (€) <span class="muted" id="qvl">— vide = tarif habituel</span><input id="qv" type="number" step="0.01" min="0"></label>
       </div>
       <datalist id="qplats">${PLATEFORMES.map(x=>`<option value="${x}">`).join('')}</datalist>
-      <div class="actions-left" style="margin-top:8px"><button type="button" class="btn primary" id="qadd">Ajouter ce jeu à la vente</button><span class="muted" id="qmsg"></span></div>
+      <p class="muted" style="margin:6px 0 0">Un article ajouté ici n'a jamais été proposé à la location : il est mis en vente directement.</p>
+      <div class="actions-left" style="margin-top:8px"><button type="button" class="btn primary" id="qadd">Ajouter à la vente</button><span class="muted" id="qmsg"></span></div>
     </details>
-    <div class="actions"><span class="muted" id="cnt" style="margin-right:auto"></span><button type="button" class="btn" onclick="finish()">Fermer</button><button class="btn primary" id="ok">Mettre en vente</button></div>`, true);
-  let added=0;
-  const dispo=()=>db.items.filter(i=>i.type==='jeu' && louable(i));
-  const fillP=()=>{ const pl=[...new Set(dispo().map(i=>i.plateforme).filter(Boolean))].sort(); $('#ip').innerHTML=opts([['tous','Toutes les plateformes'],...pl.map(x=>[x,x])],plat); $('#ip').style.display=pl.length>1?'':'none'; };
+    <div class="actions"><span class="muted" id="cnt" style="margin-right:auto"></span><button type="button" class="btn" onclick="finish()">Fermer</button><button type="button" class="btn primary" id="ok">Continuer →</button></div></div>
+    <div id="mv2" style="display:none"></div>`, true);
+  const qtype=()=>document.querySelector('#qa input[name=qt]:checked').value;
+  const dispo=()=>db.items.filter(i=>louable(i));
+  const parType=()=>dispo().filter(i=>typ==='tous'||i.type===typ);
+  const fillP=()=>{ const pl=[...new Set(parType().map(i=>i.plateforme).filter(Boolean))].sort(); if(plat!=='tous'&&!pl.includes(plat)) plat='tous';
+    $('#ip').innerHTML=opts([['tous','Toutes les plateformes'],...pl.map(x=>[x,x])],plat); $('#ip').style.display=pl.length>1?'':'none';
+    document.querySelectorAll('#mvt [data-n]').forEach(s=>{ const t=s.dataset.n; s.textContent=dispo().filter(i=>t==='tous'||i.type===t).length; }); };
   const fillI=()=>{
-    const keep=$('#ilist').scrollTop, pf=$('#ip').value||'tous', list=dispo().filter(i=>(pf==='tous'||i.plateforme===pf)&&match($('#iq').value,i.id,i.nom,i.plateforme)).sort(byNomItem);
-    $('#ilist').innerHTML=list.length?list.map(i=>`<div class="pick-row ${sel.has(i.id)?'on':''}" data-id="${esc(i.id)}"><span class="ck">${sel.has(i.id)?'✓':''}</span><span class="pn">${esc(i.nom)}</span>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}<span class="pid">${esc(i.id)}</span><span class="muted">${eur(prixVente(i))}</span></div>`).join(''):`<p class="empty" style="margin:14px">Aucun jeu disponible dans l'inventaire (les jeux loués ne peuvent pas être mis en vente).</p>`;
+    const keep=$('#ilist').scrollTop, list=parType().filter(i=>(plat==='tous'||i.plateforme===plat)&&match($('#iq').value,i.id,i.nom,i.plateforme)).sort(byNomItem);
+    $('#ilist').innerHTML=list.length?list.map(i=>`<div class="pick-row ${sel.has(i.id)?'on':''}" data-id="${esc(i.id)}"><span class="ck">${sel.has(i.id)?'✓':''}</span><span class="pn">${icon(i.type)} ${esc(i.nom)}</span>${i.plateforme?`<span class="chip-plat">${esc(i.plateforme)}</span>`:''}<span class="pid">${esc(i.id)}</span><span class="muted">${i.type==='jeu'?eur(prixVente(i)):'prix à fixer'}</span></div>`).join(''):`<p class="empty" style="margin:14px">Aucun article disponible à la location ne correspond.</p>`;
     $('#ilist').scrollTop=keep;
     document.querySelectorAll('#ilist .pick-row').forEach(r=>r.onclick=()=>{ const k=r.dataset.id; sel.has(k)?sel.delete(k):sel.add(k); fillI(); });
-    $('#cnt').textContent=sel.size?`${sel.size} jeu(x) sélectionné(s)`:''; $('#ok').textContent=sel.size>1?`Mettre ${sel.size} jeux en vente`:'Mettre en vente';
+    $('#cnt').textContent=[sel.size?`${sel.size} article(s) sélectionné(s)`:'', added?`${added} ajouté(s) à la vente`:''].filter(Boolean).join(' · ');
   };
+  document.querySelectorAll('#mvt button').forEach(b=>b.onclick=()=>{ typ=b.dataset.t; document.querySelectorAll('#mvt button').forEach(x=>x.classList.toggle('on',x===b)); fillP(); fillI(); });
   $('#iq').oninput=fillI; $('#ip').onchange=()=>{ plat=$('#ip').value; fillI(); };
-  $('#ok').onclick=()=>{ if(!sel.size && !added) return toast('Sélectionnez au moins un jeu', true);
-    sel.forEach(k=>{ const it=item(k); if(it&&louable(it)) it.aVendre=true; }); save(); toast(`${sel.size+added} jeu(x) à vendre`); ui.vView='stock'; go('ventes'); closeAll(); };
+  // Étape 2 : avertissement + prix (obligatoire pour les consoles, qui n'ont pas de tarif habituel)
+  const etape2=()=>{
+    const its=[...sel].map(item).filter(it=>it&&louable(it));
+    if(!its.length){ if(added){ ui.vView='stock'; go('ventes'); return closeAll(); } return toast('Sélectionnez au moins un jeu ou une console', true); }
+    const nJ=its.filter(i=>i.type==='jeu').length, nC=its.length-nJ;
+    const quoi=[nJ?`${nJ} jeu${nJ>1?'x':''}`:'', nC?`${nC} console${nC>1?'s':''}`:''].filter(Boolean).join(' et ');
+    $('#mv2').innerHTML=`<div class="warn orange" style="font-size:15px">⚠️ <b>${its.length>1?'Ces articles vont être retirés':'Cet article va être retiré'} de la location.</b><br>
+        Une fois en vente, ${its.length>1?'ils ne pourront plus être loués':'il ne pourra plus être loué'} par les membres. Vous pourrez ${its.length>1?'les':'le'} remettre en location à tout moment depuis la page Ventes.</div>
+      <p style="margin:0 0 8px"><b>${quoi}</b> à mettre en vente :</p>
+      <div style="max-height:300px;overflow:auto"><table><thead><tr><th>Article</th><th>Réf.</th><th style="width:170px">Prix de vente (€)</th></tr></thead><tbody>${its.map(i=>`<tr><td>${icon(i.type)} <b>${esc(i.nom)}</b>${i.plateforme?` <span class="chip-plat">${esc(i.plateforme)}</span>`:''}</td><td><span class="pid">${esc(i.id)}</span></td>
+        <td><input type="number" step="0.01" min="0" data-pv="${esc(i.id)}" ${i.type==='console'?`required placeholder="obligatoire" value="${i.valeur!==''&&i.valeur!=null?num(i.valeur):''}"`:`placeholder="${eur(prixVente(i))}" value="${i.prixVente!=null&&i.prixVente!==''?num(i.prixVente):''}"`}></td></tr>`).join('')}</tbody></table></div>
+      <p class="muted" style="margin:8px 0 0">${nC?'Consoles : indiquez un prix (la valeur enregistrée est proposée). ':''}${nJ?'Jeux : laissez vide pour le tarif habituel.':''}</p>
+      <div class="actions"><button type="button" class="btn" id="mvback" style="margin-right:auto">← Retour</button><button type="button" class="btn" onclick="finish()">Annuler</button><button type="button" class="btn primary" id="mvgo">🏷️ Retirer de la location et mettre en vente (${its.length})</button></div>`;
+    $('#mv1').style.display='none'; $('#mv2').style.display='';
+    $('#mvback').onclick=()=>{ $('#mv2').style.display='none'; $('#mv1').style.display=''; };
+    $('#mvgo').onclick=()=>{
+      const manque=[...document.querySelectorAll('#mv2 input[data-pv][required]')].find(x=>x.value===''||num(x.value)<=0);
+      if(manque){ manque.focus(); return toast('Indiquez le prix de vente de chaque console', true); }
+      let n=0;
+      its.forEach(it=>{ if(!louable(it)) return; const v=document.querySelector(`#mv2 input[data-pv="${CSS.escape(it.id)}"]`).value;
+        it.aVendre=true; if(v!=='') it.prixVente=num(v); else delete it.prixVente; n++; });
+      save(); toast(`${n} article(s) retiré(s) de la location et mis en vente${added?` · ${added} ajouté(s)`:''}`,false,'vente'); ui.vView='stock'; go('ventes'); closeAll();
+    };
+    const f=$('#mv2 input[data-pv]'); if(f) f.focus();
+  };
+  $('#ok').onclick=etape2;
+  const setQ=()=>{ const c=qtype()==='console'; $('#qnl').textContent=c?'Nom de la console':'Titre du jeu'; $('#qpl').textContent=c?'Modèle / fabricant':'Plateforme';
+    $('#qn').placeholder=c?'Ex. Nintendo Switch':'Ex. Sonic the Hedgehog'; $('#qvl').textContent=c?'— obligatoire':'— vide = tarif habituel'; };
+  document.querySelectorAll('#qa input[name=qt]').forEach(r=>r.onchange=setQ);
   const quickAdd=()=>{
-    const nom=$('#qn').value.trim(), plat=$('#qp').value.trim(); if(!nom) { $('#qn').focus(); return toast('Indiquez le titre du jeu', true); }
-    if(db.items.some(x=>!x.archive && x.type==='jeu' && norm(x.nom)===norm(nom) && norm(x.plateforme)===norm(plat))) return toast(`« ${nom} » (${plat||'—'}) existe déjà dans le catalogue : cochez-le dans la liste`, true);
-    const it={id:suggestItemId('jeu',plat), type:'jeu', nom, plateforme:plat, etat:$('#qe').value, dateAchat:'', valeur:'', notes:'', archive:false, aVendre:true};
+    const t=qtype(), nom=$('#qn').value.trim(), pl=$('#qp').value.trim(); if(!nom) { $('#qn').focus(); return toast(t==='console'?'Indiquez le nom de la console':'Indiquez le titre du jeu', true); }
+    if(t==='console' && ($('#qv').value===''||num($('#qv').value)<=0)){ $('#qv').focus(); return toast('Indiquez le prix de vente de la console', true); }
+    if(db.items.some(x=>!x.archive && x.type===t && norm(x.nom)===norm(nom) && norm(x.plateforme)===norm(pl))) return toast(`« ${nom} » (${pl||'—'}) existe déjà dans le catalogue : cochez-le dans la liste`, true);
+    const it={id:suggestItemId(t,pl), type:t, nom, plateforme:pl, etat:$('#qe').value, dateAchat:'', valeur:'', notes:'', archive:false, aVendre:true};
     if($('#qv').value!=='') it.prixVente=num($('#qv').value);
     db.items.push(it); save(); added++;
-    $('#qmsg').textContent=`✓ « ${nom} » ajouté (réf. ${it.id}) — ${added} ajouté(s) au catalogue`; $('#qn').value=''; $('#qv').value=''; $('#qn').focus();
-    $('#cnt').textContent=(sel.size?sel.size+' sélectionné(s) · ':'')+added+' ajouté(s)'; $('#ok').textContent='Terminer'; fillP(); 
+    $('#qmsg').textContent=`✓ « ${nom} » ajouté (réf. ${it.id}) — ${added} ajouté(s) à la vente`; $('#qn').value=''; $('#qv').value=''; $('#qn').focus();
+    fillI();
   };
   $('#qadd').onclick=quickAdd;
   document.querySelectorAll('#qa input').forEach(inp=>inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); quickAdd(); } });
@@ -6213,7 +6240,7 @@ function listVitrine(){
   const loc=db.items.filter(i=>louable(i)&&ok(i)).sort(byNomItem), vte=db.items.filter(i=>vendable(i)&&ok(i)).sort(byNomItem);
   const tb=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="empty">${empty}</p>`;
   return (ui.vtP!=='tous'?resBarG(loc.length+vte.length,['article','articles'],[['Plateforme : '+ui.vtP,"ui.vtP='tous'"]]):'')+`<h2>🔁 À louer (${loc.length})</h2>`+tb(['Article','Plateforme','État','Tarif'], loc.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td>${eur(i.type==='console'?S.tarifConsole:S.tarifJeu)}</td></tr>`), 'Aucun article disponible à la location pour le moment.')
-   +`<h2>🏷️ À vendre (${vte.length})</h2>`+tb(['Jeu','Plateforme','État','Prix'], vte.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td><b>${eur(prixVente(i))}</b></td></tr>`), 'Aucun jeu à vendre pour le moment.');
+   +`<h2>🏷️ À vendre (${vte.length})</h2>`+tb(['Article','Plateforme','État','Prix'], vte.map(i=>`<tr><td>${icon(i.type)} ${esc(i.nom)}</td><td>${esc(i.plateforme||'')}</td><td>${esc(i.etat||'')}</td><td><b>${eur(prixVente(i))}</b></td></tr>`), 'Aucun jeu à vendre pour le moment.');
 }
 
 /* ================= Verrouillage : profils du bureau + code PIN ================= */
