@@ -6292,9 +6292,18 @@ function printCompta(){
 }
 
 /* ================= Version & nouveautés ================= */
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 /* À chaque mise à jour : ajouter une entrée EN TÊTE de la liste et changer APP_VERSION (1.1, 1.2…). */
 const CHANGELOG = [
+  {v:'1.4', date:'2026-12-13', titre:'Caution, portefeuille et échoppe du club', items:[
+    'Nouvelle location : caution dispensée (avec motif), paiement à régler plus tard ou location offerte, et cadre ⑥ « Vérifications avant le départ ».',
+    'Portefeuille des membres : créditer, rembourser, trop-perçu crédité automatiquement et déduit des locations et achats suivants (👛 dans la liste des membres).',
+    'Cotisations : dispense possible (avec motif) et fenêtre « 💶 Payer une cotisation » ; les fenêtres s\'ouvrent par-dessus la fiche du membre.',
+    'Page Membres : onglets de filtre, cotisations Asso / Club JV cochables, menu de tri.',
+    'Menus « ⚙️ Filtres » et « ⇅ Trier » sur toutes les listes (membres, locations, ventes, à vendre, comptabilité, journal, vitrine).',
+    'Ventes : mise en vente uniquement depuis la page Ventes, consoles vendables, avertissement avant de retirer un article de la location.',
+    'Tableau de bord : actions de gestion du club sur une colonne de 4.',
+    'Échoppe du club : le vendeur monte son stand 5 min avant la permanence, parle pendant l\'ouverture, puis le démonte ; les personnages s\'y arrêtent et discutent (une bulle à la fois, désactivable dans Paramètres).']},
   {v:'1.3', date:'2026-12-08', titre:'Fiches à imprimer et prix indicatifs', items:[
     'Fiche d\'un jeu ou d\'une console : bouton « Imprimer / PDF » (identification, situation, contrôle de l\'exemplaire, vente, historique des locations).',
     'Idées d\'achat : prix neuf indicatif estimé sur chaque suggestion (selon la plateforme et l\'âge du jeu) et lien « Comparer les prix ».',
