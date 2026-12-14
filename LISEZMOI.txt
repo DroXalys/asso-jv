@@ -211,6 +211,21 @@ LOCATION SUR PLUSIEURS SEMAINES ET ACOMPTES
 - Ouverte depuis la fiche d'un membre et d'un article (membre et article déjà choisis), elle commence à ③ Durée.
 - À côté du bouton « Enregistrer » : « Il reste : … » (les étapes à faire) ou « ✓ Tout est prêt ».
 
+ÉTAPES DU RETOUR
+- Le retour fonctionne aussi en assistant, une étape par écran, avec la même barre en haut :
+  ① Articles, ② Contrôle, ③ Photos, ④ Caution, ⑤ Paiement, ⑥ Récapitulatif.
+- ① Articles : tous les articles en cours du membre, cochés par défaut (ou seulement celui choisi) ; décochez ceux qui
+  ne sont pas rendus. Date de retour (refusée si elle est avant le début d'une location). Un seul article en cours : on commence à ②.
+- ② Contrôle : pour chaque article rendu, son état et la liste de contrôle. Décocher un point (défaut apparu pendant la
+  location) passe sa caution en « retenir une partie » à l'étape ④, avec le motif prérempli.
+- ③ Photos de l'état au retour (sautée si les photos sont désactivées).
+- ④ Caution : rendre, retenir une partie (somme obligatoire) ou garder pour l'instant, article par article, et le mode de
+  remboursement. Sautée s'il n'y a aucune caution ; avertissement si une caution attendue n'a jamais été versée.
+- ⑤ Paiement : reste dû des articles rendus, à encaisser maintenant ou plus tard (sautée si tout est payé).
+- ⑥ Récapitulatif : par article, état, défauts, photos, caution, paiement et retard. Cases « Caution rendue au membre :
+  X EUR » et « Paiement de X EUR reçu » à cocher avant « Valider le retour » ; elles se décochent si la somme ou le
+  mode change. Remarque facultative (ajoutée aux notes).
+
 VERIFICATIONS AVANT LE DEPART (⑦, NOUVELLE LOCATION)
 - Derniere section du formulaire, avec les notes, en deux colonnes. « Verifie automatiquement » (deduit du formulaire) :
   membre a jour (ou bloque), coordonnees (ni telephone ni e-mail = avertissement), articles et date de retour,
@@ -430,9 +445,9 @@ FICHE D'UN JEU OU D'UNE CONSOLE : boitier 3D + notice
   sur la notice, decochee au retour) passe la caution en « retenir une partie » avec le motif prerempli. Un defaut deja
   connu avant la location n'est pas impute au membre. Les defauts constates sont ajoutes aux notes de la location.
 - Recocher une case de controle sur la notice demande confirmation (le defaut a-t-il bien ete corrige ?).
-- RETOUR GROUPE : quand un membre rend plusieurs articles, bouton « Rendre plusieurs articles » dans la fenetre de retour,
-  « Retour groupe » sur sa fiche, ou « Tout » dans la liste « Retour d'un article ». Cocher les articles rendus : chacun garde
-  son etat, sa liste de controle et sa caution ; la date, l'encaissement du reste et la remarque sont communs.
+- RETOUR GROUPE : la fenetre de retour liste tous les articles en cours du membre (etape ①) ; « Rendre les N » dans les
+  listes, « Retour groupe » sur sa fiche. Chaque article garde son etat, sa liste de controle et sa caution ; la date,
+  l'encaissement du reste et la remarque sont communs (voir ETAPES DU RETOUR).
 - Consoles : la fiche affiche la PHOTO DE L'EXEMPLAIRE DU CLUB (Modifier > Photo de la console : choisir un fichier,
   le glisser, ou coller une image avec Ctrl+V). Elle est reduite a 440 px (environ 20 a 40 Ko). Sans photo : vignette
   aux couleurs de la plateforme. Liste de controle : manettes, cables et alimentation, console intacte.
