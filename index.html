@@ -499,6 +499,27 @@ body.nav-top .side .toggles .btn{padding:6px 9px}
 .act-tile{position:relative;display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel);color:var(--txt);border:var(--bw) solid var(--line);border-radius:var(--radius);padding:16px 18px;min-height:88px;cursor:pointer;font-family:inherit;box-shadow:var(--shadow);transition:transform .12s,border-color .12s,box-shadow .12s}
 .act-tile:hover{transform:translateY(-3px);border-color:var(--accent)}
 .act-tile:active{transform:translateY(0)}
+/* sac de la caisse ouverte (sacOuvert) */
+.sac{width:1.3em;height:1.3em;overflow:visible;vertical-align:middle;display:inline-block}
+.sac .sk-rg{transform-origin:24.5px 30px;animation:skRabG .6s cubic-bezier(.34,1.56,.64,1) both}
+.sac .sk-rd{transform-origin:39.5px 30px;animation:skRabD .6s cubic-bezier(.34,1.56,.64,1) both}
+.sac .sk-pieces{animation:skPieces .45s .35s ease-out both}
+.sac .sk-halo{transform-origin:32px 21px;animation:skHaloIn .7s .45s ease-out both,skHalo 2.6s 1.15s ease-in-out infinite}
+.sac .sk-rais{transform-origin:32px 21px;animation:skHaloIn .6s .55s ease-out both,skRais 2.6s 1.15s ease-in-out infinite}
+.sac .sk-eti{transform-box:fill-box;transform-origin:center;animation:skEti 2s ease-in-out infinite}
+.sac .sk-eti:nth-child(2){animation-delay:.5s}.sac .sk-eti:nth-child(3){animation-delay:1s}.sac .sk-eti:nth-child(4){animation-delay:1.5s}
+.sac.sk-vu .sk-rg,.sac.sk-vu .sk-rd,.sac.sk-vu .sk-pieces{animation:none}
+.sac.sk-vu .sk-halo{animation:skHalo 2.6s ease-in-out infinite}.sac.sk-vu .sk-rais{animation:skRais 2.6s ease-in-out infinite}
+@keyframes skRabG{from{transform:rotate(42deg)}to{transform:none}}
+@keyframes skRabD{from{transform:rotate(-42deg)}to{transform:none}}
+@keyframes skPieces{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes skHaloIn{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:none}}
+@keyframes skHalo{0%,100%{opacity:1;transform:none}50%{opacity:.7;transform:scale(1.12)}}
+@keyframes skRais{0%,100%{opacity:.95}50%{opacity:.45}}
+@keyframes skEti{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){ .sac *{animation:none!important} }
+.act-ic.act-sac .sac{width:40px;height:40px}
+.dash-2col .act-ic.act-sac .sac{width:34px;height:34px}
 .act-ic{flex:none;width:54px;height:54px;display:grid;place-items:center;font-size:28px;border-radius:calc(var(--radius) + 2px);background:var(--panel2);border:1px solid var(--line)}
 .act-tx b{display:block;font-size:17px;font-family:var(--title-font);line-height:1.2}
 .act-tx small{display:block;color:var(--muted);font-size:13px;margin-top:3px;line-height:1.3}
@@ -586,8 +607,6 @@ body.nav-top .side .foot{margin:0}
 .rm-head input[type=checkbox]{width:18px;height:18px}
 .rm-t{flex:1 1 240px;min-width:0}
 .rm-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.rm-det{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
-.rm-row:not(.on) .rm-det{display:none}
 .rm-ck{display:flex;flex-wrap:wrap;gap:4px 18px}
 .rm-ck label.chk{margin-bottom:4px}
 .rw-sel{border:1px solid var(--line);border-radius:min(var(--radius),10px);background:var(--panel2);padding:9px 12px;opacity:.75}
@@ -1160,13 +1179,6 @@ function defaultBureau(){ return ['Président','Vice-président','Trésorier','T
 async function loadLocalAsync(){
   try{ const raw=localStorage.getItem(KEY); if(raw) return normalizeDb(await encObj(raw)); }
   catch(e){ alertBox({titre:'⚠️ Lecture impossible', html:dlgP('Erreur de lecture des données enregistrées : '+e.message)}); }
-  return defaultDb();
-}
-function loadLocal(){
-  try{
-    const raw = localStorage.getItem(KEY);
-    if(raw){ return normalizeDb(JSON.parse(raw)); }
-  }catch(e){ alertBox({titre:'⚠️ Lecture impossible', html:dlgP('Erreur de lecture des données enregistrées : '+e.message)}); }
   return defaultDb();
 }
 let migratedFlag = false;
@@ -1798,7 +1810,6 @@ function jRows(){
   const L=(db.journal||[]).slice().reverse(), p=ui.jP, lim = p==='jour'?today() : p==='7j'?addDays(today(),-6) : p==='30j'?addDays(today(),-29) : '';
   return L.filter(e=>(!lim || e.t.slice(0,10)>=lim) && (ui.jC==='toutes'||e.cat===ui.jC) && (ui.jO==='tous'||e.op===ui.jO) && match(ui.jQ,e.txt,e.op,e.cat));
 }
-const fdt = t => { const [d,h]=String(t).split('T'); return fd(d)+' '+(h||'').slice(0,5); };
 function listJournal(){
   const rows=jRows(), n=ui.jN||200, chips=[];
   if(ui.jP!=='tout') chips.push([(J_PER.find(p=>p[0]===ui.jP)||[,''])[1],"ui.jP='tout';ui.jN=200"]);
@@ -4640,7 +4651,7 @@ function retourMulti(mid, pre){
    Sans photo, on le dit explicitement (case « Pas de photo », raison facultative) : c'est noté sur la location et au journal. */
 const phOn = () => db.settings.photosEtat!==false;
 const phMois = () => db.settings.photosMois==null ? 6 : (Number(db.settings.photosMois)||0);   // conservation en mois (0 = toujours)
-const phSrc = f => '/photos/'+f;
+const phSrc = f => '/photos/'+String(f).split('/').map(encodeURIComponent).join('/');   // noms avec espaces et accents (Jeux/Mario Kart 8 Deluxe/…)
 const phEtat = phase => ({phase, f:{}, non:false, raison:'', all:new Set(), tok:new Set()});
 /* Les photos n'appartiennent à la location qu'une fois le formulaire validé : fermé sans valider (Annuler, ✕, Échap,
    verrouillage, onglet fermé…), toutes ses photos sont supprimées et le lien du téléphone est coupé. */
@@ -4833,6 +4844,8 @@ async function phMenage(){
       ['depart','retour'].forEach(p=>{ const x=l.photos[p]; if(x&&(x.f||[]).length){ l.photos[p]={purge:today(), n:x.f.length, le:x.le, par:x.par}; ch++; } }); });
   }
   if(ch) save();
+  // après la restauration d'une sauvegarde, aucun fichier n'est effacé pendant 30 jours (le temps de revenir en arrière)
+  if(db.settings.phRestaure && diffDays(db.settings.phRestaure, jour) < 30) return;
   const garder=[...new Set(avec.flatMap(l=>['depart','retour'].flatMap(p=>(l.photos[p]&&l.photos[p].f)||[])))];
   try{ const r=await fetch('/api/photo-gc',{method:'POST',headers:{'X-Keep-Count':String(garder.length)},body:garder.join('\n')}); if(r.ok) localStorage.setItem(cle,jour); }catch(_){}
 }
@@ -5224,16 +5237,40 @@ function caisseAutoCheck(){
   }catch(e){}
 }
 setInterval(caisseAutoCheck, 10000); setTimeout(caisseAutoCheck, 1500);
+/* Caisse ouverte : sac qui s'ouvre (les rabats s'écartent), pièces d'or et halo doré qui pulse.
+   L'ouverture ne se joue qu'une fois par ouverture de caisse et par emplacement (menu, tableau de bord) ; ensuite seul le halo pulse. */
+let sacN=0; const sacVu=new Set();
+function sacOuvert(cle){
+  const n=++sacN, vu=sacVu.has(cle); sacVu.add(cle);
+  const et=(x,y,s)=>`<path class="sk-eti" d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z"/>`;
+  return `<svg class="sac${vu?' sk-vu':''}" viewBox="0 0 64 64" aria-hidden="true"><defs>
+    <radialGradient id="skh${n}"><stop offset="0" stop-color="#fff8d0"/><stop offset=".35" stop-color="#ffd54a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+    <linearGradient id="skc${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecbd70"/><stop offset="1" stop-color="#b9772f"/></linearGradient>
+    <linearGradient id="sko${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset="1" stop-color="#e3a500"/></linearGradient></defs>
+    <circle class="sk-halo" cx="32" cy="21" r="23" fill="url(#skh${n})"/>
+    <g class="sk-rais" stroke="#ffcf33" stroke-width="2.2" stroke-linecap="round"><path d="M32 15V3M26 16L20 6M38 16L44 6M23 19L13 12M41 19L51 12"/></g>
+    <g class="sk-etis" fill="#fff3b0">${et(11,7,3)}${et(53,5,2.6)}${et(57,22,2.2)}${et(7,24,2)}</g>
+    <path d="M23 31C12 37 7 50 12 55C16 60 48 60 52 55C57 50 52 37 41 31Z" fill="url(#skc${n})" stroke="#7a4b1e" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M18 41C16 46 16 51 19 54" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+    <text x="32" y="51.5" text-anchor="middle" font-size="17" font-weight="800" font-family="Arial,sans-serif" fill="#7a4b1e">€</text>
+    <ellipse cx="32" cy="29" rx="9.5" ry="3.2" fill="#5a3412"/>
+    <g class="sk-pieces" fill="url(#sko${n})" stroke="#b07a00" stroke-width="1"><ellipse cx="27.5" cy="27.6" rx="5.2" ry="2.5"/><ellipse cx="36.5" cy="27.2" rx="5.2" ry="2.5"/><ellipse cx="32" cy="25.2" rx="5.2" ry="2.5"/></g>
+    <path class="sk-rg" d="M24.5 30C20 26 15 22 11 19C17 17.5 25 19.5 30.5 27Z" fill="url(#skc${n})" stroke="#7a4b1e" stroke-width="1.8" stroke-linejoin="round"/>
+    <path class="sk-rd" d="M39.5 30C44 26 49 22 53 19C47 17.5 39 19.5 33.5 27Z" fill="url(#skc${n})" stroke="#7a4b1e" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="21.5" y="28.6" width="21" height="4.6" rx="2.3" fill="#8a5a2b"/></svg>`;
+}
 function updateCaisseChip(){
   const b=$('#caissechip'); if(!b||!db) return; const s=caisseOuverte();
   b.classList.toggle('on',!!s);
+  const ic=b.querySelector('.ic'), etat=s?'o'+s.ouverte:'f';
+  if(ic && ic.dataset.etat!==etat){ ic.dataset.etat=etat; ic.innerHTML = s ? sacOuvert('menu'+s.ouverte) : '💰'; }
   const lb=$('#cclb'); if(lb) lb.textContent = s ? 'Caisse ouverte · '+fhm(s.ouverte) : 'Caisse fermée';
   b.title = s ? `Caisse ouverte depuis ${fhm(s.ouverte)} — cliquer pour la gérer` : 'La caisse est fermée — cliquer pour l\'ouvrir';
 }
 function tileCaisse(){
   const s=caisseOuverte(), old = s && s.ouverte.slice(0,10)!==today();
   if(!s) return `<button class="act-tile" style="grid-column:1/-1" onclick="formOuvrirCaisse()"><span class="act-badge orange">Fermée</span><span class="act-ic">💰</span><span class="act-tx"><b>Ouvrir la caisse</b><small>Fond repris : ${eur(fondReprise())}${db.settings.caisseAuto===false?'':' · ouverture auto à l\'heure de la permanence'}</small></span></button>`;
-  return `<button class="act-tile" style="grid-column:1/-1" onclick="formFermerCaisse()"><span class="act-badge ${old?'red':'green'}">${old?'Restée ouverte !':'Ouverte'}</span><span class="act-ic">💰</span><span class="act-tx"><b>Fermer la caisse</b><small>${old?'Ouverte le '+fd(s.ouverte.slice(0,10))+' · ':''}Ouverte à ${fhm(s.ouverte)} · fond ${eur(s.fond)} · théorique ${eur(caisseTheo(s))}</small></span></button>`;
+  return `<button class="act-tile" style="grid-column:1/-1" onclick="formFermerCaisse()"><span class="act-badge ${old?'red':'green'}">${old?'Restée ouverte !':'Ouverte'}</span><span class="act-ic act-sac">${sacOuvert('tuile'+s.ouverte)}</span><span class="act-tx"><b>Fermer la caisse</b><small>${old?'Ouverte le '+fd(s.ouverte.slice(0,10))+' · ':''}Ouverte à ${fhm(s.ouverte)} · fond ${eur(s.fond)} · théorique ${eur(caisseTheo(s))}</small></span></button>`;
 }
 function formOuvrirCaisse(){
   if(caisseOuverte()) return toast('La caisse est déjà ouverte', true);
@@ -6808,6 +6845,8 @@ const CHANGELOG = [
     'Photos de l\'état au départ et au retour, prises avec un téléphone en scannant un QR code (Autoriser-Photos-Telephone.bat une seule fois) ; « Pas de photo » possible avec une raison, notée sur la location et au journal.',
     'Comparaison des photos du départ et du retour côte à côte, historique des photos sur la fiche de chaque jeu / console ; les photos d\'une saisie annulée sont supprimées.',
     'Conservation des photos réglable (6 mois par défaut) : les 2 dernières locations de chaque article et les litiges (caution retenue, défaut) sont toujours gardés.',
+    'Dossier des photos rangé par Jeux / Consoles puis par article, avec des noms lisibles (ex. « Jeux\\Mario Kart 8 Deluxe\\2026-12-14 Départ - Switch 1 - photo 1.jpg ») ; après la restauration d\'une sauvegarde, aucune photo n\'est effacée pendant 30 jours.',
+    'Paramètres > Sauvegarde : « 📦 Sauvegarder les photos (.zip) » et « 📦 Restaurer des photos (.zip) » (n\'écrase rien, ajoute seulement les photos manquantes).',
     'Nouvelle location en assistant : une étape par écran (membre, articles, durée, paiement, caution, photos, vérifications) avec la barre d\'étapes en haut, et case « Paiement de X € reçu ».',
     'Retour en assistant : articles, contrôle, photos, caution, paiement et récapitulatif ; les défauts signalés au contrôle sont rappelés à l\'étape Photos.',
     'Locations groupées par membre : liste Retour / Encaisser, page Locations (ou liste simple, au choix) et tableau de bord, avec « Rendre les N » par membre.',
@@ -6937,6 +6976,14 @@ function vParams(){
       <button class="btn" onclick="$('#imp').click()">⬆ Restaurer une sauvegarde…</button>
       <input type="file" id="imp" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
     </div>
+    ${mode==='serveur'?`<h3>📷 Photos de l'état</h3>
+    <p class="muted" style="margin-top:0">La copie .json ne contient pas les photos. Sauvegardez-les à part dans un fichier .zip, à copier sur la clé USB avec le .json.
+      La restauration remet les photos du .zip dans <b>donnees\\photos</b> sans jamais écraser celles qui y sont déjà.</p>
+    <div class="actions-left">
+      <button class="btn" onclick="photosZip()">📦 Sauvegarder les photos (.zip)</button>
+      <button class="btn" onclick="$('#impz').click()">📦 Restaurer des photos (.zip)…</button>
+      <input type="file" id="impz" accept=".zip,application/zip" style="display:none" onchange="photosZipRestaurer(this)">
+    </div>`:''}
     <h3>Export pour tableur (Excel / LibreOffice)</h3>
     <div class="actions-left">
       <button class="btn" onclick="exportCSV('membres')">Membres (.csv)</button>
@@ -6949,11 +6996,21 @@ function vParams(){
   </div>
   ${rawgPanel()}
   ${maintPanel()}
-  <div class="panel"><h2>🧹 Zone sensible</h2>
-    <div class="actions-left">${!db.membres.length&&!db.items.length?`<button class="btn" onclick="demo()">Charger des données de démonstration</button>`:''}
-    <button class="btn danger" onclick="resetAll()">Effacer toutes les données</button></div>
-  </div>`;
+  ${!db.membres.length&&!db.items.length?`<div class="panel"><h2>🎮 Démonstration</h2>
+    <div class="actions-left"><button class="btn" onclick="demo()">Charger des données de démonstration</button></div></div>`:''}`;
 }
+/* Effacer toutes les données : pas de bouton. Sur la page Paramètres, la séquence ↑ ↑ ↓ ↓ ← → ← → (hors champ de saisie,
+   aucune fenêtre ouverte) ouvre la fenêtre d'effacement, qui garde ses deux confirmations (dont « tapez EFFACER »). */
+const RESET_SEQ='ArrowUp,ArrowUp,ArrowDown,ArrowDown,ArrowLeft,ArrowRight,ArrowLeft,ArrowRight';
+let resetBuf=[];
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(view!=='params' || e.ctrlKey||e.altKey||e.metaKey||e.shiftKey || !$('#modal').classList.contains('hidden') || document.querySelector('.cfm')
+     || (t&&t.closest&&t.closest('input,select,textarea,[contenteditable="true"]'))){ resetBuf=[]; return; }
+  if(!/^Arrow/.test(e.key)){ resetBuf=[]; return; }
+  resetBuf.push(e.key); if(resetBuf.length>8) resetBuf.shift();
+  if(resetBuf.join()===RESET_SEQ){ resetBuf=[]; e.preventDefault(); window.resetAll(); }
+});
 // Sous-menu « Outils » : se referme dès qu'on a cliqué un choix, et se rouvre quand la souris revient dessus
 document.addEventListener('click', e=>{ const g=e.target.closest && e.target.closest('.navgrp'); if(g && e.target.closest('button')){ g.classList.add('ferme'); if(document.activeElement) document.activeElement.blur(); } });
 document.addEventListener('mouseout', e=>{ const g=e.target.closest && e.target.closest('.navgrp'); if(g && !g.contains(e.relatedTarget)) g.classList.remove('ferme'); });
@@ -6978,6 +7035,28 @@ async function exportJSON(){
   download(`sauvegarde-club-jv-${today()}${ENC.key?'-chiffree':''}.json`, await encPack(db,1), 'application/json');
   toast('Sauvegarde téléchargée — copiez-la sur une clé USB'); render();
 }
+/* Photos de l'état : sauvegarde / restauration du dossier donnees\photos en .zip (fait par le serveur) */
+const tailleTxt = o => o<1e6 ? Math.max(1,Math.round(o/1e3))+' Ko' : o<1e9 ? (o/1e6).toFixed(o<1e8?1:0).replace('.',',')+' Mo' : (o/1e9).toFixed(1).replace('.',',')+' Go';
+async function photosZip(){
+  let j; try{ const r=await fetch('/api/photos-info',{cache:'no-store'}); if(!r.ok) throw 0; j=await r.json(); }
+  catch(e){ return toast("Le serveur ne répond pas (ou c'est une ancienne version : relancez Demarrer-Club-JV.bat)", true); }
+  if(!j.n) return toast('Aucune photo à sauvegarder', true);
+  const a=document.createElement('a'); a.href='/api/photos-zip'; a.download=`photos-club-jv-${today()}.zip`; document.body.append(a); a.click(); a.remove();
+  toast(`📦 Téléchargement des photos : ${j.n} photo${j.n>1?'s':''} (${tailleTxt(j.octets)}). Copiez le fichier sur la clé USB avec la copie .json.`);
+}
+async function photosZipRestaurer(input){
+  const f=input.files[0]; input.value=''; if(!f) return;
+  if(!await confirmBox({titre:'📦 Restaurer des photos', ok:'Restaurer', html:dlgP(`Remettre les photos de « ${f.name} » (${tailleTxt(f.size)}) dans le dossier donnees\\photos ?\n\nLes photos déjà présentes sont gardées telles quelles : rien n'est écrasé ni supprimé.`)})) return;
+  toast('📦 Restauration des photos en cours…');
+  try{
+    const r=await fetch('/api/photos-zip',{method:'POST',headers:{'Content-Type':'application/zip'},body:f});
+    if(!r.ok) throw new Error(r.status===404?"serveur trop ancien, relancez Demarrer-Club-JV.bat":await r.text());
+    const j=await r.json();
+    db.settings.phRestaure=today(); save();   // ménage suspendu 30 jours : le temps de restaurer aussi la base qui va avec
+    toast(`📦 Photos restaurées : ${j.ajoutees} ajoutée${j.ajoutees>1?'s':''}${j.deja?` · ${j.deja} déjà présente${j.deja>1?'s':''}`:''}${j.ignorees?` · ${j.ignorees} fichier${j.ignorees>1?'s':''} ignoré${j.ignorees>1?'s':''}`:''}`);
+    render();
+  }catch(e){ toast('Restauration impossible : '+(e.message||e), true); }
+}
 function importJSON(input){
   const file=input.files[0]; if(!file) return;
   const r=new FileReader();
@@ -6991,7 +7070,9 @@ function importJSON(input){
       } else d=JSON.parse(r.result);
       if(!Array.isArray(d.membres)||!Array.isArray(d.items)||!Array.isArray(d.locations)) throw new Error('fichier non reconnu');
       if(!await confirmBox({titre:'♻️ Restaurer une sauvegarde', danger:true, ok:'Remplacer les données', html:dlgP(`Restaurer cette sauvegarde ?\n${d.membres.length} membres, ${d.items.length} articles, ${d.locations.length} locations.\n\nATTENTION : les données actuelles seront remplacées.`)})){ input.value=''; return; }
-      const look={theme:db.settings.theme,nav:db.settings.nav}; db=normalizeDb(d); Object.assign(db.settings,look); save(); toast('Sauvegarde restaurée'); render();
+      const look={theme:db.settings.theme,nav:db.settings.nav}; db=normalizeDb(d); Object.assign(db.settings,look);
+      db.settings.phRestaure=today();   // ménage des photos suspendu 30 jours : les photos plus récentes que la sauvegarde ne sont pas effacées
+      save(); toast('Sauvegarde restaurée'); render();
     }catch(e){ toast('Fichier invalide : '+e.message, true); }
     input.value='';
   };

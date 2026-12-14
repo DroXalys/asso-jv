@@ -8,7 +8,8 @@ CONTENU DU DOSSIER
   index.html            → l'application
   donnees\base.json     → LA BASE DE DONNÉES (créée automatiquement)
   donnees\sauvegardes\  → copies automatiques quotidiennes (60 derniers jours)
-  donnees\photos\       → photos de l'état des jeux et consoles (prises au départ et au retour)
+  donnees\photos\       → photos de l'état des jeux et consoles (prises au départ et au retour),
+                          rangées par Jeux / Consoles puis par nom d'article
   photo.html            → page qui s'ouvre sur le téléphone pour prendre les photos
   Autoriser-Photos-Telephone.bat → à lancer UNE FOIS pour autoriser les téléphones (voir PHOTOS DE L'ÉTAT)
 
@@ -44,6 +45,16 @@ SAUVEGARDES
   ou utilisez Paramètres > « Exporter une copie (fichier .json) ».
 - Restaurer : Paramètres > « Restaurer une sauvegarde… » et choisissez un fichier .json
   (un export, ou un fichier de donnees\sauvegardes).
+- ATTENTION : le fichier .json ne contient PAS les photos de l'état (trop lourdes), seulement leurs noms.
+  Pour les garder : Paramètres > Sauvegarde > « 📦 Sauvegarder les photos (.zip) » télécharge toutes les photos
+  dans un fichier photos-club-jv-AAAA-MM-JJ.zip (même rangement que le dossier), à copier sur la clé USB avec
+  le .json. Compter environ 250 Ko par photo (1000 photos = environ 250 Mo).
+  (Copier tout le dossier « donnees » sur la clé USB fonctionne aussi.)
+- Restaurer les photos : « 📦 Restaurer des photos (.zip)… » remet les photos du .zip dans donnees\photos.
+  Rien n'est écrasé ni supprimé : les photos déjà présentes sont gardées, seules les manquantes sont ajoutées.
+  Les fichiers qui ne sont pas des photos de l'appli sont ignorés.
+- Après une restauration (base ou photos), le ménage automatique des photos est suspendu 30 jours : les photos prises après
+  la date de la sauvegarde ne sont pas effacées, on peut donc revenir à une sauvegarde plus récente.
 
 APPARENCE
 ---------
@@ -319,6 +330,13 @@ PHOTOS DE L'ÉTAT (AU DÉPART ET AU RETOUR)
   verrouillage, onglet fermé) : ses photos sont supprimées du dossier tout de suite et le lien du téléphone ne
   marche plus. Photos d.un article retiré de la sélection avant de valider : supprimées aussi.
   (Filet de sécurité : une photo restée sans location est effacée au bout de 2 jours.)
+- Rangement du dossier donnees\photos : un dossier Jeux et un dossier Consoles, puis un dossier par article
+  (son nom), et des noms de fichiers lisibles : date, départ ou retour, référence de l'exemplaire, numéro.
+    ex. photos\Jeux\Mario Kart 8 Deluxe\2026-12-14 Départ - Switch 1 - photo 1.jpg
+        photos\Consoles\Nintendo Switch OLED\2026-12-21 Retour - Console 1 - photo 2.jpg
+  Plusieurs exemplaires du même jeu partagent le dossier (la référence les distingue). Si un article est renommé,
+  ses nouvelles photos vont dans un dossier à son nouveau nom ; les anciennes restent où elles sont.
+  Ne renommez pas et ne déplacez pas les fichiers à la main : l'appli ne les retrouverait plus.
 - Les photos restent sur le PC du club (donnees\photos), ne sont jamais envoyées sur internet ni sur GitHub.
   Elles ne sont pas chiffrées : évitez d'y faire figurer des personnes.
 - Désactivation : Paramètres > Réglages, décocher « Demander des photos de l'état ».

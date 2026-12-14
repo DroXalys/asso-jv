@@ -23,6 +23,7 @@ $script:Lan = $false
 
 New-Item -ItemType Directory -Force -Path $BackupDir | Out-Null
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem   # sauvegarde des photos en .zip
 # Version de la base = date de derniere modification du fichier (stable si le serveur redemarre)
 function Get-Rev { if (Test-Path -LiteralPath $DbFile) { [string](Get-Item -LiteralPath $DbFile).LastWriteTimeUtc.Ticks } else { '0' } }
 $script:Rev = Get-Rev
@@ -99,8 +100,49 @@ function Get-Session([string]$tok) {
   if ($script:Sessions.ContainsKey($tok)) { $s = $script:Sessions[$tok]; $s.exp = $now.AddMinutes(30); return $s }
   return $null
 }
-function Test-PhotoName([string]$f) { return $f -cmatch '^\d{4}-\d{2}/\d{8}-\d{6}-[a-z0-9]{6}\.jpg$' }
+# Rangement : photos\Jeux|Consoles\<nom de l'article>\<date> <Depart|Retour> - <reference> - photo <n>.jpg
+#   ex. photos\Jeux\Mario Kart 8 Deluxe\2026-12-14 Depart - Switch 1 - photo 1.jpg  (avec l'accent sur Depart)
+# Les noms sont donnes en relatif avec des / ; l'ancien format (aaaa-mm/aaaammjj-hhmmss-xxxxxx.jpg) reste lisible.
+$PhSeg = '[^/\\:*?"<>|\x00-\x1f]{1,120}'
+function Test-PhotoName([string]$f) {
+  if ($f -cmatch '^\d{4}-\d{2}/\d{8}-\d{6}-[a-z0-9]{6}\.jpg$') { return $true }
+  if ($f -cnotmatch ('^(Jeux|Consoles)/(' + $PhSeg + ')/(' + $PhSeg + ')\.jpg$')) { return $false }
+  foreach ($x in @($Matches[2], $Matches[3])) { if ($x -ne $x.Trim(' .') -or -not $x.Trim(' .')) { return $false } }
+  return $true
+}
 function Get-PhotoPath([string]$f) { Join-Path $PhotoDir ($f -replace '/', '\') }
+function Get-PhotoRel([string]$full) { $full.Substring($PhotoDir.TrimEnd('\').Length + 1) -replace '\\', '/' }
+# Nom de dossier / fichier valable sous Windows (caracteres interdits retires, noms reserves evites)
+function Get-SafeName([string]$s, [int]$max) {
+  $s = ($s -replace '[/\\:*?"<>|\x00-\x1f]', ' ' -replace '\s+', ' ').Trim(' .')
+  if ($s.Length -gt $max) { $s = $s.Substring(0, $max).Trim(' .') }
+  if (-not $s) { $s = 'Sans nom' }
+  if ($s -match '^(CON|PRN|AUX|NUL|COM\d|LPT\d)$') { $s += '_' }
+  return $s
+}
+# Une requete qui modifie quelque chose doit venir de l'appli elle-meme : une page d'un autre site ouverte sur ce PC
+# pourrait sinon envoyer des requetes au serveur local (supprimer des photos dont le nom est previsible, etc.).
+# Le navigateur ajoute lui-meme Origin et Sec-Fetch-Site ; une page web ne peut pas les falsifier.
+function Test-MemeOrigine($req) {
+  $sf = [string]$req.Headers['Sec-Fetch-Site']
+  if ($sf -and $sf -ne 'same-origin' -and $sf -ne 'none') { return $false }
+  $o = [string]$req.Headers['Origin']
+  if ($o -and $o -ne "http://localhost:$Port" -and $o -ne "http://127.0.0.1:$Port") { return $false }
+  return $true
+}
+# Toutes les photos rangees selon les regles (les autres fichiers du dossier sont ignores)
+function Get-PhotoFiles {
+  if (-not (Test-Path -LiteralPath $PhotoDir)) { return @() }
+  @(Get-ChildItem -LiteralPath $PhotoDir -Recurse -File -Filter '*.jpg' | Where-Object { Test-PhotoName (Get-PhotoRel $_.FullName) })
+}
+# Valeur d'un parametre de l'adresse, decodee en UTF-8 (QueryString ne decode pas toujours en UTF-8)
+function Get-Query($req, [string]$name) {
+  foreach ($p in ($req.Url.Query.TrimStart('?') -split '&')) {
+    $kv = $p -split '=', 2
+    if ($kv.Count -eq 2 -and $kv[0] -eq $name) { return [Uri]::UnescapeDataString($kv[1].Replace('+', ' ')) }
+  }
+  return ''
+}
 function Remove-Photo([string]$f) {
   if (-not (Test-PhotoName $f)) { return $false }
   $p = Get-PhotoPath $f
@@ -119,14 +161,17 @@ function Invoke-Phone($req, $res) {
   if (-not $s) { Send-Text $res 404 'Lien expire'; return }
   if ($act -eq 'info' -and $method -eq 'GET') { $s.seen = $true; Send-Json $res $s.data; return }
   if ($act -eq 'up' -and $method -eq 'POST') {
-    $k = [string]$req.QueryString['k']
+    $k = Get-Query $req 'k'
     if (-not ($s.keys -ccontains $k)) { Send-Text $res 400 'Article inconnu'; return }
     if ($s.files.Count -ge 80) { Send-Text $res 429 'Trop de photos'; return }
     $bytes = Read-Body $req 8000000
     if ($null -eq $bytes -or $bytes.Length -lt 100 -or $bytes[0] -ne 0xFF -or $bytes[1] -ne 0xD8) { Send-Text $res 400 'Image invalide'; return }
-    $m = Get-Date -Format 'yyyy-MM'
-    New-Item -ItemType Directory -Force -Path (Join-Path $PhotoDir $m) | Out-Null
-    do { $f = $m + '/' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + (New-Token).Substring(0, 6) + '.jpg' } while (Test-Path -LiteralPath (Get-PhotoPath $f))
+    $it = $s.items[$k]
+    $dir = $(if ($it -and $it.type -eq 'console') { 'Consoles' } else { 'Jeux' }) + '/' + (Get-SafeName $(if ($it) { [string]$it.nom } else { $k }) 80)
+    $ph = $(if ($s.phase -eq 'retour') { 'Retour' } else { 'D' + [char]0x00E9 + 'part' })
+    $base = (Get-Date -Format 'yyyy-MM-dd') + ' ' + $ph + ' - ' + (Get-SafeName $k 40) + ' - photo '
+    New-Item -ItemType Directory -Force -Path (Get-PhotoPath $dir) | Out-Null
+    $n = 1; do { $f = $dir + '/' + $base + $n + '.jpg'; $n++ } while (Test-Path -LiteralPath (Get-PhotoPath $f))
     [System.IO.File]::WriteAllBytes((Get-PhotoPath $f), $bytes)
     [void]$s.files.Add([pscustomobject]@{ k = $k; f = $f })
     $s.seen = $true
@@ -135,7 +180,7 @@ function Invoke-Phone($req, $res) {
     return
   }
   if ($act -eq 'del' -and $method -eq 'POST') {
-    $f = [string]$req.QueryString['f']
+    $f = Get-Query $req 'f'
     if (-not (@($s.files | Where-Object { $_.f -eq $f }).Count)) { Send-Text $res 404 'Photo inconnue'; return }
     [void](Remove-Photo $f); Send-Text $res 200 'ok'; return
   }
@@ -201,6 +246,10 @@ while ($listener.IsListening) {
     elseif (-not $req.IsLocal) {
       Send-Text $res 403 'Interdit'
     }
+    elseif ($method -ne 'GET' -and $method -ne 'HEAD' -and -not (Test-MemeOrigine $req)) {
+      Send-Text $res 403 'Origine refusee'
+      Write-Host ((Get-Date -Format 'HH:mm:ss') + '  requete refusee (autre site) : ' + $method + ' ' + $path) -ForegroundColor Yellow
+    }
     elseif ($method -eq 'POST' -and $path -eq '/api/photo-session') {
       # Le PC ouvre une session photo : {"phase":"depart|retour","club":"...","items":[{"k":"ref","nom":"...",...}]}
       $bytes = Read-Body $req 200000
@@ -211,7 +260,8 @@ while ($listener.IsListening) {
       else {
         $tok = New-Token
         [void](Get-Session '')
-        $script:Sessions[$tok] = @{ exp = (Get-Date).AddMinutes(30); data = $text; keys = $keys; files = (New-Object System.Collections.ArrayList); seen = $false }
+        $its = @{}; foreach ($i in @($o.items)) { $its[[string]$i.k] = @{ nom = [string]$i.nom; type = [string]$i.type } }
+        $script:Sessions[$tok] = @{ exp = (Get-Date).AddMinutes(30); data = $text; keys = $keys; items = $its; phase = [string]$o.phase; files = (New-Object System.Collections.ArrayList); seen = $false }
         $ips = @(Get-LanIps | ForEach-Object { '"' + $_ + '"' }) -join ','
         Send-Json $res ('{"token":"' + $tok + '","lan":' + $(if ($script:Lan) { 'true' } else { 'false' }) + ',"port":' + $PhotoPort + ',"ips":[' + $ips + ']}')
       }
@@ -229,7 +279,7 @@ while ($listener.IsListening) {
       Send-Json $res ('{"lan":' + $(if ($script:Lan) { 'true' } else { 'false' }) + ',"port":' + $PhotoPort + ',"ips":[' + $ips + ']}')
     }
     elseif ($method -eq 'GET' -and $path.StartsWith('/photos/')) {
-      $f = $path.Substring(8)
+      $f = [Uri]::UnescapeDataString($path.Substring(8))
       if ((Test-PhotoName $f) -and (Test-Path -LiteralPath (Get-PhotoPath $f))) { Send-Bytes $res 200 'image/jpeg' ([System.IO.File]::ReadAllBytes((Get-PhotoPath $f))) }
       else { Send-Text $res 404 'Introuvable' }
     }
@@ -258,13 +308,66 @@ while ($listener.IsListening) {
         $lim = (Get-Date).AddDays(-2); $n = 0
         if (Test-Path -LiteralPath $PhotoDir) {
           foreach ($x in @(Get-ChildItem -LiteralPath $PhotoDir -Recurse -File -Filter '*.jpg')) {
-            if (-not $keep.Contains($x.Directory.Name + '/' + $x.Name) -and $x.LastWriteTime -lt $lim) { Remove-Item -LiteralPath $x.FullName -Force; $n++ }
+            if (-not $keep.Contains((Get-PhotoRel $x.FullName)) -and $x.LastWriteTime -lt $lim) { Remove-Item -LiteralPath $x.FullName -Force; $n++ }
           }
-          Get-ChildItem -LiteralPath $PhotoDir -Directory | Where-Object { -not @(Get-ChildItem -LiteralPath $_.FullName -Force).Count } | Remove-Item -Force
+          # dossiers vides (les plus profonds d'abord : article, puis Jeux / Consoles)
+          Get-ChildItem -LiteralPath $PhotoDir -Directory -Recurse | Sort-Object { $_.FullName.Length } -Descending |
+            Where-Object { -not @(Get-ChildItem -LiteralPath $_.FullName -Force).Count } | Remove-Item -Force
         }
         Send-Text $res 200 ([string]$n)
         if ($n) { Write-Host ((Get-Date -Format 'HH:mm:ss') + '  photos supprimees (menage) : ' + $n) -ForegroundColor DarkGray }
       }
+    }
+    elseif ($method -eq 'GET' -and $path -eq '/api/photos-info') {
+      $fs = @(Get-PhotoFiles); [int64]$t = 0; foreach ($x in $fs) { $t += $x.Length }
+      Send-Json $res ('{"n":' + $fs.Count + ',"octets":' + $t + '}')
+    }
+    elseif ($method -eq 'GET' -and $path -eq '/api/photos-zip') {
+      # Sauvegarde : toutes les photos dans un .zip (meme rangement que le dossier), a copier sur une cle USB
+      $fs = @(Get-PhotoFiles)
+      if (-not $fs.Count) { Send-Text $res 404 'Aucune photo' }
+      else {
+        $tmp = Join-Path $env:TEMP ('club-jv-photos-' + (New-Token) + '.zip')
+        try {
+          $z = [System.IO.Compression.ZipFile]::Open($tmp, [System.IO.Compression.ZipArchiveMode]::Create)
+          try { foreach ($x in $fs) { [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $x.FullName, (Get-PhotoRel $x.FullName), [System.IO.Compression.CompressionLevel]::NoCompression) } }
+          finally { $z.Dispose() }
+          $res.StatusCode = 200; $res.ContentType = 'application/zip'
+          $res.Headers.Add('Cache-Control', 'no-store')
+          $res.Headers.Add('Content-Disposition', 'attachment; filename="photos-club-jv-' + (Get-Date -Format 'yyyy-MM-dd') + '.zip"')
+          $st = [System.IO.File]::OpenRead($tmp)
+          try { $res.ContentLength64 = $st.Length; $st.CopyTo($res.OutputStream) } finally { $st.Dispose() }
+          Write-Host ((Get-Date -Format 'HH:mm:ss') + '  sauvegarde des photos : ' + $fs.Count + ' photo(s)') -ForegroundColor DarkGray
+        } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+      }
+    }
+    elseif ($method -eq 'POST' -and $path -eq '/api/photos-zip') {
+      # Restauration : remet les photos du .zip dans le dossier ; une photo deja presente n'est jamais ecrasee.
+      # Seuls les fichiers au bon nom (Jeux|Consoles/<article>/<photo>.jpg ou ancien format), JPEG, 8 Mo max, sont pris.
+      $tmp = Join-Path $env:TEMP ('club-jv-restaure-' + (New-Token) + '.zip')
+      try {
+        $fw = [System.IO.File]::Create($tmp); try { $req.InputStream.CopyTo($fw) } finally { $fw.Dispose() }
+        $z = $null; try { $z = [System.IO.Compression.ZipFile]::OpenRead($tmp) } catch {}
+        if (-not $z) { Send-Text $res 400 'Ce fichier n''est pas un .zip lisible' }
+        else {
+          $ok = 0; $deja = 0; $ign = 0
+          try {
+            foreach ($e in $z.Entries) {
+              $n = $e.FullName -replace '\\', '/'
+              if ($n.EndsWith('/')) { continue }
+              if (-not (Test-PhotoName $n) -or $e.Length -gt 8000000 -or $e.Length -lt 100) { $ign++; continue }
+              $dst = Get-PhotoPath $n
+              if (Test-Path -LiteralPath $dst) { $deja++; continue }
+              $h = New-Object byte[] 2; $es = $e.Open(); try { $lu = $es.Read($h, 0, 2) } finally { $es.Dispose() }
+              if ($lu -ne 2 -or $h[0] -ne 0xFF -or $h[1] -ne 0xD8) { $ign++; continue }
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dst) | Out-Null
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dst, $false); $ok++
+            }
+          } finally { $z.Dispose() }
+          Send-Json $res ('{"ajoutees":' + $ok + ',"deja":' + $deja + ',"ignorees":' + $ign + '}')
+          Write-Host ((Get-Date -Format 'HH:mm:ss') + '  photos restaurees : ' + $ok + ' ajoutee(s), ' + $deja + ' deja presente(s), ' + $ign + ' ignoree(s)') -ForegroundColor DarkGray
+        }
+      } finally { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
     }
     elseif ($method -eq 'GET' -and ($path -eq '/' -or $path -eq '/index.html')) {
       Send-Bytes $res 200 'text/html; charset=utf-8' ([System.IO.File]::ReadAllBytes($IndexFile))

@@ -64,7 +64,7 @@ Remplacer les fiches papier et les tableurs du club par un outil unique, simple 
 2. Double-cliquer sur **`Demarrer-Club-JV.bat`**. Une fenêtre noire s'ouvre (le petit serveur local) et l'appli s'affiche dans le navigateur.
 3. Laisser la fenêtre noire ouverte pendant l'utilisation. L'appli est accessible depuis n'importe quel navigateur du PC à l'adresse `http://localhost:8765`.
 
-Pour découvrir l'appli sans saisir de vraies données : **Paramètres › Zone sensible › Charger des données de démonstration**, à effacer ensuite.
+Pour découvrir l'appli sans saisir de vraies données : **Paramètres › Démonstration › Charger des données de démonstration** (proposé tant que la base est vide).
 
 Le mode d'emploi complet se trouve dans [`LISEZMOI.txt`](LISEZMOI.txt). Les nouveautés de chaque version sont dans **Paramètres › Version de l'application**.
 
