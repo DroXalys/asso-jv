@@ -167,6 +167,10 @@ TABLEAU DE BORD : ACTIONS COURANTES
 - Grandes tuiles : Nouvelle location, Retour d'un article, Encaisser, Vendre un article, Crediter / Rembourser un portefeuille,
   Nouveau membre, Trouver un membre, Ajouter un jeu/console, Jeux disponibles.
 - Retour et Encaisser ouvrent une liste filtrable ; la liste reste ouverte apres chaque action.
+- LOCATIONS GROUPEES PAR MEMBRE, partout : « Retour d'un article », « Encaisser », page Locations et listes du
+  tableau de bord. En-tete par membre : nom (clic = sa fiche), carte, articles en cours, retards, reste du ;
+  « Rendre les N articles » pour tout rendre en une fois. Les membres gardent l'ordre de la liste (les retards
+  d'abord pour les retours). Page Locations : Filtres > Affichage > « Liste simple » pour revenir a une ligne par location.
 - Trouver un membre : scannez un badge puis Entree pour ouvrir la fiche.
 - L'heure est dans la barre de navigation, juste apres Parametres (haut ou cote).
 

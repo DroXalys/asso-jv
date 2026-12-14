@@ -635,6 +635,10 @@ body.nav-top .side .foot{margin:0}
 .vf-todo{cursor:pointer;border-style:dashed;border-color:var(--accent)}.vf-todo input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}
 .vf-done{border-style:solid;border-color:var(--green)}
 .vf-flash{animation:vfFlash 1s ease}
+/* retours groupés par membre */
+.pk-gh td{background:color-mix(in srgb,var(--accent) 9%,transparent);border-top:var(--bw) solid var(--line);padding-top:9px;padding-bottom:9px}
+.pk-grp+.pk-grp .pk-gh td{border-top-width:3px}
+.pk-retours .pk-it td:first-child{padding-left:26px}
 /* barre d'étapes (nouvelle location) */
 .etapes{position:sticky;top:-38px;z-index:6;display:flex;gap:6px;margin:-4px -4px 14px;padding:8px 4px;background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));border-bottom:var(--bw) solid var(--line)}
 .et{flex:1 1 0;min-width:108px;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;border:var(--bw) solid var(--line);background:transparent;color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s}
@@ -2535,7 +2539,7 @@ async function ideeRetirer(id){
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',sT:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
+const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lG:'membre',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',sT:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   if(ENC.ask) return;
@@ -2606,7 +2610,7 @@ function vDash(){
   const ventesS=db.ventes.filter(v=>saisonOf(v.date)===s), encV=ventesS.reduce((a,v)=>a+num(v.montant),0);
   const stat=(l,v,sub,c='')=>`<div class="stat ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
   const empty = !M.length && !db.items.length;
-  const tbl=(l,e)=>tableLocs(l,e);
+  const tbl=(l,e)=>tableLocs(l,e,false,true);
   return `<div class="dash-head"><div><h1>Tableau de bord</h1><p class="sub" style="margin:0">Saison ${s} · ${esc(db.settings.nomAsso)}</p></div><div id="clockw"></div></div>
   ${empty?`<div class="panel"><h2>Bienvenue 👋</h2><p>Commencez par régler les tarifs dans <a onclick="go('params')">Paramètres</a>, puis ajoutez vos jeux, consoles et membres.<br>Vous pouvez aussi <a onclick="demo()">charger des données de démonstration</a> pour découvrir l'appli (à effacer ensuite).</p></div>`:''}
   <div class="dash-2col">
@@ -2657,21 +2661,31 @@ function vDash(){
 }
 
 /* ================= Tableau des locations ================= */
-function tableLocs(list, emptyMsg, total){
+/* grp : locations groupées par membre (en-tête par membre, la colonne Membre disparaît) */
+function tableLocs(list, emptyMsg, total, grp){
   if(!list.length) return `<p class="empty">${emptyMsg||'Aucune location.'}</p>`;
-  const rows = list.map(l=>{
+  const ligne = l=>{
     const m=membre(l.membreId), it=item(l.itemId);
-    return `<tr class="${statutLoc(l)==='retard'?'row-red':''}">
+    return `<tr class="${statutLoc(l)==='retard'?'row-red':''}${grp?' pk-it':''}">
       <td class="muted">${esc(l.id)}</td>
-      <td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>
+      ${grp?'':`<td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>`}
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
       <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
       <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'||l.cautionDispense?'<br><span class="pay-caution">'+badgeCaution(l)+'</span>':''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
       <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||l.cautionDispense||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
-  }).join('');
-  const foot = total ? `<tfoot><tr><td colspan="6">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
-  return `<div class="tscroll"><table><thead><tr><th>N°</th><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>Montant</th><th>Paiement</th><th></th></tr></thead><tbody>${rows}</tbody>${foot}</table></div>`;
+  };
+  const rows = grp ? grouperParMembre(list).map(([mid,ls])=>`<tbody class="pk-grp">${teteMembre(mid,ls,8)}${ls.map(ligne).join('')}</tbody>`).join('') : `<tbody>${list.map(ligne).join('')}</tbody>`;
+  const foot = total ? `<tfoot><tr><td colspan="${grp?5:6}">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
+  return `<div class="tscroll"><table><thead><tr><th>N°</th>${grp?'':'<th>Membre</th>'}<th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>Montant</th><th>Paiement</th><th></th></tr></thead>${rows}${foot}</table></div>`;
+}
+/* Regroupement par membre (même logique partout : Retour d'un article, Encaisser, page Locations, tableau de bord).
+   L'ordre de la liste est gardé : chaque membre apparaît à la place de sa première location. */
+function grouperParMembre(list){ const g=new Map(); list.forEach(l=>{ if(!g.has(l.membreId)) g.set(l.membreId,[]); g.get(l.membreId).push(l); }); return [...g]; }
+function teteMembre(mid, ls, cols){
+  const m=membre(mid), M=esc(mid), enC=locsEnCours(mid), nr=enC.filter(l=>statutLoc(l)==='retard').length, du=db.locations.filter(l=>l.membreId===mid&&!l.paye).reduce((a,l)=>a+reste(l),0);
+  return `<tr class="pk-gh${nr?' row-red':''}"><td colspan="${cols-1}"><b>👤 ${m?`<a onclick="ficheMembre('${M}')">${esc(nomM(m))}</a>`:'(membre supprimé)'}</b> <span class="muted">· carte n° ${M} · ${enC.length?`${enC.length} en cours`:'aucune en cours'}${ls.length>1?` · ${ls.length} locations dans la liste`:''}</span>${nr?' '+badge(nr+' en retard','red'):''}${du>0.004?' '+badge('Reste dû '+eur(du),'orange'):''}</td>
+    <td class="act">${enC.length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="retourMulti('${M}')">↩️ Rendre les ${enC.length}</button>`:''}</td></tr>`;
 }
 
 /* ================= Membres ================= */
@@ -3930,7 +3944,8 @@ function vLocations(){
   const nT=t=>db.locations.filter(l=>locOnglet(l,ui.lF)&&locType(l,t)).length;
   const filtres=ddMenu('l-filtres','⚙️ Filtres',ui.lType!=='tous'?1:0,
     ddSec('Type d\'article', ddChoix('lType',[['tous','Jeux et consoles',nT('tous')],['jeu','💿 Jeux',nT('jeu')],['console','🕹️ Consoles',nT('console')]]))
-    +ddFoot("ui.lType='tous'"));
+    +ddSec('Affichage', ddChoix('lG',[['membre','👤 Groupées par membre'],['liste','☰ Liste simple']]))
+    +ddFoot("ui.lType='tous';ui.lG='membre'"));
   return `<div class="head"><div><h1>Locations</h1><p class="sub" style="margin:0">Durée fixe : ${db.settings.dureeLocation} jours · Jeu ${eur(db.settings.tarifJeu)} · Console ${eur(db.settings.tarifConsole)}</p></div><button class="btn primary" onclick="formLocation()">＋ Nouvelle location</button></div>
   <div class="toolbar">
     <input type="search" placeholder="🔍 Rechercher : membre, n° de carte, jeu, console…" value="${esc(ui.lQ)}" oninput="ui.lQ=this.value;refreshList()">
@@ -3958,7 +3973,8 @@ function listLocations(){
   }).sort((a,b)=>tri(a,b)*d);
   const chips=[]; if(ui.lType!=='tous') chips.push([ui.lType==='jeu'?'Jeux uniquement':'Consoles uniquement',"ui.lType='tous'"]);
   if(ui.lS!=='defaut'||d<0) chips.push(['Tri : '+(LS_TRIS.find(t=>t[0]===ui.lS)||LS_TRIS[0])[1]+(d<0?' (inversé)':''),"ui.lS='defaut';ui.lD=1"]);
-  return resBarG(list.length,['location','locations'],chips)+tableLocs(list, 'Aucune location dans cette catégorie.', true);
+  if(ui.lG==='liste') chips.push(['Liste simple (non groupée)',"ui.lG='membre'"]);
+  return resBarG(list.length,['location','locations'],chips)+tableLocs(list, 'Aucune location dans cette catégorie.', true, ui.lG!=='liste');
 }
 
 /* Console capable de faire tourner les jeux choisis ? Même plateforme (reconnue comme pour les boîtiers 3D),
@@ -5344,6 +5360,7 @@ function formPicker(kind){
       const m=membre(l.membreId), it=item(l.itemId);
       return match(q,l.id,l.membreId,m&&m.badge,m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme,l.itemId);
     }).sort((a,b)=> retour ? a.finPrevue.localeCompare(b.finPrevue) : a.debut.localeCompare(b.debut));
+    if(rows.length){ $('#plist').innerHTML=pickerRetours(rows, kind); return; }
     $('#plist').innerHTML = !rows.length ? `<p class="empty">${db.locations.some(l=>retour?!l.retour:!l.paye)?'Aucune location ne correspond.':(retour?'Aucune location en cours 👍':'Tout est payé 👍')}</p>` :
       `<table><thead><tr><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead><tbody>${rows.map(l=>{
         const m=membre(l.membreId), it=item(l.itemId);
@@ -5351,6 +5368,20 @@ function formPicker(kind){
         <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button>${retour?`<button class="btn sm" onclick="currentFiche=()=>formPicker('retour');prolongerLoc('${l.id}')">⏩ Prolonger</button>${locsEnCours(l.membreId).length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="currentFiche=()=>formPicker('retour');retourMulti('${esc(l.membreId)}')">↩️ Tout (${locsEnCours(l.membreId).length})</button>`:''}`:''}</td></tr>`; }).join('')}</tbody></table>`;
   };
   $('#pq').oninput=draw; draw(); $('#pq').focus();
+}
+/* Retours groupés par membre : un en-tête par membre (articles en cours, retards, « Rendre les N articles »),
+   puis ses articles. Les membres qui ont l'article le plus en retard / le plus tôt attendu passent en premier. */
+function pickerRetours(rows, kind){
+  const retour=kind==='retour', back=`currentFiche=()=>formPicker('${kind}');`;
+  return `<table class="pk-retours"><thead><tr><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead>${grouperParMembre(rows).map(([mid,ls])=>{
+    const m=membre(mid), M=esc(mid), tous=retour?locsEnCours(mid):db.locations.filter(l=>l.membreId===mid&&!l.paye), nr=tous.filter(l=>statutLoc(l)==='retard').length, du=tous.reduce((a,l)=>a+reste(l),0);
+    const quoi=retour ? `${tous.length} article${tous.length>1?'s':''} en cours` : `${tous.length} location${tous.length>1?'s':''} à payer · reste dû <b>${eur(du)}</b>`;
+    return `<tbody class="pk-grp"><tr class="pk-gh${nr?' row-red':''}"><td colspan="5"><b>👤 ${esc(nomM(m))}</b> <span class="muted">· carte n° ${M} · ${quoi}</span>${nr?' '+badge(nr+' en retard','red'):''}${ls.length<tous.length?` <span class="muted">(${ls.length} affiché${ls.length>1?'s':''})</span>`:''}</td>
+      <td class="act">${retour&&tous.length>1?`<button class="btn sm primary" title="Rendre plusieurs articles de ce membre en une fois" onclick="${back}retourMulti('${M}')">↩️ Rendre les ${tous.length} articles</button>`:''}</td></tr>
+      ${ls.map(l=>{ const it=item(l.itemId);
+        return `<tr class="picker-row pk-it ${statutLoc(l)==='retard'?'row-red':''}"><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')} · ${esc(l.itemId)}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td>
+          <td>${retour?eur(l.montant):`<b>${eur(reste(l))}</b><br><span class="muted">sur ${eur(l.montant)}</span>`}</td>
+          <td class="act">${retour?`<button class="btn sm${tous.length>1?'':' primary'}" onclick="${back}retourLoc('${l.id}')">Retour</button><button class="btn sm" onclick="${back}prolongerLoc('${l.id}')">⏩ Prolonger</button>`:`<button class="btn sm green" onclick="${back}payerLoc('${l.id}')">Encaisser</button>`}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`;
 }
 /* Recherche rapide d'un membre : on peut scanner un badge puis valider avec Entrée */
 function formTrouverMembre(){
