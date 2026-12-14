@@ -4683,6 +4683,12 @@ const phThumbs = (fs,del) => fs.map(f=>`<span class="ph-th"><img src="${esc(phSr
 
 /* Cadre « 📷 Photos de l'état » dans les formulaires de location et de retour.
    items() donne les articles concernés ; locOf(id) la location (au retour) pour retrouver les photos de référence. */
+// couleurs du thème en cours, reprises par la page du téléphone (photo.html)
+function phTheme(){
+  const cs=getComputedStyle(document.documentElement), o={};
+  ['bg','panel','panel2','line','txt','muted','accent','on-accent','green','red','radius','bw'].forEach(n=>{ const v=cs.getPropertyValue('--'+n).trim(); if(v) o[n]=v; });
+  return o;
+}
 function phCadre(phase, num){
   return phOn() ? `<fieldset class="payfs phfs" id="phfs"><legend>${num||''}📷 Photos de l'état ${phase==='retour'?'au retour':'au départ'}<span class="ph-lg"></span></legend><div id="phbody"></div></fieldset>` : '';
 }
@@ -4733,7 +4739,7 @@ async function phTelephone(st, its, changed){
   if(!its.length) return;
   let s;
   try{ const r=await fetch('/api/photo-session',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
-      body:JSON.stringify({phase:st.phase, club:db.settings.nomAsso, items:its.map(i=>({k:i.id, nom:i.nom, plat:i.plateforme||'', type:i.type, n:phNb(st,i.id)}))})});
+      body:JSON.stringify({phase:st.phase, club:db.settings.nomAsso, theme:phTheme(), items:its.map(i=>({k:i.id, nom:i.nom, plat:i.plateforme||'', type:i.type, n:phNb(st,i.id)}))})});
     if(!r.ok) throw new Error('HTTP '+r.status); s=await r.json(); }
   catch(e){ return alertBox({titre:'📵 Photos indisponibles', html:dlgP("Le serveur du club ne répond pas, ou c'est une ancienne version.\nFermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat.")}); }
   if(!s.lan) return alertBox({titre:'📱 Autoriser les téléphones (une seule fois)', html:dlgP("Les téléphones ne sont pas encore autorisés à envoyer des photos à ce PC.\n\n1. Dans le dossier de l'appli, double-cliquez sur Autoriser-Photos-Telephone.bat et acceptez la demande de Windows (droits administrateur).\n2. Fermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat.\n\nEn attendant, cochez « Pas de photo » pour continuer.")});

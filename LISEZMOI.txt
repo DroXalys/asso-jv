@@ -301,6 +301,7 @@ PHOTOS DE L'ÉTAT (AU DÉPART ET AU RETOUR)
   Les photos (réduites automatiquement) apparaissent en direct sur le PC. ✕ pour en retirer une.
   Si le QR code ne passe pas, l'adresse est affichée en clair pour la taper dans le navigateur du téléphone.
   Le lien n'est valable que 30 minutes et ne donne accès à rien d'autre que l'envoi des photos.
+  La page du téléphone reprend les couleurs du thème choisi dans l'appli (clair, sombre, sakura…).
 - Pas de photo ? Cochez « 🚫 Pas de photo » (raison facultative). C'est obligatoire pour valider sans photo :
   l'absence de photo est notée sur la location et dans le journal des actions (« sans photo au départ (raison) »).
 - Comparaison : au retour, le cadre montre les photos du départ (ou, à défaut, celles du dernier retour) à côté

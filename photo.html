@@ -5,31 +5,34 @@
 <!-- Page ouverte sur le téléphone en scannant le QR code de l'appli (servie par serveur.ps1, port des photos).
      Elle n'a accès qu'à sa session : envoyer et retirer ses photos. -->
 <style>
-:root{color-scheme:dark}
+/* Couleurs par défaut (sombres) ; remplacées par celles du thème de l'appli reçues avec la session (voir theme()) */
+:root{color-scheme:dark;--bg:#14121f;--panel:#211d33;--panel2:#3a3456;--line:#3a3456;--txt:#f3f1ff;--muted:#b9b4d6;
+  --accent:#ff3d8b;--on-accent:#fff;--green:#7ee0a5;--red:#ff5a5a;--radius:14px;--bw:1px}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14121f;color:#f3f1ff}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt)}
 header{padding:18px 18px 6px}
 h1{font-size:21px;margin:0 0 6px}
-.sub{color:#b9b4d6;font-size:14px}
-.it{background:#211d33;border:1px solid #3a3456;border-radius:14px;margin:12px;padding:14px}
+.sub{color:var(--muted);font-size:14px}
+.it{background:var(--panel);border:var(--bw) solid var(--line);border-radius:var(--radius);margin:12px;padding:14px}
 .nm{font-weight:700;font-size:17px}
-.pl{color:#b9b4d6;font-size:13px;margin-top:2px}
+.pl{color:var(--muted);font-size:13px;margin-top:2px}
 .btns{display:flex;gap:8px;margin-top:12px}
-.b{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 10px;border-radius:12px;font-weight:700;background:#ff3d8b;color:#fff;cursor:pointer;user-select:none}
+.b{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px 10px;border-radius:min(var(--radius),12px);font-weight:700;background:var(--accent);color:var(--on-accent);cursor:pointer;user-select:none}
 .b:active{transform:scale(.98)}
-.b.g{background:#3a3456;flex:0 0 auto;padding:15px 16px}
+.b.g{background:var(--panel2);color:var(--txt);border:var(--bw) solid var(--line);flex:0 0 auto;padding:15px 16px}
 .b input{display:none}
 .th{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .th:empty{display:none}
-.ph{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;background:#000}
+.ph{position:relative;width:86px;height:86px;border-radius:min(var(--radius),10px);overflow:hidden;background:#000}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph .st{position:absolute;left:0;right:0;bottom:0;font-size:12px;text-align:center;background:rgba(0,0,0,.65);padding:2px}
-.ph.ko{outline:2px solid #ff5a5a}
+.ph .st{position:absolute;left:0;right:0;bottom:0;font-size:12px;text-align:center;background:rgba(0,0,0,.65);color:#fff;padding:2px}
+.ph.ko{outline:2px solid var(--red)}
 .ph .x{position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:15px}
-.cnt{color:#7ee0a5;font-size:13px;margin-top:6px}
-.msg{margin:24px 14px;padding:16px;border-radius:12px;background:#3a1f2b;color:#ffd5e3}
-footer{color:#8f89b3;font-size:13px;text-align:center;padding:14px 18px 40px}
-</style></head>
+.cnt{color:var(--green);font-size:13px;margin-top:6px}
+.msg{margin:24px 14px;padding:16px;border-radius:min(var(--radius),12px);border:var(--bw) solid var(--red);background:color-mix(in srgb,var(--red) 14%,var(--panel));color:var(--txt)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:14px 18px 40px}
+</style>
+</head>
 <body>
 <header><h1 id="t">📷 Photos de l'état</h1><div class="sub" id="s">Chargement…</div></header>
 <main id="m"></main>
@@ -42,10 +45,23 @@ let chain = Promise.resolve();
 
 function erreur(t){ $('#m').innerHTML = '<div class="msg">'+t+'</div>'; $('#s').textContent = ''; }
 
+// thème de l'appli (envoyé par le PC) : seules des couleurs / tailles simples sont acceptées
+function theme(T){
+  if(!T || typeof T!=='object') return;
+  const ok = /^(#[0-9a-fA-F]{3,8}|rgba?\([0-9.,\s%]+\)|\d{1,2}(\.\d+)?px)$/, r = document.documentElement;
+  ['bg','panel','panel2','line','txt','muted','accent','on-accent','green','red','radius','bw'].forEach(n => { const v = String(T[n]||'').trim(); if(ok.test(v)) r.style.setProperty('--'+n, v); });
+  // fond clair ou sombre : réglages du navigateur (barres de défilement, champs) et couleur de la barre du téléphone
+  const m = String(T.bg||'').match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if(m){ const h = m[1].length===3 ? m[1].replace(/./g,'$&$&') : m[1], [R,G,B] = [0,2,4].map(i => parseInt(h.substr(i,2),16));
+    r.style.colorScheme = (0.299*R + 0.587*G + 0.114*B) > 150 ? 'light' : 'dark';
+    const mt = document.createElement('meta'); mt.name = 'theme-color'; mt.content = '#'+h; document.head.appendChild(mt); }
+}
+
 async function charger(){
   let S;
   try{ const r = await fetch(base+'/info', {cache:'no-store'}); if(!r.ok) throw 0; S = await r.json(); }
   catch(e){ return erreur("Ce lien a expiré ou n'est plus valable.<br>Sur l'ordinateur du club, rouvrez « Prendre les photos » et scannez le nouveau QR code."); }
+  theme(S.theme);
   $('#t').textContent = '📷 ' + (S.phase==='retour' ? 'État au retour' : 'État au départ');
   $('#s').textContent = (S.club ? S.club+' · ' : '') + 'Photographiez chaque article : face avant, arrière, disque ou cartouche, et les défauts éventuels.';
   $('#m').innerHTML = (S.items||[]).map(it => `<section class="it" data-k="${esc(it.k)}">
