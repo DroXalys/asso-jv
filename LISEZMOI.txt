@@ -193,11 +193,25 @@ LOCATION SUR PLUSIEURS SEMAINES ET ACOMPTES
 - Encaisser : on saisit la somme recue, le reste du est mis a jour. Le portefeuille du membre est deduit d'office ;
   une somme superieure au reste du est creditee sur son portefeuille.
 
-VERIFICATIONS AVANT LE DEPART (⑥, NOUVELLE LOCATION)
+ÉTAPES DE LA NOUVELLE LOCATION
+- La fenêtre fonctionne comme un assistant : UNE ÉTAPE PAR ÉCRAN, avec « ← Précédent » et « Suivant → »
+  (Entrée dans un champ = Suivant). « Enregistrer la location » apparaît à la dernière étape (⑦).
+- En haut, la barre des 7 étapes reste toujours affichée : ① Membre, ② Articles, ③ Durée, ④ Paiement,
+  ⑤ Caution, ⑥ Photos, ⑦ Vérifications.
+- Chaque étape affiche son état et un résumé (nom du membre, nombre d'articles, date de retour, somme payée…) :
+    ✓ vert = fait · ! orange = fait, à noter (paiement plus tard, sans photo…) · ✕ rouge = bloquant
+    numéro grisé = attend une étape précédente · barré = sans objet (pas de caution, photos désactivées)
+- L'étape affichée est entourée dans la barre. Un clic sur une étape y va directement (sauf une étape qui attend
+  une étape précédente). « Suivant » refuse de passer une étape à faire ou bloquante et dit ce qui manque.
+- Les étapes sans objet sont sautées (ex. ⑤ Caution pour un jeu sans caution, ⑥ Photos si désactivées).
+- Ouverte depuis la fiche d'un membre et d'un article (membre et article déjà choisis), elle commence à ③ Durée.
+- À côté du bouton « Enregistrer » : « Il reste : … » (les étapes à faire) ou « ✓ Tout est prêt ».
+
+VERIFICATIONS AVANT LE DEPART (⑦, NOUVELLE LOCATION)
 - Derniere section du formulaire, avec les notes, en deux colonnes. « Verifie automatiquement » (deduit du formulaire) :
   membre a jour (ou bloque), coordonnees (ni telephone ni e-mail = avertissement), articles et date de retour,
   paiement (paye / acompte / a regler plus tard / offerte / surplus credite au portefeuille), caution dispensee.
-- « A verifier avec le membre » (cases a cocher) : « Caution de X EUR recue » (sauf dispense), « Etat du materiel verifie avec le membre » (la liste de
+- « A verifier avec le membre » (cases a cocher) : « Paiement de X EUR recu » (si une somme est encaissee aujourd'hui), « Caution de X EUR recue » (sauf dispense), « Etat du materiel verifie avec le membre » (la liste de
   controle de chaque exemplaire est rappelee, avec ses defauts deja connus) et « Date de retour annoncee au membre ».
 - Compteur dans le titre (ex. « 5/7 · 2 a cocher », puis « pret »). L'enregistrement est refuse tant qu'un point est bloquant
   (en rouge) ou qu'une case reste a cocher : les points manquants clignotent. Une case se decoche d'elle-meme si ce qu'elle
@@ -427,7 +441,7 @@ CAUTIONS
 - Reglages (Parametres) : « Caution par console » (50 EUR par defaut) et « Caution par jeu » (0 = aucune).
 - Nouvelle location : si la selection contient une console, un bloc « ⑤ Caution » apparait, dispose comme le paiement :
   montant par console / par jeu (modifiable), mode de versement, total de la caution. Une caution est creee par console louee.
-  La reception de la caution se confirme dans « ⑥ Verifications avant le depart » (case « Caution de X EUR recue ») :
+  La reception de la caution se confirme dans « ⑦ Verifications avant le depart » (case « Caution de X EUR recue ») :
   la location est REFUSEE tant que cette case n'est pas cochee, sauf dispense (ci-dessous).
   Un jeu n'exige de caution que si « Caution par jeu » est superieure a 0 dans les Parametres.
 - DISPENSE DE CAUTION (ami ou connaissance d'un membre du club...) : bouton « 🤝 Dispenser de caution » sur la bordure du

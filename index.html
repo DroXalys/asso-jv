@@ -635,6 +635,30 @@ body.nav-top .side .foot{margin:0}
 .vf-todo{cursor:pointer;border-style:dashed;border-color:var(--accent)}.vf-todo input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}
 .vf-done{border-style:solid;border-color:var(--green)}
 .vf-flash{animation:vfFlash 1s ease}
+/* barre d'étapes (nouvelle location) */
+.etapes{position:sticky;top:-38px;z-index:6;display:flex;gap:6px;margin:-4px -4px 14px;padding:8px 4px;background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));border-bottom:var(--bw) solid var(--line)}
+.et{flex:1 1 0;min-width:108px;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;border:var(--bw) solid var(--line);background:transparent;color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s}
+.et:hover{border-color:var(--accent)}
+.et i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:800;background:var(--line);color:var(--txt)}
+.et span{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.et b{font-size:13px}
+.et small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.et-ok i{background:var(--green);color:#fff}
+.et-warn i{background:var(--orange);color:#fff}.et-warn small{color:var(--orange)}
+.et-ko{border-color:var(--red)}.et-ko i{background:var(--red);color:#fff}.et-ko small{color:var(--red)}
+.et-wait,.et-off{opacity:.5}.et-off{cursor:default}.et-off b{text-decoration:line-through}
+.et-cur{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.et-cur i{background:var(--accent);color:#fff}
+.wz-off{display:none!important}
+.wz .loc-cols{grid-template-columns:1fr}
+.wz #et2 .pick-list{height:min(360px,44vh)}
+.wz #msel{height:min(330px,40vh)}
+.wz .etapes{position:static}
+.et-zone{outline:2px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:4px;border-radius:12px;transition:outline-color .2s}
+.et-reste{margin-right:auto;align-self:center;font-size:13.5px;color:var(--muted)}.et-reste b{color:var(--txt)}.et-ok{color:var(--green);font-weight:700}
+#okbtn:not(.et-pret){filter:saturate(.55)}
+@media (max-width:1000px){.etapes{flex-wrap:wrap}.et{flex-basis:22%}}
+@media (max-width:760px){.et{min-width:96px;flex-basis:30%}.et-reste{flex-basis:100%;margin-bottom:6px}}
 /* photos de l'état */
 .phfs .ph-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .phfs .ph-non{margin:0}
@@ -3958,16 +3982,17 @@ function formLocation(id, preM, preI){
   const ph = phEtat('depart'); let phDraw = ()=>{};          // photos de l'état au départ
   let tab = preI && item(preI) ? item(preI).type : 'jeu';
   if(preI && item(preI) && louable(item(preI))) sel.set(preI, tarif(item(preI).type));  // × semaines appliqué à chaque changement
-  openModal('Nouvelle location', `<form id="f">
+  openModal('Nouvelle location', `<form id="f" class="wz">
+    <nav class="etapes" id="etapes" aria-label="Étapes de la location"></nav>
     <div class="loc-cols">
-      <div><label>① Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="9"></select><div id="warn" style="margin-top:8px"></div></div>
-      <div><label style="margin-bottom:6px">② Jeux et consoles à prêter <span class="muted">(cliquez pour ajouter / retirer)</span></label>
+      <div id="et1"><label>① Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="9"></select><div id="warn" style="margin-top:8px"></div></div>
+      <div id="et2"><label style="margin-bottom:6px">② Jeux et consoles à prêter <span class="muted">(cliquez pour ajouter / retirer)</span></label>
         <div class="pick-tabs" id="tabs"></div>
         <div class="pick-tools"><input type="search" id="iq" placeholder="Filtrer : titre, plateforme…"><select id="ip"></select></div>
         <div id="ilist" class="pick-list"></div></div>
     </div>
     <div class="basket" id="basket"></div>
-    <div class="grid3">
+    <div class="grid3" id="et3">
       <label>Date de début<input type="date" name="debut" id="deb" value="${today()}" required></label>
       <label>③ Durée de la location <span class="muted">(${S.dureeLocation==7?'en semaines':'× '+S.dureeLocation+' jours'})</span>
         <span class="stepper"><button type="button" id="sm" aria-label="Moins">−</button><input type="number" id="sem" min="1" max="52" step="1" value="1" inputmode="numeric"><button type="button" id="sp" aria-label="Plus">+</button></span></label>
@@ -4003,11 +4028,11 @@ function formLocation(id, preM, preI){
         <p class="muted" id="cdinfo" style="margin:6px 0 0"></p>
       </div></div>
       <datalist id="cdmotifs">${[...new Set(db.locations.map(x=>x.cautionDispense&&x.cautionDispense.motif).filter(Boolean))].slice(-30).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></fieldset>
-    ${phCadre('depart')}
-    <fieldset class="payfs" id="vffs"><legend>⑥ Vérifications avant le départ<span class="vf-n" id="vfn"></span></legend>
+    ${phCadre('depart','⑥ ')}
+    <fieldset class="payfs" id="vffs"><legend>⑦ Vérifications avant le départ<span class="vf-n" id="vfn"></span></legend>
       <div class="vf-list" id="vflist"></div>
       <label style="margin:0">Notes (état au départ, accessoires prêtés…)<input name="notes"></label></fieldset>
-    <div class="actions">${cancelBtn}<button class="btn primary" id="okbtn">Enregistrer la location</button></div></form>`, true);
+    <div class="actions"><span class="et-reste" id="etreste"></span>${cancelBtn}<button type="button" class="btn" id="wzprev">← Précédent</button><button type="button" class="btn primary" id="wznext">Suivant →</button><button class="btn primary" id="okbtn">Enregistrer la location</button></div></form>`, true);
   const msel=$('#msel');
   const libres = () => db.items.filter(louable);
   const total = () => [...sel.values()].reduce((a,b)=>a+b,0);
@@ -4090,7 +4115,7 @@ function formLocation(id, preM, preI){
     document.querySelectorAll('#cautfs .cd-normal input, #cautfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); $('#cdmotif').tabIndex=disp?0:-1;
     syncVerif();
   };
-  /* ⑥ Vérifications : ce qui se déduit du formulaire est coché automatiquement (✓ / ! / ✕),
+  /* ⑦ Vérifications : ce qui se déduit du formulaire est coché automatiquement (✓ / ! / ✕),
      le reste (caution reçue, matériel, date de retour) se coche à la main. Une case manuelle se décoche
      si ce qu'elle valide change (autre montant de caution, autres articles, autre date). */
   const vf={};
@@ -4114,7 +4139,9 @@ function formLocation(id, preM, preI){
     else { const W=pfUse(), due=Math.round((t-W)*100)/100, pc=Math.min(p,due), det=[W>0?`portefeuille ${eur(W)}`:'', pc>0?`${esc(md)} ${eur(pc)}`:''].filter(Boolean).join(' + ');
       if(due-p>0.004) L.push({e:'warn',t:`${W+pc>0?`Acompte de ${eur(W+pc)} (${det})`:'Rien encaissé'} · reste <b>${eur(due-p)}</b> à payer`});
       else L.push({e:'ok',t:`Location payée : <b>${eur(t)}</b> (${det})`});
-      if(p>due+0.004) L.push({e:'warn',t:`<b>${eur(p-due)}</b> de plus que le dû : crédités au portefeuille${m?' de '+esc(nomM(m)):''}`,d:'Vérifiez la somme si ce n\'est pas voulu.'}); }
+      if(p>due+0.004) L.push({e:'warn',t:`<b>${eur(p-due)}</b> de plus que le dû : crédités au portefeuille${m?' de '+esc(nomM(m)):''}`,d:'Vérifiez la somme si ce n\'est pas voulu.'});
+      // argent encaissé aujourd'hui : à confirmer une fois reçu (se décoche si la somme ou le mode change)
+      if(p>0.004) man('paiement',p+'|'+md,`Paiement de <b>${eur(p)}</b> reçu (${esc(md)})`,W>0?`En plus des ${eur(W)} pris sur le portefeuille.`:'Somme encaissée aujourd\'hui (cadre ④ Paiement).'); }
     // caution
     const ct=cTotal(), cd=$('#cdisp').checked, cm=$('#cdmotif').value.trim(), cmo=$('#cmode').value;
     if(its.length && ct<=0) L.push({e:'ok',t:'Pas de caution pour cette sélection'});
@@ -4139,7 +4166,65 @@ function formLocation(id, preM, preI){
       + col('✋ À vérifier avec le membre',man,x=>`<label class="vf vf-todo${x.ok?' vf-done':''}" data-k="${x.k}"><input type="checkbox" data-k="${x.k}" data-sig="${esc(x.sig)}" ${x.ok?'checked':''}><span>${x.t}</span>${x.d?`<small>${x.d}</small>`:''}</label>`);
     const todo=man, ko=L.filter(x=>x.e==='ko').length, ok=L.filter(x=>x.e==='ok'||x.e==='warn'||x.ok).length;
     $('#vfn').innerHTML=` · ${ok}/${L.length}${ko?` <span style="color:var(--red)">· ${ko} bloquant${ko>1?'s':''}</span>`:todo.some(x=>!x.ok)?` · ${todo.filter(x=>!x.ok).length} à cocher`:' <span style="color:var(--green)">· prêt</span>'}`;
+    etapes();
   };
+  /* Barre d'étapes (en haut, reste visible en faisant défiler) : l'état de chaque étape, l'étape en cours en surbrillance
+     (la première qui reste à faire, son cadre est aussi mis en avant) et, à côté du bouton, ce qu'il reste à faire.
+     ok = fait · warn = fait, à noter · todo = à faire · ko = bloquant · wait = attend une étape précédente · off = sans objet */
+  const ETS=[[1,'Membre','#et1'],[2,'Articles','#et2'],[3,'Durée','#et3'],[4,'Paiement','#payfs'],[5,'Caution','#cautfs'],[6,'Photos','#phfs'],[7,'Vérifications','#vffs']];
+  const etats=()=>{
+    const m=membre(msel.value), its=[...sel.keys()].map(item).filter(Boolean), L=verifs(), E={}, rien={s:'wait',t:'—'};
+    if(!m) E[1]={s:'todo',t:'à choisir'};
+    else { const el=eligible(m), mx=Number(S.maxLocations)||0, enC=locsDe(m.id).filter(l=>!l.retour).length;
+      E[1]= !el.ok ? {s:'ko',t:'ne peut pas louer'} : (mx>0&&enC+its.length>mx) ? {s:'ko',t:`max ${mx} en cours`} : {s:el.infos.length?'warn':'ok',t:nomM(m)}; }
+    E[2]= its.length ? {s:'ok',t:`${its.length} article${its.length>1?'s':''}`} : {s:'todo',t:'à choisir'};
+    E[3]= !$('#deb').value ? {s:'ko',t:'date de début ?'} : !its.length ? rien : {s:'ok',t:`${weeks} ${S.dureeLocation==7?'sem.':'pér.'} → ${String($('#fin').value).slice(0,5)}`};
+    const t=total(), pd=$('#pdisp').checked&&t>0, off=pd&&document.querySelector('#payfs [name=pdtype]:checked').value==='offert';
+    if(!its.length) E[4]=rien;
+    else if(t<=0) E[4]={s:'ok',t:'rien à payer'};
+    else if(off) E[4]= $('#pdmotif').value.trim() ? {s:'ok',t:'offerte'} : {s:'ko',t:'motif à indiquer'};
+    else if(pd) E[4]={s:'warn',t:`${eur(t)} plus tard`};
+    else { const due=Math.round((t-pfUse())*100)/100, p=num($('#pay').value); E[4]= due-p>0.004 ? {s:'warn',t:`reste ${eur(due-p)}`} : {s:'ok',t:`${eur(t)} payés`}; }
+    if(!its.length) E[5]=rien;
+    else if($('#cautfs').style.display==='none') E[5]={s:'off',t:'aucune'};
+    else if($('#cdisp').checked) E[5]= $('#cdmotif').value.trim() ? {s:'ok',t:'dispensée'} : {s:'ko',t:'motif à indiquer'};
+    else E[5]={s:'ok',t:eur(cTotal())};
+    if(!phOn()) E[6]={s:'off',t:'désactivées'};
+    else if(!its.length) E[6]=rien;
+    else { const mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
+      E[6]= !mq.length ? {s:'ok',t:`${np} photo${np>1?'s':''}`} : ph.non ? {s:'warn',t:'sans photo'} : {s:'todo',t:np?`${mq.length} article${mq.length>1?'s':''} sans photo`:'à prendre'}; }
+    const nc=L.filter(x=>x.e==='todo'&&!x.ok).length, ko=L.filter(x=>x.e==='ko').length;
+    E[7]= (!m||!its.length) ? rien : nc ? {s:'todo',t:`${nc} à cocher`} : ko ? {s:'ko',t:`${ko} bloquant${ko>1?'s':''}`} : {s:'ok',t:'prêt'};
+    return E;
+  };
+  /* Assistant : une étape par écran (pg), « ← Précédent » / « Suivant → », la barre d'étapes reste au-dessus.
+     Suivant refuse de passer une étape à faire ou bloquante ; un clic sur la barre va à n'importe quelle étape
+     disponible (pas celles qui attendent une étape précédente ni celles sans objet, sautées automatiquement). */
+  let pg=1;
+  const PANES={1:['#et1'],2:['#et2','#basket'],3:['#et3'],4:['#payfs'],5:['#cautfs'],6:['#phfs'],7:['#vffs']};
+  const dispo=(E,n)=>E[n].s!=='off' && E[n].s!=='wait' && !!$(PANES[n][0]);
+  const etapes=()=>{
+    const E=etats(), afaire=ETS.filter(([n])=>E[n].s==='todo'||E[n].s==='ko'), ic={ok:'✓',warn:'!',ko:'✕'};
+    if(!dispo(E,pg)) pg=ETS.map(([n])=>n).filter(n=>n<pg&&dispo(E,n)).pop()||1;      // l'étape affichée n'a plus lieu d'être (ex. plus de caution)
+    $('#etapes').innerHTML=ETS.map(([n,lb])=>`<button type="button" class="et et-${E[n].s}${n===pg?' et-cur':''}" data-et="${n}" ${dispo(E,n)?'':'tabindex="-1" aria-disabled="true"'} title="${lb} : ${esc(E[n].t)}"><i>${ic[E[n].s]||n}</i><span><b>${lb}</b><small>${esc(E[n].t)}</small></span></button>`).join('');
+    Object.entries(PANES).forEach(([n,ss])=>ss.forEach(s=>{ const z=$(s); if(z) z.classList.toggle('wz-off', +n!==pg); }));
+    const avant=ETS.some(([n])=>n<pg&&dispo(E,n)), fin=pg===7;
+    $('#wzprev').style.display=avant?'':'none'; $('#wznext').style.display=fin?'none':''; $('#okbtn').style.display=fin?'':'none';
+    $('#etreste').innerHTML = afaire.length ? `Il reste : <b>${afaire.map(([,lb])=>lb).join(', ')}</b>` : '<span class="et-ok">✓ Tout est prêt</span>';
+    $('#okbtn').classList.toggle('et-pret', !afaire.length);
+  };
+  const aller=n=>{ pg=n; etapes(); $('#modal').scrollTop=0;
+    const f={1:'#mq',2:'#iq',3:'#sem'}[n], z=$(PANES[n][0]), c=f?$(f):z&&z.querySelector('input:not([type=hidden]):not([type=checkbox]):not([tabindex="-1"]),select,button:not(.cd-tog)');
+    if(c) setTimeout(()=>c.focus({preventScroll:true}),30); };
+  const AIDE={1:'Choisissez le membre',2:'Sélectionnez au moins un jeu ou une console',3:'Indiquez la date de début',4:'Indiquez le motif de la location offerte',5:'Indiquez le motif de la dispense de caution',6:'Prenez les photos avec un téléphone, ou cochez « Pas de photo »',7:'Cochez les vérifications'};
+  const suivant=()=>{ const E=etats();
+    if(E[pg].s==='todo'||E[pg].s==='ko'){ const z=$(PANES[pg][0]); if(z){ z.classList.remove('vf-flash'); void z.offsetWidth; z.classList.add('vf-flash'); }
+      return toast(E[pg].s==='ko'&&pg===1 ? `${ETS[0][1]} : ${E[1].t} (voir le message sous la liste)` : AIDE[pg], true); }
+    const n=ETS.map(([k])=>k).find(k=>k>pg&&dispo(etats(),k)); if(n) aller(n); };
+  const precedent=()=>{ const E=etats(), n=ETS.map(([k])=>k).filter(k=>k<pg&&dispo(E,k)).pop(); if(n) aller(n); };
+  $('#wznext').onclick=suivant; $('#wzprev').onclick=precedent;
+  $('#etapes').onclick=e=>{ const b=e.target.closest('[data-et]'); if(!b) return; const n=+b.dataset.et;
+    if(dispo(etats(),n)) aller(n); else toast(etats()[n].s==='off'?`${ETS[n-1][1]} : rien à faire pour cette location`:'Terminez d\'abord les étapes précédentes', true); };
   $('#vflist').onchange=e=>{ const c=e.target; if(!c.dataset||!c.dataset.k) return; if(c.checked) vf[c.dataset.k]={sig:c.dataset.sig}; else delete vf[c.dataset.k]; syncVerif(); };
   // bascule sur la bordure d'un cadre (caution / paiement) : les faces glissent et le cadre prend en douceur la hauteur de la nouvelle face
   const bascule=basculeFS;
@@ -4159,9 +4244,12 @@ function formLocation(id, preM, preI){
   $('#mq').oninput=fillM; $('#iq').oninput=fillI; $('#ip').onchange=fillI; msel.onchange=checkWarn; $('#deb').oninput=upd;
   phDraw = phBind(ph, ()=>[...sel.keys()].map(item).filter(Boolean), null, ()=>syncVerif());
   fillM(); fillPlat(); fillI(); fillTabs(); fillBasket(); upd();
-  (preM ? $('#iq') : $('#mq')).focus();
+  // on ouvre sur la première étape qui reste à faire (ex. membre et article déjà choisis depuis une fiche : la durée)
+  { const E=etats(), n=ETS.map(([k])=>k).find(k=>E[k].s==='todo'||E[k].s==='ko'); aller(n===1||n===2||!n ? (n||1) : 3); }
   $('#f').onsubmit = e => {
-    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    e.preventDefault();
+    if(pg!==7) return suivant();        // Entrée dans un champ = étape suivante
+    const d=Object.fromEntries(new FormData(e.target));
     const m=membre(msel.value);
     if(!m) return toast('Choisissez un membre', true);
     if(!sel.size) return toast('Sélectionnez au moins un jeu ou une console', true);
@@ -4179,11 +4267,11 @@ function formLocation(id, preM, preI){
     // portefeuille d'abord (jamais plus que le solde ni que le total), puis l'argent encaissé ; un surplus est crédité au portefeuille
     const W0=pdisp?0:Math.min(pfUse(), soldePF(m.id), totalDu); let wRest=W0;
     let aPayer=pdisp?0:num(d.pay); const exces=Math.max(0,Math.round((aPayer-(totalDu-W0))*100)/100); aPayer=Math.round((aPayer-exces)*100)/100;
-    // ⑥ : tout ce qui est bloquant ou reste à cocher empêche l'enregistrement
+    // ⑦ : tout ce qui est bloquant ou reste à cocher empêche l'enregistrement
     { syncVerif(); const L=verifs(), ko=L.find(x=>x.e==='ko'), nc=L.filter(x=>x.e==='todo'&&!x.ok), txt=h=>h.replace(/<[^>]+>/g,'');
       if(ko||nc.length){ if(!phPret(ph,[...sel.keys()].map(item).filter(Boolean))) phFlash(); document.querySelectorAll('#vflist .vf-ko, #vflist .vf-todo:not(.vf-done)').forEach(x=>{ x.classList.remove('vf-flash'); void x.offsetWidth; x.classList.add('vf-flash'); });
         $('#vffs').scrollIntoView({block:'nearest',behavior:'smooth'});
-        return toast(ko ? txt(ko.t) : `À vérifier avant d'enregistrer (⑥) : ${nc.map(x=>({caution:'caution reçue',materiel:'matériel vérifié',retour:'date de retour annoncée'})[x.k]||txt(x.t)).join(' · ')}`, true); } }
+        return toast(ko ? txt(ko.t) : `À vérifier avant d'enregistrer (⑦) : ${nc.map(x=>({paiement:'paiement reçu',caution:'caution reçue',materiel:'matériel vérifié',retour:'date de retour annoncée'})[x.k]||txt(x.t)).join(' · ')}`, true); } }
     for(const [k,prix] of sel){
       const it=item(k), lid='L'+String(db.seq.loc++).padStart(5,'0'); grp = grp||lid; tot+=prix;
       const w=pdisp?0:Math.min(wRest,prix); wRest=Math.round((wRest-w)*100)/100;
@@ -4510,8 +4598,8 @@ const phThumbs = (fs,del) => fs.map(f=>`<span class="ph-th"><img src="${esc(phSr
 
 /* Cadre « 📷 Photos de l'état » dans les formulaires de location et de retour.
    items() donne les articles concernés ; locOf(id) la location (au retour) pour retrouver les photos de référence. */
-function phCadre(phase){
-  return phOn() ? `<fieldset class="payfs phfs" id="phfs"><legend>📷 Photos de l'état ${phase==='retour'?'au retour':'au départ'}<span class="ph-lg"></span></legend><div id="phbody"></div></fieldset>` : '';
+function phCadre(phase, num){
+  return phOn() ? `<fieldset class="payfs phfs" id="phfs"><legend>${num||''}📷 Photos de l'état ${phase==='retour'?'au retour':'au départ'}<span class="ph-lg"></span></legend><div id="phbody"></div></fieldset>` : '';
 }
 function phBind(st, items, locOf, onChange){
   const box=$('#phbody'); if(!box) return ()=>{};
