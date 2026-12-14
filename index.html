@@ -6801,9 +6801,17 @@ function printCompta(){
 }
 
 /* ================= Version & nouveautés ================= */
-const APP_VERSION = '1.4';
+const APP_VERSION = '1.5';
 /* À chaque mise à jour : ajouter une entrée EN TÊTE de la liste et changer APP_VERSION (1.1, 1.2…). */
 const CHANGELOG = [
+  {v:'1.5', date:'2026-12-14', titre:'Photos de l\'état et assistants par étapes', items:[
+    'Photos de l\'état au départ et au retour, prises avec un téléphone en scannant un QR code (Autoriser-Photos-Telephone.bat une seule fois) ; « Pas de photo » possible avec une raison, notée sur la location et au journal.',
+    'Comparaison des photos du départ et du retour côte à côte, historique des photos sur la fiche de chaque jeu / console ; les photos d\'une saisie annulée sont supprimées.',
+    'Conservation des photos réglable (6 mois par défaut) : les 2 dernières locations de chaque article et les litiges (caution retenue, défaut) sont toujours gardés.',
+    'Nouvelle location en assistant : une étape par écran (membre, articles, durée, paiement, caution, photos, vérifications) avec la barre d\'étapes en haut, et case « Paiement de X € reçu ».',
+    'Retour en assistant : articles, contrôle, photos, caution, paiement et récapitulatif ; les défauts signalés au contrôle sont rappelés à l\'étape Photos.',
+    'Locations groupées par membre : liste Retour / Encaisser, page Locations (ou liste simple, au choix) et tableau de bord, avec « Rendre les N » par membre.',
+    'La page photo du téléphone reprend les couleurs du thème de l\'appli.']},
   {v:'1.4', date:'2026-12-13', titre:'Caution, portefeuille et échoppe du club', items:[
     'Nouvelle location : caution dispensée (avec motif), paiement à régler plus tard ou location offerte, et cadre ⑥ « Vérifications avant le départ ».',
     'Portefeuille des membres : créditer, rembourser, trop-perçu crédité automatiquement et déduit des locations et achats suivants (👛 dans la liste des membres).',
