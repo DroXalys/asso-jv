@@ -590,6 +590,15 @@ body.nav-top .side .foot{margin:0}
 .rm-row:not(.on) .rm-det{display:none}
 .rm-ck{display:flex;flex-wrap:wrap;gap:4px 18px}
 .rm-ck label.chk{margin-bottom:4px}
+.rw-sel{border:1px solid var(--line);border-radius:min(var(--radius),10px);background:var(--panel2);padding:9px 12px;opacity:.75}
+.rw-sel.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;opacity:1}
+#rw2 .rm-row+.rm-row,#rw4 .rm-row+.rm-row{margin-top:10px}
+#rw4 .rm-row{margin-bottom:10px}
+.rw-recap{display:grid;gap:8px}
+.ph-def{margin-top:6px;padding:5px 9px;border-left:3px solid var(--orange);border-radius:6px;background:color-mix(in srgb,var(--orange) 12%,transparent);font-size:13px;color:var(--orange)}
+.rw-r{border:1px solid var(--line);border-radius:min(var(--radius),10px);background:var(--panel2);padding:9px 12px}
+.rw-r ul{margin:6px 0 0;padding-left:20px}
+.rw-r li{margin:2px 0}
 .pick-row.match{box-shadow:inset 4px 0 0 var(--green);background:color-mix(in srgb,var(--green) 13%,transparent)}
 .pick-row.match.on{background:color-mix(in srgb,var(--accent) 22%,transparent)}
 .match-tag{display:block;font-size:12px;font-weight:600;color:var(--green);margin-top:1px}
@@ -635,6 +644,67 @@ body.nav-top .side .foot{margin:0}
 .vf-todo{cursor:pointer;border-style:dashed;border-color:var(--accent)}.vf-todo input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;accent-color:var(--green);cursor:pointer}
 .vf-done{border-style:solid;border-color:var(--green)}
 .vf-flash{animation:vfFlash 1s ease}
+/* retours groupés par membre */
+.pk-gh td{background:color-mix(in srgb,var(--accent) 9%,transparent);border-top:var(--bw) solid var(--line);padding-top:9px;padding-bottom:9px}
+.pk-grp+.pk-grp .pk-gh td{border-top-width:3px}
+.pk-retours .pk-it td:first-child{padding-left:26px}
+/* barre d'étapes (nouvelle location) */
+.etapes{position:sticky;top:-38px;z-index:6;display:flex;gap:6px;margin:-4px -4px 14px;padding:8px 4px;background-color:var(--bg);background-image:linear-gradient(var(--panel),var(--panel));border-bottom:var(--bw) solid var(--line)}
+.et{flex:1 1 0;min-width:108px;display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;border:var(--bw) solid var(--line);background:transparent;color:var(--txt);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s}
+.et:hover{border-color:var(--accent)}
+.et i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:800;background:var(--line);color:var(--txt)}
+.et span{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.et b{font-size:13px}
+.et small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.et-ok i{background:var(--green);color:#fff}
+.et-warn i{background:var(--orange);color:#fff}.et-warn small{color:var(--orange)}
+.et-ko{border-color:var(--red)}.et-ko i{background:var(--red);color:#fff}.et-ko small{color:var(--red)}
+.et-wait,.et-off{opacity:.5}.et-off{cursor:default}.et-off b{text-decoration:line-through}
+.et-cur{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.et-cur i{background:var(--accent);color:#fff}
+.wz-off{display:none!important}
+.wz .loc-cols{grid-template-columns:1fr}
+.wz #et2 .pick-list{height:min(360px,44vh)}
+.wz #msel{height:min(330px,40vh)}
+.wz .etapes{position:static}
+.et-zone{outline:2px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:4px;border-radius:12px;transition:outline-color .2s}
+.et-reste{margin-right:auto;align-self:center;font-size:13.5px;color:var(--muted)}.et-reste b{color:var(--txt)}.et-ok{color:var(--green);font-weight:700}
+#okbtn:not(.et-pret){filter:saturate(.55)}
+@media (max-width:1000px){.etapes{flex-wrap:wrap}.et{flex-basis:22%}}
+@media (max-width:760px){.et{min-width:96px;flex-basis:30%}.et-reste{flex-basis:100%;margin-bottom:6px}}
+/* photos de l'état */
+.phfs .ph-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.phfs .ph-non{margin:0}
+.phfs.ph-ok{border-color:color-mix(in srgb,var(--green) 60%,var(--line))}
+.ph-raison{max-width:560px;margin:10px 0 0}
+.ph-items{display:grid;gap:10px;margin-top:12px}
+.ph-it,.ph-h1{border:var(--bw) solid var(--line);border-radius:10px;padding:9px 11px}
+.ph-n{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ph-n .btn{margin-left:auto}
+.ph-c{font-size:12.5px;color:var(--orange)}.ph-c.ok{color:var(--green)}
+.ph-row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin-top:8px}
+.ph-lab{font-size:12.5px;color:var(--muted)}
+.ph-ths{display:flex;flex-wrap:wrap;gap:6px}
+.ph-th{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;background:#000;border:var(--bw) solid var(--line)}
+.ph-th img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.ph-x{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:12px;line-height:1;cursor:pointer;padding:0}
+.ph-qrw{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
+.ph-qr svg{width:220px;height:220px;display:block;border-radius:8px}
+.ph-steps{margin:0 0 6px 18px;padding:0;font-size:14px;line-height:1.5}
+.ph-url{word-break:break-all;user-select:all}
+.ph-st{font-weight:600;margin:10px 0 0}
+.ph-live{margin-top:12px}
+.ph-zoom{position:fixed;inset:0;z-index:80;background:rgba(5,4,15,.93);display:flex;flex-direction:column;padding:14px 18px;overflow:auto;outline:none}
+.ph-zh{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin-bottom:10px;min-height:34px}
+.ph-zh .x{margin-left:auto;background:none;border:0;color:#fff;font-size:32px;line-height:1;cursor:pointer}
+.ph-zc{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px}
+.ph-zc h4{color:#fff;margin:0 0 8px}
+.ph-zc img{width:100%;max-height:82vh;object-fit:contain;display:block;margin:0 auto 10px;border-radius:8px}
+.ph-no{color:var(--orange);font-size:13.5px}
+.ph-hist{display:grid;gap:10px}.ph-hh{font-size:14px}
+.ph-loc>.btn{margin-top:8px}
+@media (max-width:640px){.ph-qrw,.ph-row,.ph-zc{grid-template-columns:1fr}}
+
 @keyframes vfFlash{0%,100%{box-shadow:0 0 0 0 transparent}25%,65%{box-shadow:0 0 0 3px var(--red)}}
 .cot-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}.cot-head h3{margin:0}
 .cot-opt .cot-mt{display:flex;align-items:center;gap:6px;color:var(--txt);margin-top:4px}.cot-opt .cot-mt input{width:90px;margin:0}
@@ -1396,7 +1466,7 @@ async function conflict(){
   pending = false; saveErr = false; serverDown = false; clearTimeout(retryT);
   await alertBox({titre:'🔄 Données modifiées ailleurs', ok:'Mettre à jour', html:dlgP("Les données ont été modifiées entre-temps depuis un autre navigateur.\nLa page va se mettre à jour avec la dernière version : refaites votre dernière action si besoin.")});
   try{ await fetchDb(); }catch(e){}
-  currentFiche = null; $('#modal').classList.add('hidden'); setStatus(); render();
+  currentFiche = null; phAbandon(); $('#modal').classList.add('hidden'); setStatus(); render();
 }
 function setStatus(){
   const el = $('#status'); if(!el) return;
@@ -1632,7 +1702,7 @@ const dlgCancel = sur => sur ? `<button type="button" class="btn" data-sub-cance
 // après enregistrement : ferme la fenêtre superposée et met à jour la fiche du membre derrière, à la même position
 function dlgFin(sur, membreId){ if(!sur) return finish(); closeSub(); const sc=$('#modal').scrollTop; render(); ficheMembre(membreId); $('#modal').scrollTop=sc; }
 function openModal(title, html, wide){
-  gardeModal=null;
+  gardeModal=null; phAbandon();
   $('#mtitle').innerHTML = title; $('#mbody').innerHTML = html;
   $('#modal .box').classList.toggle('wide', !!wide);
   $('#modal').classList.remove('hidden');
@@ -1640,9 +1710,9 @@ function openModal(title, html, wide){
   const f = $('#mbody').querySelector('input:not([readonly]):not([type=hidden]),select,textarea');
   if(f && !wide) setTimeout(()=>f.focus(),30);
 }
-function closeAll(){ gardeModal=null; currentFiche=null; $('#modal').classList.add('hidden'); render(); }
+function closeAll(){ gardeModal=null; currentFiche=null; phAbandon(); $('#modal').classList.add('hidden'); render(); }
 /* Termine une action : revient à la fiche ouverte (si une fiche était ouverte) */
-function finish(){ gardeModal=null; const f=currentFiche; currentFiche=null; $('#modal').classList.add('hidden'); render(); if(f) f(); }
+function finish(){ gardeModal=null; phAbandon(); const f=currentFiche; currentFiche=null; $('#modal').classList.add('hidden'); render(); if(f) f(); }
 /* Garde de fermeture : quand une fenêtre en a une (fonction async -> true pour fermer), Annuler, ×, Échap et le clic
    à côté lui demandent d'abord. Remise à zéro à chaque ouverture et fermeture de fenêtre. */
 let gardeModal=null;
@@ -2478,7 +2548,7 @@ async function ideeRetirer(id){
 
 /* ================= Navigation ================= */
 let view = 'dash';
-const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',sT:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
+const ui = {imT:'membres',imMode:'ignorer',imHC:true,jQ:'',jC:'toutes',jO:'tous',jP:'tout',jN:200,stP:'saison',mQ:'',mF:'tous',mCa:false,mCc:false,mS:'nom',mD:1,cQ:'',cType:'tous',cF:'actifs',lQ:'',lF:'actives',lType:'tous',lG:'membre',lS:'defaut',lD:1,vQ:'',vF:'toutes',vP:'all',cP:'tous',cS:'defaut',cD:1,cMenu:null,maintOpen:false,vView:'stock',sQ:'',sP:'tous',sT:'tous',cpS:null,cpT:'tout',cpM:'tous',cpQ:'',vtP:'tous',vtQ:''};
 function go(v){ view=v; ui.cMenu=null; render(); window.scrollTo(0,0); }
 function render(){
   if(ENC.ask) return;
@@ -2513,6 +2583,7 @@ async function init(){
   if(migratedFlag){ migratedFlag = false; save(); }
   dbReady = true;
   render();
+  setTimeout(phMenage, 5000);
   if(ENC.recFlag) setTimeout(formNouveauMdp, 500);
   if(db.settings.versionVue!==APP_VERSION){ const maj=!!db.settings.versionVue; db.settings.versionVue=APP_VERSION; save(); if(maj) toast(`🆕 Application mise à jour en version ${APP_VERSION} : voir les nouveautés dans Paramètres`, false, null, true); }
 }
@@ -2548,7 +2619,7 @@ function vDash(){
   const ventesS=db.ventes.filter(v=>saisonOf(v.date)===s), encV=ventesS.reduce((a,v)=>a+num(v.montant),0);
   const stat=(l,v,sub,c='')=>`<div class="stat ${c}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
   const empty = !M.length && !db.items.length;
-  const tbl=(l,e)=>tableLocs(l,e);
+  const tbl=(l,e)=>tableLocs(l,e,false,true);
   return `<div class="dash-head"><div><h1>Tableau de bord</h1><p class="sub" style="margin:0">Saison ${s} · ${esc(db.settings.nomAsso)}</p></div><div id="clockw"></div></div>
   ${empty?`<div class="panel"><h2>Bienvenue 👋</h2><p>Commencez par régler les tarifs dans <a onclick="go('params')">Paramètres</a>, puis ajoutez vos jeux, consoles et membres.<br>Vous pouvez aussi <a onclick="demo()">charger des données de démonstration</a> pour découvrir l'appli (à effacer ensuite).</p></div>`:''}
   <div class="dash-2col">
@@ -2599,21 +2670,31 @@ function vDash(){
 }
 
 /* ================= Tableau des locations ================= */
-function tableLocs(list, emptyMsg, total){
+/* grp : locations groupées par membre (en-tête par membre, la colonne Membre disparaît) */
+function tableLocs(list, emptyMsg, total, grp){
   if(!list.length) return `<p class="empty">${emptyMsg||'Aucune location.'}</p>`;
-  const rows = list.map(l=>{
+  const ligne = l=>{
     const m=membre(l.membreId), it=item(l.itemId);
-    return `<tr class="${statutLoc(l)==='retard'?'row-red':''}">
+    return `<tr class="${statutLoc(l)==='retard'?'row-red':''}${grp?' pk-it':''}">
       <td class="muted">${esc(l.id)}</td>
-      <td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>
+      ${grp?'':`<td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>`}
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
       <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
       <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'||l.cautionDispense?'<br><span class="pay-caution">'+badgeCaution(l)+'</span>':''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
       <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||l.cautionDispense||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
-  }).join('');
-  const foot = total ? `<tfoot><tr><td colspan="6">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
-  return `<div class="tscroll"><table><thead><tr><th>N°</th><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>Montant</th><th>Paiement</th><th></th></tr></thead><tbody>${rows}</tbody>${foot}</table></div>`;
+  };
+  const rows = grp ? grouperParMembre(list).map(([mid,ls])=>`<tbody class="pk-grp">${teteMembre(mid,ls,8)}${ls.map(ligne).join('')}</tbody>`).join('') : `<tbody>${list.map(ligne).join('')}</tbody>`;
+  const foot = total ? `<tfoot><tr><td colspan="${grp?5:6}">${list.length} location(s)</td><td>${eur(list.reduce((a,l)=>a+num(l.montant),0))}</td><td colspan="2">reste à payer : ${eur(list.reduce((a,l)=>a+reste(l),0))}</td></tr></tfoot>`:'';
+  return `<div class="tscroll"><table><thead><tr><th>N°</th>${grp?'':'<th>Membre</th>'}<th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>Montant</th><th>Paiement</th><th></th></tr></thead>${rows}${foot}</table></div>`;
+}
+/* Regroupement par membre (même logique partout : Retour d'un article, Encaisser, page Locations, tableau de bord).
+   L'ordre de la liste est gardé : chaque membre apparaît à la place de sa première location. */
+function grouperParMembre(list){ const g=new Map(); list.forEach(l=>{ if(!g.has(l.membreId)) g.set(l.membreId,[]); g.get(l.membreId).push(l); }); return [...g]; }
+function teteMembre(mid, ls, cols){
+  const m=membre(mid), M=esc(mid), enC=locsEnCours(mid), nr=enC.filter(l=>statutLoc(l)==='retard').length, du=db.locations.filter(l=>l.membreId===mid&&!l.paye).reduce((a,l)=>a+reste(l),0);
+  return `<tr class="pk-gh${nr?' row-red':''}"><td colspan="${cols-1}"><b>👤 ${m?`<a onclick="ficheMembre('${M}')">${esc(nomM(m))}</a>`:'(membre supprimé)'}</b> <span class="muted">· carte n° ${M} · ${enC.length?`${enC.length} en cours`:'aucune en cours'}${ls.length>1?` · ${ls.length} locations dans la liste`:''}</span>${nr?' '+badge(nr+' en retard','red'):''}${du>0.004?' '+badge('Reste dû '+eur(du),'orange'):''}</td>
+    <td class="act">${enC.length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="retourMulti('${M}')">↩️ Rendre les ${enC.length}</button>`:''}</td></tr>`;
 }
 
 /* ================= Membres ================= */
@@ -3150,6 +3231,7 @@ function ficheItem(id){
     </div></div>
     ${it.vendu&&vente(it.vendu)?`<h3>Vente</h3>${tableVentes([vente(it.vendu)],'',{})}`:''}
     <h3>Historique des locations (${locs.length})</h3>${tableLocs(locs,'Jamais loué.',true)}
+    ${phHistItem(id)}
   `, true);
   currentFiche=null; init3d(it); ntInit(it,P);
   $('#mbody').querySelectorAll('td.act .btn, td a').forEach(b=>b.addEventListener('click',()=>{ if(!currentFiche) currentFiche=()=>ficheItem(id); },true));
@@ -3871,7 +3953,8 @@ function vLocations(){
   const nT=t=>db.locations.filter(l=>locOnglet(l,ui.lF)&&locType(l,t)).length;
   const filtres=ddMenu('l-filtres','⚙️ Filtres',ui.lType!=='tous'?1:0,
     ddSec('Type d\'article', ddChoix('lType',[['tous','Jeux et consoles',nT('tous')],['jeu','💿 Jeux',nT('jeu')],['console','🕹️ Consoles',nT('console')]]))
-    +ddFoot("ui.lType='tous'"));
+    +ddSec('Affichage', ddChoix('lG',[['membre','👤 Groupées par membre'],['liste','☰ Liste simple']]))
+    +ddFoot("ui.lType='tous';ui.lG='membre'"));
   return `<div class="head"><div><h1>Locations</h1><p class="sub" style="margin:0">Durée fixe : ${db.settings.dureeLocation} jours · Jeu ${eur(db.settings.tarifJeu)} · Console ${eur(db.settings.tarifConsole)}</p></div><button class="btn primary" onclick="formLocation()">＋ Nouvelle location</button></div>
   <div class="toolbar">
     <input type="search" placeholder="🔍 Rechercher : membre, n° de carte, jeu, console…" value="${esc(ui.lQ)}" oninput="ui.lQ=this.value;refreshList()">
@@ -3899,7 +3982,8 @@ function listLocations(){
   }).sort((a,b)=>tri(a,b)*d);
   const chips=[]; if(ui.lType!=='tous') chips.push([ui.lType==='jeu'?'Jeux uniquement':'Consoles uniquement',"ui.lType='tous'"]);
   if(ui.lS!=='defaut'||d<0) chips.push(['Tri : '+(LS_TRIS.find(t=>t[0]===ui.lS)||LS_TRIS[0])[1]+(d<0?' (inversé)':''),"ui.lS='defaut';ui.lD=1"]);
-  return resBarG(list.length,['location','locations'],chips)+tableLocs(list, 'Aucune location dans cette catégorie.', true);
+  if(ui.lG==='liste') chips.push(['Liste simple (non groupée)',"ui.lG='membre'"]);
+  return resBarG(list.length,['location','locations'],chips)+tableLocs(list, 'Aucune location dans cette catégorie.', true, ui.lG!=='liste');
 }
 
 /* Console capable de faire tourner les jeux choisis ? Même plateforme (reconnue comme pour les boîtiers 3D),
@@ -3920,18 +4004,20 @@ function formLocation(id, preM, preI){
   const tarif = t => (Number(t==='console'?S.tarifConsole:S.tarifJeu)||0);
   const sel = new Map();                       // id article -> prix de la location (pour toute la durée)
   let weeks = 1, payTouched = false;
+  const ph = phEtat('depart'); let phDraw = ()=>{};          // photos de l'état au départ
   let tab = preI && item(preI) ? item(preI).type : 'jeu';
   if(preI && item(preI) && louable(item(preI))) sel.set(preI, tarif(item(preI).type));  // × semaines appliqué à chaque changement
-  openModal('Nouvelle location', `<form id="f">
+  openModal('Nouvelle location', `<form id="f" class="wz">
+    <nav class="etapes" id="etapes" aria-label="Étapes de la location"></nav>
     <div class="loc-cols">
-      <div><label>① Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="9"></select><div id="warn" style="margin-top:8px"></div></div>
-      <div><label style="margin-bottom:6px">② Jeux et consoles à prêter <span class="muted">(cliquez pour ajouter / retirer)</span></label>
+      <div id="et1"><label>① Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="9"></select><div id="warn" style="margin-top:8px"></div></div>
+      <div id="et2"><label style="margin-bottom:6px">② Jeux et consoles à prêter <span class="muted">(cliquez pour ajouter / retirer)</span></label>
         <div class="pick-tabs" id="tabs"></div>
         <div class="pick-tools"><input type="search" id="iq" placeholder="Filtrer : titre, plateforme…"><select id="ip"></select></div>
         <div id="ilist" class="pick-list"></div></div>
     </div>
     <div class="basket" id="basket"></div>
-    <div class="grid3">
+    <div class="grid3" id="et3">
       <label>Date de début<input type="date" name="debut" id="deb" value="${today()}" required></label>
       <label>③ Durée de la location <span class="muted">(${S.dureeLocation==7?'en semaines':'× '+S.dureeLocation+' jours'})</span>
         <span class="stepper"><button type="button" id="sm" aria-label="Moins">−</button><input type="number" id="sem" min="1" max="52" step="1" value="1" inputmode="numeric"><button type="button" id="sp" aria-label="Plus">+</button></span></label>
@@ -3967,10 +4053,11 @@ function formLocation(id, preM, preI){
         <p class="muted" id="cdinfo" style="margin:6px 0 0"></p>
       </div></div>
       <datalist id="cdmotifs">${[...new Set(db.locations.map(x=>x.cautionDispense&&x.cautionDispense.motif).filter(Boolean))].slice(-30).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></fieldset>
-    <fieldset class="payfs" id="vffs"><legend>⑥ Vérifications avant le départ<span class="vf-n" id="vfn"></span></legend>
+    ${phCadre('depart','⑥ ')}
+    <fieldset class="payfs" id="vffs"><legend>⑦ Vérifications avant le départ<span class="vf-n" id="vfn"></span></legend>
       <div class="vf-list" id="vflist"></div>
       <label style="margin:0">Notes (état au départ, accessoires prêtés…)<input name="notes"></label></fieldset>
-    <div class="actions">${cancelBtn}<button class="btn primary" id="okbtn">Enregistrer la location</button></div></form>`, true);
+    <div class="actions"><span class="et-reste" id="etreste"></span>${cancelBtn}<button type="button" class="btn" id="wzprev">← Précédent</button><button type="button" class="btn primary" id="wznext">Suivant →</button><button class="btn primary" id="okbtn">Enregistrer la location</button></div></form>`, true);
   const msel=$('#msel');
   const libres = () => db.items.filter(louable);
   const total = () => [...sel.values()].reduce((a,b)=>a+b,0);
@@ -4022,7 +4109,7 @@ function formLocation(id, preM, preI){
       <div class="b-total"><span>Total à payer${weeks>1?` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}`:''}</span><b id="btot">${eur(total())}</b></div>`;
     document.querySelectorAll('#basket .b-x').forEach(b=>b.onclick=()=>{ sel.delete(b.dataset.id); fillI(); fillTabs(); fillBasket(); checkWarn(); });
     document.querySelectorAll('#basket input[data-id]').forEach(inp=>inp.oninput=()=>{ sel.set(inp.dataset.id,num(inp.value)); $('#btot').textContent=eur(total()); syncPay(); });
-    syncPay(); syncCaut();
+    syncPay(); syncCaut(); phDraw();
     $('#okbtn').textContent = ks.length>1 ? `Enregistrer les ${ks.length} locations` : 'Enregistrer la location';
   };
   // portefeuille : déduit d'office du total ; la somme encaissée couvre le reste, un surplus est crédité au portefeuille
@@ -4053,7 +4140,7 @@ function formLocation(id, preM, preI){
     document.querySelectorAll('#cautfs .cd-normal input, #cautfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); $('#cdmotif').tabIndex=disp?0:-1;
     syncVerif();
   };
-  /* ⑥ Vérifications : ce qui se déduit du formulaire est coché automatiquement (✓ / ! / ✕),
+  /* ⑦ Vérifications : ce qui se déduit du formulaire est coché automatiquement (✓ / ! / ✕),
      le reste (caution reçue, matériel, date de retour) se coche à la main. Une case manuelle se décoche
      si ce qu'elle valide change (autre montant de caution, autres articles, autre date). */
   const vf={};
@@ -4077,7 +4164,9 @@ function formLocation(id, preM, preI){
     else { const W=pfUse(), due=Math.round((t-W)*100)/100, pc=Math.min(p,due), det=[W>0?`portefeuille ${eur(W)}`:'', pc>0?`${esc(md)} ${eur(pc)}`:''].filter(Boolean).join(' + ');
       if(due-p>0.004) L.push({e:'warn',t:`${W+pc>0?`Acompte de ${eur(W+pc)} (${det})`:'Rien encaissé'} · reste <b>${eur(due-p)}</b> à payer`});
       else L.push({e:'ok',t:`Location payée : <b>${eur(t)}</b> (${det})`});
-      if(p>due+0.004) L.push({e:'warn',t:`<b>${eur(p-due)}</b> de plus que le dû : crédités au portefeuille${m?' de '+esc(nomM(m)):''}`,d:'Vérifiez la somme si ce n\'est pas voulu.'}); }
+      if(p>due+0.004) L.push({e:'warn',t:`<b>${eur(p-due)}</b> de plus que le dû : crédités au portefeuille${m?' de '+esc(nomM(m)):''}`,d:'Vérifiez la somme si ce n\'est pas voulu.'});
+      // argent encaissé aujourd'hui : à confirmer une fois reçu (se décoche si la somme ou le mode change)
+      if(p>0.004) man('paiement',p+'|'+md,`Paiement de <b>${eur(p)}</b> reçu (${esc(md)})`,W>0?`En plus des ${eur(W)} pris sur le portefeuille.`:'Somme encaissée aujourd\'hui (cadre ④ Paiement).'); }
     // caution
     const ct=cTotal(), cd=$('#cdisp').checked, cm=$('#cdmotif').value.trim(), cmo=$('#cmode').value;
     if(its.length && ct<=0) L.push({e:'ok',t:'Pas de caution pour cette sélection'});
@@ -4087,6 +4176,11 @@ function formLocation(id, preM, preI){
     if(its.length) man('materiel',its.map(i=>i.id).join(','),'État du matériel vérifié avec le membre',
       its.map(i=>{ const c=jqChecks(i), kd=c.filter(x=>!x.ok).map(x=>x.d); return `${icon(i.type)} <b>${esc(i.nom)}</b> : ${c.filter(x=>x.ok).map(x=>esc(x.t.toLowerCase())).join(', ')}${kd.length?` · <span class="vf-def">défaut déjà connu : ${esc(kd.join(', '))}</span>`:''}`; }).join('<br>'));
     if(its.length && fin) man('retour',fin,`Date de retour annoncée au membre : <b>${esc(fin)}</b>`,'');
+    // photos de l'état : prises pour chaque article, ou « Pas de photo » coché (noté sur la location)
+    if(its.length && phOn()){ const mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
+      if(!mq.length) L.push({e:'ok',t:`📷 Photos de l'état prises (${np})`});
+      else if(ph.non) L.push({e:'warn',t:`📷 Pas de photo au départ${np?` pour ${mq.length} article(s)`:''}`,d:ph.raison.trim()?esc(ph.raison.trim()):'Aucune raison indiquée'});
+      else L.push({e:'ko',t:`📷 Photos de l'état : à prendre, ou cocher « Pas de photo »`,d:`Sans photo : ${mq.map(i=>esc(i.nom)).join(', ')}`}); }
     return L;
   };
   const syncVerif=()=>{ const L=verifs(), ic={ok:'✓',warn:'!',ko:'✕'};
@@ -4097,7 +4191,65 @@ function formLocation(id, preM, preI){
       + col('✋ À vérifier avec le membre',man,x=>`<label class="vf vf-todo${x.ok?' vf-done':''}" data-k="${x.k}"><input type="checkbox" data-k="${x.k}" data-sig="${esc(x.sig)}" ${x.ok?'checked':''}><span>${x.t}</span>${x.d?`<small>${x.d}</small>`:''}</label>`);
     const todo=man, ko=L.filter(x=>x.e==='ko').length, ok=L.filter(x=>x.e==='ok'||x.e==='warn'||x.ok).length;
     $('#vfn').innerHTML=` · ${ok}/${L.length}${ko?` <span style="color:var(--red)">· ${ko} bloquant${ko>1?'s':''}</span>`:todo.some(x=>!x.ok)?` · ${todo.filter(x=>!x.ok).length} à cocher`:' <span style="color:var(--green)">· prêt</span>'}`;
+    etapes();
   };
+  /* Barre d'étapes (en haut, reste visible en faisant défiler) : l'état de chaque étape, l'étape en cours en surbrillance
+     (la première qui reste à faire, son cadre est aussi mis en avant) et, à côté du bouton, ce qu'il reste à faire.
+     ok = fait · warn = fait, à noter · todo = à faire · ko = bloquant · wait = attend une étape précédente · off = sans objet */
+  const ETS=[[1,'Membre','#et1'],[2,'Articles','#et2'],[3,'Durée','#et3'],[4,'Paiement','#payfs'],[5,'Caution','#cautfs'],[6,'Photos','#phfs'],[7,'Vérifications','#vffs']];
+  const etats=()=>{
+    const m=membre(msel.value), its=[...sel.keys()].map(item).filter(Boolean), L=verifs(), E={}, rien={s:'wait',t:'—'};
+    if(!m) E[1]={s:'todo',t:'à choisir'};
+    else { const el=eligible(m), mx=Number(S.maxLocations)||0, enC=locsDe(m.id).filter(l=>!l.retour).length;
+      E[1]= !el.ok ? {s:'ko',t:'ne peut pas louer'} : (mx>0&&enC+its.length>mx) ? {s:'ko',t:`max ${mx} en cours`} : {s:el.infos.length?'warn':'ok',t:nomM(m)}; }
+    E[2]= its.length ? {s:'ok',t:`${its.length} article${its.length>1?'s':''}`} : {s:'todo',t:'à choisir'};
+    E[3]= !$('#deb').value ? {s:'ko',t:'date de début ?'} : !its.length ? rien : {s:'ok',t:`${weeks} ${S.dureeLocation==7?'sem.':'pér.'} → ${String($('#fin').value).slice(0,5)}`};
+    const t=total(), pd=$('#pdisp').checked&&t>0, off=pd&&document.querySelector('#payfs [name=pdtype]:checked').value==='offert';
+    if(!its.length) E[4]=rien;
+    else if(t<=0) E[4]={s:'ok',t:'rien à payer'};
+    else if(off) E[4]= $('#pdmotif').value.trim() ? {s:'ok',t:'offerte'} : {s:'ko',t:'motif à indiquer'};
+    else if(pd) E[4]={s:'warn',t:`${eur(t)} plus tard`};
+    else { const due=Math.round((t-pfUse())*100)/100, p=num($('#pay').value); E[4]= due-p>0.004 ? {s:'warn',t:`reste ${eur(due-p)}`} : {s:'ok',t:`${eur(t)} payés`}; }
+    if(!its.length) E[5]=rien;
+    else if($('#cautfs').style.display==='none') E[5]={s:'off',t:'aucune'};
+    else if($('#cdisp').checked) E[5]= $('#cdmotif').value.trim() ? {s:'ok',t:'dispensée'} : {s:'ko',t:'motif à indiquer'};
+    else E[5]={s:'ok',t:eur(cTotal())};
+    if(!phOn()) E[6]={s:'off',t:'désactivées'};
+    else if(!its.length) E[6]=rien;
+    else { const mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
+      E[6]= !mq.length ? {s:'ok',t:`${np} photo${np>1?'s':''}`} : ph.non ? {s:'warn',t:'sans photo'} : {s:'todo',t:np?`${mq.length} article${mq.length>1?'s':''} sans photo`:'à prendre'}; }
+    const nc=L.filter(x=>x.e==='todo'&&!x.ok).length, ko=L.filter(x=>x.e==='ko').length;
+    E[7]= (!m||!its.length) ? rien : nc ? {s:'todo',t:`${nc} à cocher`} : ko ? {s:'ko',t:`${ko} bloquant${ko>1?'s':''}`} : {s:'ok',t:'prêt'};
+    return E;
+  };
+  /* Assistant : une étape par écran (pg), « ← Précédent » / « Suivant → », la barre d'étapes reste au-dessus.
+     Suivant refuse de passer une étape à faire ou bloquante ; un clic sur la barre va à n'importe quelle étape
+     disponible (pas celles qui attendent une étape précédente ni celles sans objet, sautées automatiquement). */
+  let pg=1;
+  const PANES={1:['#et1'],2:['#et2','#basket'],3:['#et3'],4:['#payfs'],5:['#cautfs'],6:['#phfs'],7:['#vffs']};
+  const dispo=(E,n)=>E[n].s!=='off' && E[n].s!=='wait' && !!$(PANES[n][0]);
+  const etapes=()=>{
+    const E=etats(), afaire=ETS.filter(([n])=>E[n].s==='todo'||E[n].s==='ko'), ic={ok:'✓',warn:'!',ko:'✕'};
+    if(!dispo(E,pg)) pg=ETS.map(([n])=>n).filter(n=>n<pg&&dispo(E,n)).pop()||1;      // l'étape affichée n'a plus lieu d'être (ex. plus de caution)
+    $('#etapes').innerHTML=ETS.map(([n,lb])=>`<button type="button" class="et et-${E[n].s}${n===pg?' et-cur':''}" data-et="${n}" ${dispo(E,n)?'':'tabindex="-1" aria-disabled="true"'} title="${lb} : ${esc(E[n].t)}"><i>${ic[E[n].s]||n}</i><span><b>${lb}</b><small>${esc(E[n].t)}</small></span></button>`).join('');
+    Object.entries(PANES).forEach(([n,ss])=>ss.forEach(s=>{ const z=$(s); if(z) z.classList.toggle('wz-off', +n!==pg); }));
+    const avant=ETS.some(([n])=>n<pg&&dispo(E,n)), fin=pg===7;
+    $('#wzprev').style.display=avant?'':'none'; $('#wznext').style.display=fin?'none':''; $('#okbtn').style.display=fin?'':'none';
+    $('#etreste').innerHTML = afaire.length ? `Il reste : <b>${afaire.map(([,lb])=>lb).join(', ')}</b>` : '<span class="et-ok">✓ Tout est prêt</span>';
+    $('#okbtn').classList.toggle('et-pret', !afaire.length);
+  };
+  const aller=n=>{ pg=n; etapes(); $('#modal').scrollTop=0;
+    const f={1:'#mq',2:'#iq',3:'#sem'}[n], z=$(PANES[n][0]), c=f?$(f):z&&z.querySelector('input:not([type=hidden]):not([type=checkbox]):not([tabindex="-1"]),select,button:not(.cd-tog)');
+    if(c) setTimeout(()=>c.focus({preventScroll:true}),30); };
+  const AIDE={1:'Choisissez le membre',2:'Sélectionnez au moins un jeu ou une console',3:'Indiquez la date de début',4:'Indiquez le motif de la location offerte',5:'Indiquez le motif de la dispense de caution',6:'Prenez les photos avec un téléphone, ou cochez « Pas de photo »',7:'Cochez les vérifications'};
+  const suivant=()=>{ const E=etats();
+    if(E[pg].s==='todo'||E[pg].s==='ko'){ const z=$(PANES[pg][0]); if(z){ z.classList.remove('vf-flash'); void z.offsetWidth; z.classList.add('vf-flash'); }
+      return toast(E[pg].s==='ko'&&pg===1 ? `${ETS[0][1]} : ${E[1].t} (voir le message sous la liste)` : AIDE[pg], true); }
+    const n=ETS.map(([k])=>k).find(k=>k>pg&&dispo(etats(),k)); if(n) aller(n); };
+  const precedent=()=>{ const E=etats(), n=ETS.map(([k])=>k).filter(k=>k<pg&&dispo(E,k)).pop(); if(n) aller(n); };
+  $('#wznext').onclick=suivant; $('#wzprev').onclick=precedent;
+  $('#etapes').onclick=e=>{ const b=e.target.closest('[data-et]'); if(!b) return; const n=+b.dataset.et;
+    if(dispo(etats(),n)) aller(n); else toast(etats()[n].s==='off'?`${ETS[n-1][1]} : rien à faire pour cette location`:'Terminez d\'abord les étapes précédentes', true); };
   $('#vflist').onchange=e=>{ const c=e.target; if(!c.dataset||!c.dataset.k) return; if(c.checked) vf[c.dataset.k]={sig:c.dataset.sig}; else delete vf[c.dataset.k]; syncVerif(); };
   // bascule sur la bordure d'un cadre (caution / paiement) : les faces glissent et le cadre prend en douceur la hauteur de la nouvelle face
   const bascule=basculeFS;
@@ -4115,10 +4267,14 @@ function formLocation(id, preM, preI){
   $('#pfl').onchange=()=>{ payTouched=false; syncPay(); };
   $('#cc').oninput=syncCaut; $('#cj').oninput=syncCaut; $('#cmode').onchange=syncVerif; document.querySelector('#payfs select[name=mode]').onchange=syncVerif; $('#cdmotif').oninput=syncVerif; $('#pdmotif').oninput=syncVerif;
   $('#mq').oninput=fillM; $('#iq').oninput=fillI; $('#ip').onchange=fillI; msel.onchange=checkWarn; $('#deb').oninput=upd;
+  phDraw = phBind(ph, ()=>[...sel.keys()].map(item).filter(Boolean), null, ()=>syncVerif());
   fillM(); fillPlat(); fillI(); fillTabs(); fillBasket(); upd();
-  (preM ? $('#iq') : $('#mq')).focus();
+  // on ouvre sur la première étape qui reste à faire (ex. membre et article déjà choisis depuis une fiche : la durée)
+  { const E=etats(), n=ETS.map(([k])=>k).find(k=>E[k].s==='todo'||E[k].s==='ko'); aller(n===1||n===2||!n ? (n||1) : 3); }
   $('#f').onsubmit = e => {
-    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    e.preventDefault();
+    if(pg!==7) return suivant();        // Entrée dans un champ = étape suivante
+    const d=Object.fromEntries(new FormData(e.target));
     const m=membre(msel.value);
     if(!m) return toast('Choisissez un membre', true);
     if(!sel.size) return toast('Sélectionnez au moins un jeu ou une console', true);
@@ -4136,11 +4292,11 @@ function formLocation(id, preM, preI){
     // portefeuille d'abord (jamais plus que le solde ni que le total), puis l'argent encaissé ; un surplus est crédité au portefeuille
     const W0=pdisp?0:Math.min(pfUse(), soldePF(m.id), totalDu); let wRest=W0;
     let aPayer=pdisp?0:num(d.pay); const exces=Math.max(0,Math.round((aPayer-(totalDu-W0))*100)/100); aPayer=Math.round((aPayer-exces)*100)/100;
-    // ⑥ : tout ce qui est bloquant ou reste à cocher empêche l'enregistrement
+    // ⑦ : tout ce qui est bloquant ou reste à cocher empêche l'enregistrement
     { syncVerif(); const L=verifs(), ko=L.find(x=>x.e==='ko'), nc=L.filter(x=>x.e==='todo'&&!x.ok), txt=h=>h.replace(/<[^>]+>/g,'');
-      if(ko||nc.length){ document.querySelectorAll('#vflist .vf-ko, #vflist .vf-todo:not(.vf-done)').forEach(x=>{ x.classList.remove('vf-flash'); void x.offsetWidth; x.classList.add('vf-flash'); });
+      if(ko||nc.length){ if(!phPret(ph,[...sel.keys()].map(item).filter(Boolean))) phFlash(); document.querySelectorAll('#vflist .vf-ko, #vflist .vf-todo:not(.vf-done)').forEach(x=>{ x.classList.remove('vf-flash'); void x.offsetWidth; x.classList.add('vf-flash'); });
         $('#vffs').scrollIntoView({block:'nearest',behavior:'smooth'});
-        return toast(ko ? txt(ko.t) : `À vérifier avant d'enregistrer (⑥) : ${nc.map(x=>({caution:'caution reçue',materiel:'matériel vérifié',retour:'date de retour annoncée'})[x.k]||txt(x.t)).join(' · ')}`, true); } }
+        return toast(ko ? txt(ko.t) : `À vérifier avant d'enregistrer (⑦) : ${nc.map(x=>({paiement:'paiement reçu',caution:'caution reçue',materiel:'matériel vérifié',retour:'date de retour annoncée'})[x.k]||txt(x.t)).join(' · ')}`, true); } }
     for(const [k,prix] of sel){
       const it=item(k), lid='L'+String(db.seq.loc++).padStart(5,'0'); grp = grp||lid; tot+=prix;
       const w=pdisp?0:Math.min(wRest,prix); wRest=Math.round((wRest-w)*100)/100;
@@ -4152,16 +4308,18 @@ function formLocation(id, preM, preI){
         else if(cm>0) nl.caution={montant:cm, dateVerse:today(), modeVerse:d.cmode||'Espèces', parVerse:operateur()}; }
       if(offert && prix>0){ nl.montant=0; nl.offerte={motif:pmotif, montant:prix, par:operateur()||'', le:today()}; }
       else if(pdisp && prix>0) nl.paiementDiffere={note:pmotif, par:operateur()||'', le:today()};
+      { const pr=phRecord(ph,k); if(pr) nl.photos={depart:pr}; }
       if(w>0) setVerse(nl, w, today(), PF);
       if(part>0 || w<=0) setVerse(nl, w+part, w+part>0?today():null, d.mode);
       db.locations.push(nl);
     }
+    phFin(ph, phGardees(ph,[...sel.keys()].map(item).filter(Boolean)));      // photos des articles retirés de la sélection : supprimées
     const n=sel.size, it0=item([...sel.keys()][0]), wUsed=Math.round((W0-wRest)*100)/100;
     if(wUsed>0) pfMouv(m.id, -wUsed, 'usage', {lib:n>1?`${n} locations (${grp}…)`:`Location ${grp} — ${it0.nom}`, ref:grp});
     if(exces>0) pfMouv(m.id, exces, 'credit', {mode:d.mode, lib:`Trop-perçu sur la location ${grp}`, ref:grp});
     save();
     const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = (offert ? ` · offerte (${pmotif})` : pdisp ? ` · ${eur(totalDu)} à régler plus tard${pmotif?' ('+pmotif+')':''}` : (wUsed>0?` · ${eur(wUsed)} pris sur le portefeuille`:'') + (totalDu-wUsed-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-wUsed-num(d.pay))} à payer` : '') + (exces>0?` · +${eur(exces)} crédités au portefeuille (solde ${eur(soldePF(m.id))})`:'')) + (cautTot>0 ? (disp ? ` · caution dispensée (${dmotif})` : ` · caution ${eur(cautTot)} encaissée`) : '');
-    toast(n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`,false,'location');
+    toast((n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`)+phNote(ph,[...sel.keys()].map(item).filter(Boolean)),false,'location');
 
     finish();
   };
@@ -4171,6 +4329,7 @@ function formLocationEdit(id){
   const m=membre(l.membreId), it=item(l.itemId);
   openModal(`Location ${esc(l.id)}`, `<form id="f">
     <div class="fiche" style="margin-bottom:14px"><div><span>Membre</span>${esc(nomM(m))} (${esc(l.membreId)})</div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div></div>
+    ${l.photos?`<h3 style="margin-top:0">📷 Photos de l'état</h3>${phLoc(l)}`:''}
     <div class="grid3">
       <label>Date de début<input type="date" name="debut" value="${esc(l.debut)}" required></label>
       <label>Retour prévu<input type="date" name="finPrevue" value="${esc(l.finPrevue)}" required></label>
@@ -4299,7 +4458,7 @@ function appliquerRetour(l, o){
       msg = ret>0 ? ` · caution : ${eur(num(l.caution.montant)-ret)} rendus, ${eur(ret)} retenus` : ` · caution de ${eur(l.caution.montant)} rendue`; }
     else if(det) msg=` · caution de ${eur(l.caution.montant)} toujours détenue`;
     if(it){ const nv=[]; ck0.forEach(c=>{ const ok=!!(o.cks||{})[c.k]; if(c.ok&&!ok) nv.push(c.d); jqSetCheck(it,c.k,ok); });
-      if(nv.length){ l.notes=(l.notes?l.notes+' | ':'')+'Contrôle au retour : '+nv.join(', '); msg+=' · '+nv.join(', '); } }
+      if(nv.length){ l.defautsRetour=nv; l.notes=(l.notes?l.notes+' | ':'')+'Contrôle au retour : '+nv.join(', '); msg+=' · '+nv.join(', '); } }
     return msg;
   }};
 }
@@ -4313,91 +4472,426 @@ function retenueAuto(ck0, isOff, cact, mot, state){
   cact.dispatchEvent(new Event('change'));
 }
 const locsEnCours = mid => db.locations.filter(l=>l.membreId===mid && !l.retour).sort((a,b)=>a.finPrevue.localeCompare(b.finPrevue));
-function retourLoc(id){
-  const l=db.locations.find(x=>x.id===id), it=item(l.itemId);
-  const late = diffDays(l.finPrevue,today()), autres=locsEnCours(l.membreId).filter(x=>x.id!==l.id);
-  openModal('Retour de location', `<form id="f">
-    <p>${esc(nomM(membre(l.membreId)))} rend ${it?icon(it.type)+' <b>'+esc(it.nom)+'</b>':''}<br><span class="muted">Début le ${fd(l.debut)} · retour prévu le ${fd(l.finPrevue)}</span>${late>0?' '+badge(late+' jour(s) de retard','red'):''}</p>
-    ${autres.length?`<div class="warn orange">${esc(nomM(membre(l.membreId)))} a aussi <b>${autres.length} autre${autres.length>1?'s':''} article${autres.length>1?'s':''}</b> en cours : ${autres.map(x=>esc((item(x.itemId)||{}).nom||x.itemId)).join(', ')}.
-      <button type="button" class="btn sm" style="margin-left:6px" onclick="retourMulti('${esc(l.membreId)}',['${esc(l.id)}'])">↩️ Rendre plusieurs articles</button></div>`:''}
-    <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<l.debut?l.debut:today()}" min="${l.debut}" required></label>
-    <label>État de l'article au retour<select name="etat">${opts(ETATS, it?.etat||'Bon')}</select></label></div>
-    ${it?`<fieldset><legend>🔍 Contrôle de l'article <span class="muted">(repris de la notice)</span></legend><div class="grid2">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>
-      <p class="muted" style="margin:6px 0 0;font-size:13px">Décochez ce qui manque ou est abîmé. Un défaut apparu pendant la location propose une retenue sur la caution.</p></fieldset>`:''}
-    ${!l.paye?`<fieldset><legend>⚠️ Cette location n'est pas encore payée (reste ${eur(reste(l))})</legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
-    ${cautionEtat(l)==='detenue'?`<fieldset><legend>💶 Caution : ${eur(l.caution.montant)} détenue</legend>
-      <div class="grid3"><label>Que faire de la caution ?<select name="cact" id="cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie (dégâts…)</option><option value="garder">La garder pour l'instant</option></select></label>
-      <label id="lret" style="display:none">Somme retenue (€)<input type="number" step="0.01" min="0" max="${num(l.caution.montant)}" name="cret" value="0"></label>
-      <label id="lcm">Remboursement : mode<select name="cmode">${opts(MODES)}</select></label></div>
-      <label id="lmot" style="display:none">Motif de la retenue<input name="cmotif" placeholder="Ex. manette cassée"></label></fieldset>`:cautionEtat(l)==='attendue'?`<p class="warn orange">⚠️ La caution de ${eur(l.caution.montant)} n'a jamais été versée pour cette location (voir « Caution » dans la liste).</p>`:''}
-    <label>Remarque (ajoutée aux notes)<textarea name="rq" rows="2"></textarea></label>
-    <div class="actions">${cancelBtn}<button class="btn primary">Valider le retour</button></div></form>`);
-  if($('#cact')){ const sync=()=>{ const v=$('#cact').value; $('#lret').style.display=v==='retenir'?'':'none'; $('#lmot').style.display=v==='retenir'?'':'none'; $('#lcm').style.display=v==='garder'?'none':''; }; $('#cact').onchange=sync; sync(); }
-  const ck0=it?jqChecks(it):[], mot=$('#f [name=cmotif]'), st={manuel:false};
-  if(mot) mot.addEventListener('input',()=>{ st.manuel=true; });
-  document.querySelectorAll('#f input[data-k]').forEach(inp=>inp.addEventListener('change',()=>retenueAuto(ck0,k=>!$(`#f input[data-k="${k}"]`).checked,$('#cact'),mot,st)));
-  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
-    const r=appliquerRetour(l,{date:d.retour, etat:d.etat, rq:d.rq, encaisser:!!d.paye, mode:d.mode, cact:d.cact, cret:d.cret, cmotif:d.cmotif, cmode:d.cmode,
-      cks:Object.fromEntries(ck0.map(c=>[c.k,!!d['ck_'+c.k]]))});
-    if(r.err) return toast(r.err,true);
-    const cmsg=r.go(); save(); toast(`Retour enregistré — ${it?it.nom:'article'} de nouveau disponible${cmsg}`,false,'retour'); finish(); };
+/* Moteur d'assistant (une étape par écran) : barre d'étapes #etapes, boutons #wzprev / #wznext / #okbtn, ligne #etreste.
+   cfg.ETS = [[n, libellé, [sélecteurs des cadres de l'étape]]] (n = 1..N), cfg.etats() = {n:{s,t}}
+   s : ok · warn (fait, à noter) · todo (à faire) · ko (bloquant) · wait (attend une étape précédente) · off (sans objet, sautée) */
+function wzMoteur(cfg){
+  const W={pg:1}, ETS=cfg.ETS, der=ETS[ETS.length-1][0], ic={ok:'✓',warn:'!',ko:'✕'};
+  const dispo=(E,n)=>E[n].s!=='off' && E[n].s!=='wait' && !!$(ETS[n-1][2][0]);
+  W.etapes=()=>{
+    const E=cfg.etats(), af=ETS.filter(([n])=>E[n].s==='todo'||E[n].s==='ko');
+    if(!dispo(E,W.pg)) W.pg=ETS.map(([n])=>n).filter(n=>n<W.pg&&dispo(E,n)).pop()||1;
+    $('#etapes').innerHTML=ETS.map(([n,lb])=>`<button type="button" class="et et-${E[n].s}${n===W.pg?' et-cur':''}" data-et="${n}" ${dispo(E,n)?'':'tabindex="-1" aria-disabled="true"'} title="${lb} : ${esc(E[n].t)}"><i>${ic[E[n].s]||n}</i><span><b>${lb}</b><small>${esc(E[n].t)}</small></span></button>`).join('');
+    ETS.forEach(([n,,ss])=>ss.forEach(s=>{ const z=$(s); if(z) z.classList.toggle('wz-off', n!==W.pg); }));
+    $('#wzprev').style.display=ETS.some(([n])=>n<W.pg&&dispo(E,n))?'':'none';
+    $('#wznext').style.display=W.pg===der?'none':''; $('#okbtn').style.display=W.pg===der?'':'none';
+    $('#etreste').innerHTML = af.length ? `Il reste : <b>${af.map(([,lb])=>lb).join(', ')}</b>` : '<span class="et-ok">✓ Tout est prêt</span>';
+    $('#okbtn').classList.toggle('et-pret', !af.length);
+    if(cfg.apres) cfg.apres(W.pg);
+  };
+  W.aller=n=>{ W.pg=n; W.etapes(); $('#modal').scrollTop=0;
+    const z=$(ETS[n-1][2][0]), c=(cfg.focus&&cfg.focus[n]&&$(cfg.focus[n])) || (z&&z.querySelector('input:not([type=hidden]):not([type=checkbox]):not([tabindex="-1"]),select'));
+    if(c) setTimeout(()=>c.focus({preventScroll:true}),30); };
+  W.suivant=()=>{ const E=cfg.etats();
+    if(E[W.pg].s==='todo'||E[W.pg].s==='ko'){ const z=$(ETS[W.pg-1][2][0]); if(z){ z.classList.remove('vf-flash'); void z.offsetWidth; z.classList.add('vf-flash'); }
+      return toast((cfg.aide&&cfg.aide[W.pg])||`${ETS[W.pg-1][1]} : ${E[W.pg].t}`, true); }
+    const n=ETS.map(([k])=>k).find(k=>k>W.pg&&dispo(cfg.etats(),k)); if(n) W.aller(n); };
+  W.precedent=()=>{ const E=cfg.etats(), n=ETS.map(([k])=>k).filter(k=>k<W.pg&&dispo(E,k)).pop(); if(n) W.aller(n); };
+  W.dernier=()=>W.pg===der;
+  $('#wznext').onclick=W.suivant; $('#wzprev').onclick=W.precedent;
+  $('#etapes').onclick=e=>{ const b=e.target.closest('[data-et]'); if(!b) return; const n=+b.dataset.et, E=cfg.etats();
+    if(dispo(E,n)) W.aller(n); else toast(E[n].s==='off'?`${ETS[n-1][1]} : rien à faire ici`:'Terminez d\'abord les étapes précédentes', true); };
+  return W;
 }
-/* Retour groupé : un membre rend plusieurs articles (ou tous) en une seule fois.
-   Chaque article garde son état, sa liste de contrôle et sa caution ; la date, le paiement du reste et la remarque sont communs. */
+const wzBoutons = ok => `<div class="actions"><span class="et-reste" id="etreste"></span>${cancelBtn}<button type="button" class="btn" id="wzprev">← Précédent</button><button type="button" class="btn primary" id="wznext">Suivant →</button><button class="btn primary" id="okbtn">${ok}</button></div>`;
+
+/* Retour : un seul assistant pour un ou plusieurs articles d'un membre.
+   ① Articles rendus et date · ② Contrôle (état, liste de contrôle) · ③ Photos · ④ Caution · ⑤ Paiement du reste · ⑥ Récapitulatif.
+   Un défaut apparu pendant la location (case décochée au ②) propose une retenue sur la caution au ④. */
+function retourLoc(id){ const l=db.locations.find(x=>x.id===id); if(l) retourMulti(l.membreId,[id]); }
 function retourMulti(mid, pre){
   const m=membre(mid), ls=locsEnCours(mid);
   if(!ls.length) return toast('Aucune location en cours pour ce membre', true);
-  const on0=new Set(pre&&pre.length?pre:ls.map(l=>l.id)), deb=ls.reduce((a,l)=>l.debut>a?l.debut:a,'');
-  const anyDet=ls.some(l=>cautionEtat(l)==='detenue'), anyDue=ls.some(l=>!l.paye);
-  const row=l=>{ const it=item(l.itemId), id=esc(l.id), late=diffDays(l.finPrevue,today()), det=cautionEtat(l)==='detenue';
-    return `<div class="rm-row${on0.has(l.id)?' on':''}" data-id="${id}">
-      <label class="chk rm-head"><input type="checkbox" name="sel_${id}" ${on0.has(l.id)?'checked':''}>
-        <span class="rm-t">${it?icon(it.type):''} <b>${esc(it?it.nom:l.itemId)}</b> <span class="muted">· ${esc(l.itemId)} · prévu le ${fd(l.finPrevue)}</span></span>
-        <span class="rm-meta">${late>0?badge(late+' j de retard','red'):''}${!l.paye?badge('Reste '+eur(reste(l)),'orange'):''}${badgeCaution(l)}</span></label>
-      <div class="rm-det">
-        <div class="grid2"><label>État au retour<select name="etat_${id}">${opts(ETATS, it?.etat||'Bon')}</select></label>
-          ${det?`<label>Caution de ${eur(l.caution.montant)}<select name="cact_${id}" class="rm-cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie</option><option value="garder">La garder pour l'instant</option></select></label>`:'<span></span>'}</div>
-        ${det?`<div class="grid2 rm-ret" style="display:none"><label>Somme retenue (€)<input type="number" step="0.01" min="0" max="${num(l.caution.montant)}" name="cret_${id}" value="0"></label><label>Motif de la retenue<input name="cmot_${id}" class="rm-mot" placeholder="Ex. manette cassée"></label></div>`:''}
-        ${it?`<div class="rm-ck">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${id}_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}</label>`).join('')}</div>`:''}
-      </div></div>`; };
-  openModal('↩️ Retour de plusieurs articles', `<form id="f">
-    <p><b>${esc(nomM(m))}</b> a <b>${ls.length}</b> article${ls.length>1?'s':''} en cours. Cochez ceux qui sont rendus.
-      <button type="button" class="btn sm" id="rmall">Tout cocher</button> <button type="button" class="btn sm" id="rmnone">Tout décocher</button></p>
-    <div class="grid2"><label>Date de retour<input type="date" name="retour" value="${today()<deb?deb:today()}" required></label>
-      <label>Remarque commune (ajoutée aux notes)<input name="rq" placeholder="Facultatif"></label></div>
-    <div class="rm-list">${ls.map(row).join('')}</div>
-    ${anyDue?`<fieldset id="rmpay"><legend>⚠️ Reste à payer : <span id="rmreste"></span></legend><div class="grid2"><label class="chk" style="margin-top:22px"><input type="checkbox" name="paye"> Encaisser le reste maintenant</label><label>Mode<select name="mode">${opts(MODES)}</select></label></div></fieldset>`:''}
-    ${anyDet?`<label id="rmcm" style="max-width:320px">Remboursement des cautions : mode<select name="cmode">${opts(MODES)}</select></label>`:''}
-    <div class="actions">${cancelBtn}<button class="btn primary" id="rmgo">Valider le retour</button></div></form>`, true);
-  const rows=[...document.querySelectorAll('#f .rm-row')], loc=r=>ls.find(l=>l.id===r.dataset.id);
-  const refresh=()=>{
-    const sel=rows.filter(r=>r.querySelector('[name^=sel_]').checked);
-    rows.forEach(r=>r.classList.toggle('on',sel.includes(r)));
-    $('#rmgo').textContent=sel.length?`Valider le retour (${sel.length} article${sel.length>1?'s':''})`:'Valider le retour';
-    if($('#rmpay')){ const du=sel.map(loc).filter(l=>!l.paye).reduce((a,l)=>a+reste(l),0); $('#rmpay').style.display=du>0?'':'none'; $('#rmreste').textContent=eur(du); }
-    if($('#rmcm')) $('#rmcm').style.display=sel.some(r=>{ const c=r.querySelector('.rm-cact'); return c&&c.value!=='garder'; })?'':'none';
+  const on0=new Set(pre&&pre.length?pre:ls.map(l=>l.id)), det=l=>cautionEtat(l)==='detenue';
+  const nomIt=l=>{ const it=item(l.itemId); return `${it?icon(it.type):''} <b>${esc(it?it.nom:l.itemId)}</b> <span class="muted">· ${esc(l.itemId)}</span>`; };
+  openModal(`↩️ Retour · ${esc(nomM(m))}`, `<form id="f" class="wz">
+    <nav class="etapes" id="etapes" aria-label="Étapes du retour"></nav>
+    <div id="rw1">
+      <p style="margin-top:0"><b>${esc(nomM(m))}</b> a <b>${ls.length}</b> article${ls.length>1?'s':''} en cours.${ls.length>1?` Cochez ceux qui sont rendus.
+        <button type="button" class="btn sm" id="rmall">Tout cocher</button> <button type="button" class="btn sm" id="rmnone">Tout décocher</button>`:''}</p>
+      <div class="rm-list">${ls.map(l=>{ const late=diffDays(l.finPrevue,today());
+        return `<label class="chk rm-head rw-sel${on0.has(l.id)?' on':''}"><input type="checkbox" name="sel_${esc(l.id)}" ${on0.has(l.id)?'checked':''}>
+          <span class="rm-t">${nomIt(l)} <span class="muted">· prévu le ${fd(l.finPrevue)}</span></span>
+          <span class="rm-meta">${late>0?badge(late+' j de retard','red'):''}${!l.paye?badge('Reste '+eur(reste(l)),'orange'):''}${badgeCaution(l)}</span></label>`; }).join('')}</div>
+      <label style="max-width:260px;margin-top:12px">Date de retour<input type="date" name="retour" id="rwdate" value="${today()}" required></label>
+    </div>
+    <div id="rw2"><p class="muted" style="margin-top:0">Pour chaque article : son état et la liste de contrôle (reprise de la notice). Décochez ce qui manque ou est abîmé : un défaut apparu pendant la location proposera une retenue sur la caution.</p>
+      ${ls.map(l=>{ const it=item(l.itemId), id=esc(l.id);
+        return `<div class="rm-row on rw-it" data-id="${id}"><div class="rm-t" style="margin-bottom:8px">${nomIt(l)}</div>
+          <label style="max-width:260px">État au retour<select name="etat_${id}">${opts(ETATS, it?.etat||'Bon')}</select></label>
+          ${it?`<div class="rm-ck">${jqChecks(it).map(c=>`<label class="chk"><input type="checkbox" name="ck_${id}_${c.k}" data-k="${c.k}" ${c.ok?'checked':''}> ${c.t}${c.ok?'':' <span class="muted">(défaut déjà connu)</span>'}</label>`).join('')}</div>`:''}</div>`; }).join('')}</div>
+    ${phCadre('retour','③ ')}
+    <div id="rw4">
+      ${ls.filter(det).map(l=>{ const id=esc(l.id);
+        return `<div class="rm-row on rw-it" data-id="${id}"><div class="rm-t" style="margin-bottom:8px">${nomIt(l)} · caution de <b>${eur(l.caution.montant)}</b></div>
+          <div class="grid2"><label>Que faire de la caution ?<select name="cact_${id}" class="rm-cact"><option value="rendre">La rendre en totalité</option><option value="retenir">En retenir une partie (dégâts…)</option><option value="garder">La garder pour l'instant</option></select></label><span></span></div>
+          <div class="grid2 rm-ret" style="display:none"><label>Somme retenue (€)<input type="number" step="0.01" min="0" max="${num(l.caution.montant)}" name="cret_${id}" value="0"></label><label>Motif de la retenue<input name="cmot_${id}" class="rm-mot" placeholder="Ex. manette cassée"></label></div></div>`; }).join('')}
+      ${ls.some(det)?`<label id="rwcm" style="max-width:320px">Remboursement : mode<select name="cmode">${opts(MODES)}</select></label>`:''}
+      ${ls.filter(l=>cautionEtat(l)==='attendue').map(l=>`<p class="warn orange rw-att" data-id="${esc(l.id)}">⚠️ ${nomIt(l)} : la caution de ${eur(l.caution.montant)} n'a jamais été versée (voir « Caution » dans la liste).</p>`).join('')}
+    </div>
+    <div id="rw5"><p id="rwdu" style="margin-top:0"></p>
+      <label class="chk"><input type="checkbox" name="paye" id="rwpaye"> 💶 Encaisser le reste maintenant</label>
+      <label style="max-width:320px">Mode de paiement<select name="mode" id="rwmode">${opts(MODES)}</select></label>
+      <p class="muted" style="margin-bottom:0">Sinon, la location reste dans les impayés (bouton « Encaisser »).</p></div>
+    <div id="rw6"><div id="rwrecap"></div>
+      <div class="vf-col" style="margin:12px 0"><h4 class="vf-h">✋ À faire avec le membre</h4><div id="rwck"></div></div>
+      <label>Remarque (ajoutée aux notes)<textarea name="rq" rows="2" placeholder="Facultatif"></textarea></label></div>
+    ${wzBoutons('Valider le retour')}</form>`, true);
+
+  const f=$('#f'), selL=()=>ls.filter(l=>f.querySelector(`[name="sel_${CSS.escape(l.id)}"]`).checked);
+  const val=n=>{ const x=f.querySelector(`[name="${CSS.escape(n)}"]`); return x?x.value:''; }, coche=n=>{ const x=f.querySelector(`[name="${CSS.escape(n)}"]`); return !!(x&&x.checked); };
+  const defauts=l=>{ const it=item(l.itemId); return it ? jqChecks(it).filter(c=>c.ok && !coche(`ck_${l.id}_${c.k}`)) : []; };
+  const cautPlan=l=>{ const a=val('cact_'+l.id)||'rendre', r=a==='retenir'?Math.min(num(val('cret_'+l.id)),num(l.caution.montant)):0; return {a, r, rendu:a==='garder'?0:num(l.caution.montant)-r}; };
+  const ph=phEtat('retour'), phIts=()=>selL().map(l=>item(l.itemId)).filter(Boolean);
+  // cases à cocher du récapitulatif (se décochent si ce qu'elles confirment change)
+  const vk={};
+  const aFaire=()=>{ const L=[], s=selL(), cm=val('cmode')||'Espèces';
+    const rendu=s.filter(det).reduce((a,l)=>a+cautPlan(l).rendu,0);
+    if(rendu>0.004) L.push({k:'caution', sig:rendu+'|'+cm, t:`Caution rendue au membre : <b>${eur(rendu)}</b> (${esc(cm)})`});
+    const du=s.filter(l=>!l.paye).reduce((a,l)=>a+reste(l),0);
+    if(du>0.004 && coche('paye')) L.push({k:'paiement', sig:du+'|'+val('mode'), t:`Paiement de <b>${eur(du)}</b> reçu (${esc(val('mode'))})`});
+    L.forEach(x=>{ if(vk[x.k] && vk[x.k]!==x.sig) delete vk[x.k]; x.ok=vk[x.k]===x.sig; });
+    return L; };
+  const etats=()=>{
+    const s=selL(), E={}, rien={s:'wait',t:'—'}, d=val('retour'), deb=s.reduce((a,l)=>l.debut>a?l.debut:a,'');
+    E[1]= !s.length ? {s:'todo',t:'à cocher'} : !d ? {s:'ko',t:'date ?'} : d<deb ? {s:'ko',t:'date avant le début'} : {s:'ok',t:`${s.length} article${s.length>1?'s':''} · ${fd(d).slice(0,5)}`};
+    const nd=s.reduce((a,l)=>a+defauts(l).length,0);
+    E[2]= !s.length ? rien : nd ? {s:'warn',t:`${nd} défaut${nd>1?'s':''}`} : {s:'ok',t:'rien à signaler'};
+    if(!phOn()) E[3]={s:'off',t:'désactivées'};
+    else if(!s.length) E[3]=rien;
+    else { const its=phIts(), mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
+      E[3]= !mq.length ? {s:'ok',t:`${np} photo${np>1?'s':''}`} : ph.non ? {s:'warn',t:'sans photo'} : {s:'todo',t:np?`${mq.length} sans photo`:nd?`à prendre · ${nd} défaut${nd>1?'s':''}`:'à prendre'}; }
+    const sd=s.filter(det), sa=s.filter(l=>cautionEtat(l)==='attendue');
+    if(!s.length) E[4]=rien;
+    else if(!sd.length) E[4]= sa.length ? {s:'warn',t:'jamais versée'} : {s:'off',t:'aucune'};
+    else { const p=sd.map(cautPlan);
+      E[4]= p.some(x=>x.a==='retenir'&&x.r<=0) ? {s:'ko',t:'somme retenue ?'} : p.some(x=>x.r>0) ? {s:'warn',t:`${eur(p.reduce((a,x)=>a+x.r,0))} retenus`} : p.every(x=>x.a==='garder') ? {s:'warn',t:'gardée'} : {s:'ok',t:`${eur(p.reduce((a,x)=>a+x.rendu,0))} à rendre`}; }
+    const du=s.filter(l=>!l.paye).reduce((a,l)=>a+reste(l),0);
+    E[5]= !s.length ? rien : du<=0.004 ? {s:'off',t:'déjà payé'} : coche('paye') ? {s:'ok',t:`${eur(du)} encaissés`} : {s:'warn',t:`reste ${eur(du)}`};
+    const nc=aFaire().filter(x=>!x.ok).length;
+    E[6]= !s.length ? rien : nc ? {s:'todo',t:`${nc} à cocher`} : {s:'ok',t:'prêt'};
+    return E; };
+  // ce qui dépend des articles cochés : lignes des étapes ②/④, reste dû, récapitulatif
+  const sync=()=>{
+    const s=selL(), ids=new Set(s.map(l=>l.id));
+    f.querySelectorAll('.rw-sel').forEach(x=>x.classList.toggle('on', x.querySelector('input').checked));
+    f.querySelectorAll('.rw-it, .rw-att').forEach(x=>x.style.display=ids.has(x.dataset.id)?'':'none');
+    f.querySelectorAll('.rm-cact').forEach(c=>{ c.closest('.rm-row').querySelector('.rm-ret').style.display=c.value==='retenir'?'':'none'; });
+    if($('#rwcm')) $('#rwcm').style.display=s.filter(det).some(l=>cautPlan(l).a!=='garder')?'':'none';
+    const du=s.filter(l=>!l.paye);
+    $('#rwdu').innerHTML = du.length ? `Reste à payer : <b>${eur(du.reduce((a,l)=>a+reste(l),0))}</b> (${du.map(l=>esc((item(l.itemId)||{}).nom||l.itemId)+' '+eur(reste(l))).join(', ')})` : '';
+    $('#okbtn').textContent = s.length>1 ? `Valider le retour (${s.length} articles)` : 'Valider le retour';
+    $('#rwrecap').innerHTML = `<div class="rw-recap">${s.map(l=>{ const it=item(l.itemId), dfs=defauts(l), np=it?phNb(ph,it.id):0, cp=det(l)?cautPlan(l):null;
+      return `<div class="rw-r"><div>${nomIt(l)}</div><ul>
+        <li>État : <b>${esc(val('etat_'+l.id))}</b>${dfs.length?` · <span class="vf-def">défaut${dfs.length>1?'s':''} : ${esc(dfs.map(c=>c.d).join(', '))}</span>`:' · contrôle OK'}</li>
+        ${phOn()?`<li>Photos : ${np?`${np} photo${np>1?'s':''}`:ph.non?`sans photo${ph.raison.trim()?' ('+esc(ph.raison.trim())+')':''}`:'<span class="vf-def">aucune</span>'}</li>`:''}
+        ${cp?`<li>Caution ${eur(l.caution.montant)} : ${cp.a==='garder'?'gardée pour l\'instant':cp.r>0?`${eur(cp.rendu)} rendus, <b>${eur(cp.r)} retenus</b>${val('cmot_'+l.id)?' ('+esc(val('cmot_'+l.id))+')':''}`:'rendue en totalité'}</li>`:''}
+        ${!l.paye?`<li>Paiement : ${coche('paye')?`reste ${eur(reste(l))} encaissé (${esc(val('mode'))})`:`<span class="vf-def">reste ${eur(reste(l))} à payer plus tard</span>`}</li>`:''}
+        ${diffDays(l.finPrevue,val('retour')||today())>0?`<li><span class="vf-def">Rendu avec ${diffDays(l.finPrevue,val('retour')||today())} jour(s) de retard</span></li>`:''}</ul></div>`; }).join('')}</div>`;
+    // les défauts signalés au contrôle sont rappelés sur la ligne de l'article à l'étape Photos : redessin seulement s'ils changent
+    const sigDef=s.map(l=>l.id+':'+defauts(l).map(c=>c.k)).join('|'); if(phDraw && sigDef!==sync.def){ sync.def=sigDef; phDraw(); }
+    const L=aFaire();
+    $('#rwck').innerHTML = L.length ? L.map(x=>`<label class="vf vf-todo${x.ok?' vf-done':''}"><input type="checkbox" data-vk="${x.k}" data-sig="${esc(x.sig)}" ${x.ok?'checked':''}><span>${x.t}</span></label>`).join('') : '<p class="muted" style="margin:0">Rien d\'autre à faire : vérifiez le récapitulatif puis validez.</p>';
+    W.etapes();
   };
-  rows.forEach(r=>{
-    r.querySelector('[name^=sel_]').addEventListener('change',refresh);
-    const cact=r.querySelector('.rm-cact'), mot=r.querySelector('.rm-mot'), st={manuel:false}, it=item(loc(r).itemId), ck0=it?jqChecks(it):[];
-    if(cact) cact.addEventListener('change',()=>{ r.querySelector('.rm-ret').style.display=cact.value==='retenir'?'':'none'; refresh(); });
-    if(mot) mot.addEventListener('input',()=>{ st.manuel=true; });
-    r.querySelectorAll('input[data-k]').forEach(inp=>inp.addEventListener('change',()=>retenueAuto(ck0,k=>!r.querySelector(`input[data-k="${k}"]`).checked,cact,mot,st)));
-  });
-  $('#rmall').onclick=()=>{ rows.forEach(r=>r.querySelector('[name^=sel_]').checked=true); refresh(); };
-  $('#rmnone').onclick=()=>{ rows.forEach(r=>r.querySelector('[name^=sel_]').checked=false); refresh(); };
-  refresh();
-  $('#f').onsubmit=e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
-    const sel=ls.filter(l=>d['sel_'+l.id]);
-    if(!sel.length) return toast('Cochez au moins un article rendu', true);
-    const plans=[];
+  const W=wzMoteur({ETS:[[1,'Articles',['#rw1']],[2,'Contrôle',['#rw2']],[3,'Photos',['#phfs']],[4,'Caution',['#rw4']],[5,'Paiement',['#rw5']],[6,'Récapitulatif',['#rw6']]],
+    etats, aide:{1:'Cochez au moins un article rendu (et vérifiez la date)',3:'Prenez les photos avec un téléphone, ou cochez « Pas de photo »',4:'Indiquez la somme retenue sur la caution (ou choisissez « La rendre en totalité »)',6:'Cochez ce qui a été fait avec le membre'}});
+  const phNoteDef=k=>{ const l=selL().find(x=>x.itemId===k), d=l?defauts(l):[];
+    return d.length ? `<div class="ph-def">📸 Défaut${d.length>1?'s':''} signalé${d.length>1?'s':''} au contrôle, à prendre en photo : <b>${esc(d.map(c=>c.d).join(', '))}</b></div>` : ''; };
+  const phDraw=phOn() ? phBind(ph, phIts, k=>ls.find(l=>l.itemId===k), ()=>sync(), phNoteDef) : null;
+  f.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.vk){ if(t.checked) vk[t.dataset.vk]=t.dataset.sig; else delete vk[t.dataset.vk]; } if(!t.closest('#phbody')) sync(); });
+  f.addEventListener('input',e=>{ if(e.target.closest('#phbody')) return; if(e.target.matches('.rm-mot')) e.target.dataset.manuel='1'; if(e.target.matches('input[type=number],input[type=date],textarea,.rm-mot')) sync(); });
+  // un défaut coché au contrôle propose une retenue sur la caution (motif prérempli tant qu'il n'a pas été écrit à la main)
+  ls.forEach(l=>{ const it=item(l.itemId); if(!it||!det(l)) return; const ck0=jqChecks(it), cact=f.querySelector(`[name="cact_${CSS.escape(l.id)}"]`), mot=f.querySelector(`[name="cmot_${CSS.escape(l.id)}"]`), st={get manuel(){ return mot.dataset.manuel==='1'; }};
+    f.querySelectorAll(`#rw2 [data-id="${CSS.escape(l.id)}"] input[data-k]`).forEach(inp=>inp.addEventListener('change',()=>{ retenueAuto(ck0,k=>!coche(`ck_${l.id}_${k}`),cact,mot,st); sync(); })); });
+  if($('#rmall')){ $('#rmall').onclick=()=>{ f.querySelectorAll('.rw-sel input').forEach(x=>x.checked=true); sync(); }; $('#rmnone').onclick=()=>{ f.querySelectorAll('.rw-sel input').forEach(x=>x.checked=false); sync(); }; }
+  sync(); W.aller(ls.length>1 ? 1 : 2);
+  f.onsubmit=e=>{ e.preventDefault();
+    if(!W.dernier()) return W.suivant();          // Entrée dans un champ = étape suivante
+    const E=etats(), ko=Object.entries(E).find(([,x])=>x.s==='todo'||x.s==='ko');
+    if(ko){ W.aller(+ko[0]); return toast(`Étape « ${['','Articles','Contrôle','Photos','Caution','Paiement','Récapitulatif'][ko[0]]} » : ${E[ko[0]].t}`, true); }
+    const d=Object.fromEntries(new FormData(f)), sel=selL(), plans=[];
     for(const l of sel){ const it=item(l.itemId);
       const r=appliquerRetour(l,{date:d.retour, etat:d['etat_'+l.id], rq:d.rq, encaisser:!!d.paye, mode:d.mode, cact:d['cact_'+l.id], cret:d['cret_'+l.id], cmotif:d['cmot_'+l.id], cmode:d.cmode,
         cks:Object.fromEntries((it?jqChecks(it):[]).map(c=>[c.k,!!d[`ck_${l.id}_${c.k}`]]))});
       if(r.err) return toast(r.err,true);
       plans.push([it?it.nom:l.itemId,r]); }
-    const det=plans.map(([n,r])=>n+r.go());
-    save(); toast(`Retour enregistré — ${nomM(m)} rend ${sel.length} article${sel.length>1?'s':''} : ${det.join(' ; ')}`,false,'retour'); finish(); };
+    const det2=plans.map(([n,r])=>n+r.go());
+    sel.forEach(l=>{ const pr=item(l.itemId)&&phRecord(ph,l.itemId); if(pr){ l.photos=l.photos||{}; l.photos.retour=pr; } });
+    phFin(ph, phGardees(ph,phIts()));
+    save(); toast(sel.length===1 ? `Retour enregistré — ${det2[0].replace(/^([^·]*)/,'$1 de nouveau disponible ')}`.replace(/\s+·/,' ·')+phNote(ph,phIts()) : `Retour enregistré — ${nomM(m)} rend ${sel.length} articles : ${det2.join(' ; ')}`+phNote(ph,phIts()),false,'retour'); finish(); };
+}
+
+/* ================= Photos de l'état (prises avec un téléphone) =================
+   Au départ et au retour d'une location, on photographie chaque article avec un téléphone : l'appli affiche un QR code,
+   le téléphone ouvre une petite page (servie par serveur.ps1 sur le port des photos, lien valable 30 min) et les photos
+   arrivent en direct ici. Elles sont rangées dans donnees\photos et la location garde leurs noms :
+   l.photos = {depart:{f:[...], le, par} | {non:true, raison, le, par}, retour:{...}}.
+   Sans photo, on le dit explicitement (case « Pas de photo », raison facultative) : c'est noté sur la location et au journal. */
+const phOn = () => db.settings.photosEtat!==false;
+const phMois = () => db.settings.photosMois==null ? 6 : (Number(db.settings.photosMois)||0);   // conservation en mois (0 = toujours)
+const phSrc = f => '/photos/'+f;
+const phEtat = phase => ({phase, f:{}, non:false, raison:'', all:new Set(), tok:new Set()});
+/* Les photos n'appartiennent à la location qu'une fois le formulaire validé : fermé sans valider (Annuler, ✕, Échap,
+   verrouillage, onglet fermé…), toutes ses photos sont supprimées et le lien du téléphone est coupé. */
+let phCourant = null;
+const phGardees = (st,its) => phOn() ? its.flatMap(i=>st.f[i.id]||[]) : [];
+function phFin(st, garder){
+  const g=new Set(garder||[]), del=[...st.all].filter(f=>!g.has(f));
+  st.tok.forEach(t=>fetch('/api/photo-session/'+t+'/fin',{method:'POST'}).catch(()=>{}));
+  if(del.length) fetch('/api/photo-del',{method:'POST',body:del.join('\n')}).catch(()=>{});
+  st.all.clear(); st.tok.clear(); if(phCourant===st) phCourant=null;
+}
+function phAbandon(){ if(phCourant) phFin(phCourant,[]); }
+addEventListener('pagehide',()=>{ const st=phCourant; if(!st || !navigator.sendBeacon) return;
+  st.tok.forEach(t=>navigator.sendBeacon('/api/photo-session/'+t+'/fin',''));
+  if(st.all.size) navigator.sendBeacon('/api/photo-del',[...st.all].join('\n'));
+  st.all.clear(); st.tok.clear(); phCourant=null; });
+const phNb = (st,k) => (st.f[k]||[]).length;
+const phManque = (st,its) => its.filter(i=>!phNb(st,i.id));
+const phPret = (st,its) => !phOn() || !its.length || st.non || !phManque(st,its).length;
+// ce qui est enregistré sur la location pour un article
+function phRecord(st,k){
+  if(!phOn()) return null;
+  return phNb(st,k) ? {f:[...st.f[k]], le:today(), par:operateur()||''} : {non:true, raison:(st.raison||'').trim(), le:today(), par:operateur()||''};
+}
+// texte ajouté au message (et donc au journal des actions) quand des articles partent ou reviennent sans photo
+function phNote(st,its){
+  if(!phOn()||!its.length) return '';
+  const mq=phManque(st,its), n=its.length-mq.length, ph=st.phase==='retour'?'au retour':'au départ';
+  if(!mq.length) return ` · 📷 ${its.reduce((a,i)=>a+phNb(st,i.id),0)} photo(s) ${ph}`;
+  return ` · sans photo ${ph}${n?` pour ${mq.map(i=>i.nom).join(', ')}`:''}${st.raison.trim()?` (${st.raison.trim()})`:''}`;
+}
+// photos de référence d'un article : celles du départ de la location, sinon celles du dernier retour
+function phRef(itemId, loc){
+  if(loc && loc.photos && loc.photos.depart && (loc.photos.depart.f||[]).length) return {f:loc.photos.depart.f, lab:`Au départ, le ${fd(loc.debut)}`};
+  const prev=db.locations.filter(x=>x.itemId===itemId && (!loc||x.id!==loc.id) && x.retour && x.photos && x.photos.retour && (x.photos.retour.f||[]).length)
+    .sort((a,b)=>String(b.retour).localeCompare(String(a.retour)))[0];
+  return prev ? {f:prev.photos.retour.f, lab:`Dernier retour, le ${fd(prev.retour)}`} : null;
+}
+const phThumbs = (fs,del) => fs.map(f=>`<span class="ph-th"><img src="${esc(phSrc(f))}" alt="" loading="lazy" data-zoom="${esc(f)}">${del?`<button type="button" class="ph-x" data-del="${esc(f)}" title="Retirer cette photo">✕</button>`:''}</span>`).join('');
+
+/* Cadre « 📷 Photos de l'état » dans les formulaires de location et de retour.
+   items() donne les articles concernés ; locOf(id) la location (au retour) pour retrouver les photos de référence. */
+// couleurs du thème en cours, reprises par la page du téléphone (photo.html)
+function phTheme(){
+  const cs=getComputedStyle(document.documentElement), o={};
+  ['bg','panel','panel2','line','txt','muted','accent','on-accent','green','red','radius','bw'].forEach(n=>{ const v=cs.getPropertyValue('--'+n).trim(); if(v) o[n]=v; });
+  return o;
+}
+function phCadre(phase, num){
+  return phOn() ? `<fieldset class="payfs phfs" id="phfs"><legend>${num||''}📷 Photos de l'état ${phase==='retour'?'au retour':'au départ'}<span class="ph-lg"></span></legend><div id="phbody"></div></fieldset>` : '';
+}
+function phBind(st, items, locOf, onChange, note){   // note(idArticle) -> html facultatif affiché sur la ligne de l'article
+  const box=$('#phbody'); if(!box) return ()=>{};
+  phCourant=st;
+  const draw=()=>{
+    if(!$('#phbody')) return;
+    const its=items(), mq=phManque(st,its), rt=st.phase==='retour';
+    const raisons=[...new Set(db.locations.flatMap(l=>['depart','retour'].map(p=>l.photos&&l.photos[p]&&l.photos[p].raison)).filter(Boolean))].slice(-20);
+    $('#phfs .ph-lg').textContent = !its.length ? '' : !mq.length ? ' · ✓ complètes' : st.non ? ' · sans photo' : ` · ${mq.length} article${mq.length>1?'s':''} sans photo`;
+    $('#phfs').classList.toggle('ph-ok', !!its.length && (!mq.length || st.non));
+    box.innerHTML = !its.length ? `<p class="muted" style="margin:0">Choisissez d'abord ${rt?'les articles rendus':'les jeux et consoles'}.</p>` : `
+      <div class="ph-bar">${SERVER?`<button type="button" class="btn primary" data-ph="go">📱 Prendre les photos avec un téléphone</button>`:`<span class="muted">📵 Photos indisponibles : l'appli n'a pas été lancée par <b>Demarrer-Club-JV.bat</b>.</span>`}
+        <label class="chk ph-non"><input type="checkbox" data-ph="non" ${st.non?'checked':''}> 🚫 Pas de photo${its.length-mq.length&&mq.length?' pour les autres articles':''}</label></div>
+      ${st.non?`<label class="ph-raison">Raison <span class="muted">(facultatif, notée sur la location et au journal)</span><input data-ph="raison" value="${esc(st.raison)}" maxlength="160" list="phraisons" placeholder="Ex. téléphone déchargé, membre pressé…"><datalist id="phraisons">${raisons.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></label>`:''}
+      <div class="ph-items">${its.map(i=>{ const l=locOf&&locOf(i.id), ref=phRef(i.id,l), cur=st.f[i.id]||[];
+        return `<div class="ph-it"><div class="ph-n">${icon(i.type)} <b>${esc(i.nom)}</b> <span class="muted">${esc(i.id)}</span>
+            <span class="ph-c ${cur.length?'ok':''}">${cur.length?`✓ ${cur.length} photo${cur.length>1?'s':''}`:st.non?'sans photo':'aucune photo'}</span>
+            ${ref&&cur.length?`<button type="button" class="btn sm" data-cmp="${esc(i.id)}">🔍 Comparer</button>`:''}</div>
+          ${(note&&note(i.id))||''}
+          ${ref?`<div class="ph-row"><span class="ph-lab">${esc(ref.lab)}</span><div class="ph-ths">${phThumbs(ref.f)}</div></div>`:''}
+          ${cur.length?`<div class="ph-row"><span class="ph-lab">${rt?'Au retour':'Au départ'}</span><div class="ph-ths">${phThumbs(cur,true)}</div></div>`:''}</div>`; }).join('')}</div>`;
+  };
+  const changed=()=>{ draw(); if(onChange) onChange(); };
+  box.addEventListener('click',e=>{
+    const t=e.target;
+    if(t.closest('[data-ph=go]')) return phTelephone(st, items(), changed);
+    if(t.dataset.del){ phRetirer(st,t.dataset.del); return changed(); }
+    if(t.dataset.zoom) return phZoom([{titre:'', f:[t.dataset.zoom]}]);
+    if(t.dataset.cmp){ const k=t.dataset.cmp, it=item(k), ref=phRef(k,locOf&&locOf(k));
+      return phZoom([{titre:ref.lab, f:ref.f},{titre:st.phase==='retour'?'Au retour':'Au départ', f:st.f[k]||[]}], `${icon(it.type)} ${esc(it.nom)}`); }
+  });
+  box.addEventListener('change',e=>{ if(e.target.dataset.ph==='non'){ st.non=e.target.checked; changed(); if(st.non) setTimeout(()=>{ const r=$('#phbody [data-ph=raison]'); if(r) r.focus(); },20); } });
+  box.addEventListener('input',e=>{ if(e.target.dataset.ph==='raison'){ st.raison=e.target.value; if(onChange) onChange(); } });
+  draw(); return draw;
+}
+function phRetirer(st,f){
+  for(const k in st.f) st.f[k]=st.f[k].filter(x=>x!==f);
+  st.all.delete(f);
+  fetch('/api/photo-del',{method:'POST',body:f}).catch(()=>{});
+}
+// le formulaire n'est pas validé : le formulaire signale le cadre des photos
+function phFlash(){ const f=$('#phfs'); if(!f) return; f.scrollIntoView({block:'nearest',behavior:'smooth'}); f.classList.remove('vf-flash'); void f.offsetWidth; f.classList.add('vf-flash'); }
+
+/* Fenêtre du QR code : le téléphone scanne, les photos arrivent ici en direct (interrogation toutes les 1,5 s) */
+async function phTelephone(st, its, changed){
+  if(!its.length) return;
+  let s;
+  try{ const r=await fetch('/api/photo-session',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
+      body:JSON.stringify({phase:st.phase, club:db.settings.nomAsso, theme:phTheme(), items:its.map(i=>({k:i.id, nom:i.nom, plat:i.plateforme||'', type:i.type, n:phNb(st,i.id)}))})});
+    if(!r.ok) throw new Error('HTTP '+r.status); s=await r.json(); }
+  catch(e){ return alertBox({titre:'📵 Photos indisponibles', html:dlgP("Le serveur du club ne répond pas, ou c'est une ancienne version.\nFermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat.")}); }
+  if(!s.lan) return alertBox({titre:'📱 Autoriser les téléphones (une seule fois)', html:dlgP("Les téléphones ne sont pas encore autorisés à envoyer des photos à ce PC.\n\n1. Dans le dossier de l'appli, double-cliquez sur Autoriser-Photos-Telephone.bat et acceptez la demande de Windows (droits administrateur).\n2. Fermez la fenêtre du serveur et relancez Demarrer-Club-JV.bat.\n\nEn attendant, cochez « Pas de photo » pour continuer.")});
+  if(!s.ips.length) return alertBox({titre:'📶 PC hors réseau', html:dlgP("Ce PC n'est connecté à aucun réseau. Connectez-le au partage de connexion d'un téléphone (ou au Wi-Fi), puis réessayez.")});
+  st.tok.add(s.token);
+  let ip=s.ips[0];
+  const url=()=>`http://${ip}:${s.port}/p/${s.token}`, vu=new Set();
+  openSub('📱 Photos avec un téléphone', `<div class="ph-qrw"><div class="ph-qr" id="phqr">${qrSvg(url())}</div><div>
+      <ol class="ph-steps"><li>Le téléphone doit être sur <b>le même réseau</b> que ce PC (le partage de connexion du club).</li>
+        <li>Scannez le QR code avec l'<b>appareil photo</b> du téléphone et ouvrez le lien.</li>
+        <li>Photographiez chaque article : les photos s'affichent ici.</li></ol>
+      <p class="muted" style="margin:6px 0">Ou tapez l'adresse :<br><b class="ph-url" id="phurl">${esc(url())}</b></p>
+      ${s.ips.length>1?`<label style="max-width:260px">Le QR code ne marche pas ? Autre adresse du PC<select id="phip">${opts(s.ips.map(x=>[x,x]),ip)}</select></label>`:''}
+      <p class="ph-st" id="phst">⏳ En attente du téléphone…</p></div></div>
+    <div class="ph-live" id="phlive"></div>
+    <div class="actions"><button type="button" class="btn primary" data-sub-cancel>✓ Terminé</button></div>`);
+  const w=subCtx.w;
+  if($('#phip')) $('#phip').onchange=e=>{ ip=e.target.value; $('#phqr').innerHTML=qrSvg(url()); $('#phurl').textContent=url(); };
+  const live=()=>{ const el=w.querySelector('.ph-live'); if(!el) return;
+    el.innerHTML=its.map(i=>`<div class="ph-row"><span class="ph-lab">${icon(i.type)} ${esc(i.nom)}</span><div class="ph-ths">${phNb(st,i.id)?phThumbs(st.f[i.id]):'<span class="muted">aucune photo</span>'}</div></div>`).join(''); };
+  live();
+  const tick=async()=>{
+    if(!document.contains(w) || w.classList.contains('out')) return clearInterval(T);
+    try{ const r=await fetch('/api/photo-session/'+s.token,{cache:'no-store'});
+      if(r.status===404){ clearInterval(T); if(!st.tok.has(s.token)) return; const e=w.querySelector('.ph-st'); if(e) e.textContent='⌛ Lien expiré : fermez et rouvrez cette fenêtre.'; return; }
+      const j=await r.json(), now=new Set(j.files.map(x=>x.f)); let ch=false;
+      j.files.forEach(x=>{ if(!vu.has(x.f)){ vu.add(x.f); st.all.add(x.f); (st.f[x.k]=st.f[x.k]||[]).push(x.f); ch=true; } });
+      vu.forEach(f=>{ if(!now.has(f)){ vu.delete(f); for(const k in st.f) st.f[k]=st.f[k].filter(x=>x!==f); ch=true; } });   // retirée depuis le téléphone
+      const n=j.files.length, e=w.querySelector('.ph-st');
+      if(e) e.innerHTML = n ? `✅ <b>${n} photo${n>1?'s':''}</b> reçue${n>1?'s':''}` : j.seen ? '📱 Téléphone connecté : prenez les photos' : '⏳ En attente du téléphone…';
+      if(ch){ if(!phManque(st,its).length) st.non=false; live(); changed(); }
+    }catch(_){}
+  };
+  const T=setInterval(tick,1500);
+  w.addEventListener('click',e=>{ if(e.target.dataset.zoom) phZoom([{titre:'',f:[e.target.dataset.zoom]}]); });
+}
+
+/* Agrandissement d'une photo, ou comparaison côte à côte (colonnes : avant / après) */
+function phZoom(cols, titre){
+  const o=document.createElement('div'); o.className='ph-zoom'; o.tabIndex=-1;
+  o.innerHTML=`<div class="ph-zh">${titre?`<b>${titre}</b>`:''}<button type="button" class="x" title="Fermer">×</button></div>
+    <div class="ph-zc" style="--n:${cols.length}">${cols.map(c=>`<div>${c.titre?`<h4>${esc(c.titre)}</h4>`:''}${c.f.length?c.f.map(f=>`<img src="${esc(phSrc(f))}" alt="">`).join(''):'<p class="muted">Aucune photo</p>'}</div>`).join('')}</div>`;
+  const close=()=>{ o.remove(); document.removeEventListener('keydown',k,true); };
+  const k=e=>{ if(e.key==='Escape'){ e.stopPropagation(); e.preventDefault(); close(); } };
+  document.addEventListener('keydown',k,true);
+  o.addEventListener('click',e=>{ if(e.target===o||e.target.closest('.x')||e.target.tagName==='IMG'&&cols.length===1) close(); });
+  document.body.appendChild(o); o.focus();
+}
+
+/* Photos d'une location, en lecture (fiche de l'article, fenêtre de la location) */
+function phLoc(l){
+  const p=l.photos||{}, cell=(x,ph)=> !x ? `<span class="muted">${ph==='retour'&&!l.retour?'en cours':'—'}</span>`
+    : x.non ? `<span class="ph-no">🚫 Sans photo${x.raison?` : ${esc(x.raison)}`:''}</span>`
+    : x.purge ? `<span class="muted">Photos supprimées (conservation)</span>` : `<div class="ph-ths">${phThumbs(x.f)}</div>`;
+  const ok=x=>x&&(x.f||[]).length;
+  return `<div class="ph-loc"><div class="ph-row"><span class="ph-lab">Départ · ${fd(l.debut)}</span>${cell(p.depart,'depart')}</div>
+    <div class="ph-row"><span class="ph-lab">Retour${l.retour?' · '+fd(l.retour):''}</span>${cell(p.retour,'retour')}</div>
+    ${ok(p.depart)&&ok(p.retour)?`<button type="button" class="btn sm" data-lcmp="${esc(l.id)}">🔍 Comparer départ / retour</button>`:''}</div>`;
+}
+function phHistItem(id){
+  const ls=db.locations.filter(l=>l.itemId===id && l.photos).sort((a,b)=>b.debut.localeCompare(a.debut));
+  if(!ls.length) return '';
+  return `<h3>📷 Photos de l'état (${ls.length} location${ls.length>1?'s':''})</h3><div class="ph-hist">${ls.map(l=>`<div class="ph-h1"><div class="ph-hh"><b>${esc(l.id)}</b> · ${esc(nomM(membre(l.membreId)))}${phLitige(l)&&phAPhotos(l)?` <span class="badge orange" title="Caution retenue ou défaut constaté au retour : ces photos ne sont jamais effacées automatiquement">🔒 Litige : photos conservées</span>`:''}</div>${phLoc(l)}</div>`).join('')}</div>`;
+}
+// clics sur les vignettes en lecture (délégué : fonctionne dans n'importe quelle fenêtre)
+document.addEventListener('click',e=>{
+  const t=e.target; if(!t.closest || !t.closest('.ph-loc')) return;
+  if(t.dataset.zoom) return phZoom([{titre:'',f:[t.dataset.zoom]}]);
+  if(t.dataset.lcmp){ const l=db.locations.find(x=>x.id===t.dataset.lcmp), it=item(l.itemId);
+    phZoom([{titre:`Au départ, le ${fd(l.debut)}`, f:l.photos.depart.f},{titre:`Au retour, le ${fd(l.retour)}`, f:l.photos.retour.f}], it?`${icon(it.type)} ${esc(it.nom)} · ${esc(l.id)}`:esc(l.id)); }
+});
+
+/* Location « à problème » : ses photos servent de preuve et ne sont jamais effacées par la durée de conservation
+   (caution retenue, caution encore détenue après le retour, ou défaut constaté au contrôle du retour). */
+const phLitige = l => !!l.retour && ((l.caution && num(l.caution.retenue)>0) || (l.defautsRetour||[]).length>0
+  || /Contrôle au retour : /.test(l.notes||'') || cautionEtat(l)==='detenue');
+const phAPhotos = l => !!l.photos && ['depart','retour'].some(p=>l.photos[p] && (l.photos[p].f||[]).length);
+/* Ménage (une fois par jour, au démarrage) : photos au-delà de la durée de conservation (on garde toujours
+   les dernières photos de chaque article, qui servent de référence), puis fichiers qui ne sont liés à aucune location. */
+async function phMenage(){
+  if(mode!=='serveur' || !dbReady || ENC.ask || !db || !db.locations.length) return;
+  const jour=today(), cle=KEY+'_phmenage'; try{ if(localStorage.getItem(cle)===jour) return; }catch(_){}
+  const mois=phMois(), avec=db.locations.filter(l=>l.photos);
+  let ch=0;
+  if(mois>0){
+    // toujours gardées : les 2 dernières locations photographiées de chaque article (référence pour comparer), les litiges, les locations en cours
+    const lim=addDays(jour,-Math.round(mois*30.44)), parItem={};
+    avec.filter(phAPhotos).forEach(l=>(parItem[l.itemId]=parItem[l.itemId]||[]).push(l));
+    const dern=new Set(Object.values(parItem).flatMap(ls=>ls.sort((a,b)=>b.debut.localeCompare(a.debut)||b.id.localeCompare(a.id)).slice(0,2)));
+    avec.forEach(l=>{ if(!l.retour || l.retour>=lim || dern.has(l) || phLitige(l)) return;
+      ['depart','retour'].forEach(p=>{ const x=l.photos[p]; if(x&&(x.f||[]).length){ l.photos[p]={purge:today(), n:x.f.length, le:x.le, par:x.par}; ch++; } }); });
+  }
+  if(ch) save();
+  const garder=[...new Set(avec.flatMap(l=>['depart','retour'].flatMap(p=>(l.photos[p]&&l.photos[p].f)||[])))];
+  try{ const r=await fetch('/api/photo-gc',{method:'POST',headers:{'X-Keep-Count':String(garder.length)},body:garder.join('\n')}); if(r.ok) localStorage.setItem(cle,jour); }catch(_){}
+}
+async function phTester(){
+  let s; try{ const r=await fetch('/api/photo-status',{cache:'no-store'}); if(!r.ok) throw 0; s=await r.json(); }
+  catch(e){ return alertBox({titre:'📷 Photos par téléphone', html:dlgP(SERVER?"Le serveur ne connaît pas encore les photos : fermez sa fenêtre et relancez Demarrer-Club-JV.bat.":"L'appli a été ouverte directement (mode local) : lancez Demarrer-Club-JV.bat.")}); }
+  alertBox({titre:'📷 Photos par téléphone', html:dlgP(!s.lan ? "⚠️ Les téléphones ne sont pas encore autorisés.\nDouble-cliquez une fois sur Autoriser-Photos-Telephone.bat (droits administrateur), puis relancez Demarrer-Club-JV.bat."
+    : !s.ips.length ? "✅ Autorisé, mais ce PC n'est connecté à aucun réseau en ce moment."
+    : `✅ Prêt. Les téléphones connectés au même réseau que ce PC peuvent envoyer leurs photos.\nAdresse du PC : ${s.ips.join(' ou ')} (port ${s.port})`)});
+}
+
+/* QR code (versions 1 à 6, correction M, mode octet), dessiné en SVG sans internet */
+function qrSvg(text){
+  const data=[...new TextEncoder().encode(text)], EC=[0,10,16,26,18,24,16], NB=[0,1,1,1,2,2,4], TOT=[0,26,44,70,100,134,172];
+  let v=1; while(v<=6 && TOT[v]-EC[v]*NB[v] < data.length+2) v++;
+  if(v>6) return '';
+  const size=v*4+17, dc=TOT[v]-EC[v]*NB[v], bits=[], put=(x,n)=>{ for(let i=n-1;i>=0;i--) bits.push((x>>>i)&1); };
+  put(4,4); put(data.length,8); data.forEach(b=>put(b,8)); put(0,Math.min(4,dc*8-bits.length)); while(bits.length%8) bits.push(0);
+  const cw=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=b<<1|bits[i+j]; cw.push(b); }
+  for(let p=0xEC; cw.length<dc; p^=0xEC^0x11) cw.push(p);
+  const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; };
+  const deg=EC[v], dv=new Array(deg).fill(0); dv[deg-1]=1; let root=1;
+  for(let i=0;i<deg;i++){ for(let j=0;j<deg;j++){ dv[j]=mul(dv[j],root); if(j+1<deg) dv[j]^=dv[j+1]; } root=mul(root,2); }
+  const rem=blk=>{ const r=new Array(deg).fill(0); blk.forEach(b=>{ const f=b^r.shift(); r.push(0); dv.forEach((c,i)=>r[i]^=mul(c,f)); }); return r; };
+  const nb=NB[v], bl=dc/nb, blocks=[], ecs=[];
+  for(let i=0;i<nb;i++){ const b=cw.slice(i*bl,(i+1)*bl); blocks.push(b); ecs.push(rem(b)); }
+  const fin=[]; for(let i=0;i<bl;i++) blocks.forEach(b=>fin.push(b[i])); for(let i=0;i<deg;i++) ecs.forEach(e=>fin.push(e[i]));
+  const M=[...Array(size)].map(()=>new Array(size).fill(false)), F=[...Array(size)].map(()=>new Array(size).fill(false));
+  const set=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+  for(let i=0;i<size;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+  const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), x=cx+dx, y=cy+dy; if(x>=0&&x<size&&y>=0&&y<size) set(x,y,d!==2&&d!==4); } };
+  finder(3,3); finder(size-4,3); finder(3,size-4);
+  if(v>1){ const a=4*v+10; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) set(a+dx,a+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); }
+  const fmt=mask=>{ let r=mask; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=((mask<<10)|r)^0x5412, g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++) set(8,i,g(i)); set(8,7,g(6)); set(8,8,g(7)); set(7,8,g(8)); for(let i=9;i<15;i++) set(14-i,8,g(i));
+    for(let i=0;i<8;i++) set(size-1-i,8,g(i)); for(let i=8;i<15;i++) set(8,size-15+i,g(i)); set(8,size-8,true); };
+  fmt(0);
+  let k=0;
+  for(let right=size-1;right>=1;right-=2){ if(right===6) right=5;
+    for(let vert=0;vert<size;vert++) for(let j=0;j<2;j++){ const x=right-j, y=((right+1)&2)===0?size-1-vert:vert;
+      if(!F[y][x] && k<fin.length*8){ M[y][x]=((fin[k>>>3]>>>(7-(k&7)))&1)===1; k++; } } }
+  const MK=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,
+    (x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const apply=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&MK[m](x,y)) M[y][x]=!M[y][x]; };
+  const pen=()=>{ let p=0;
+    const line=g=>{ let run=0, prev=null;
+      for(let i=0;i<size;i++){ const c=g(i); if(c===prev) run++; else { if(run>=5) p+=run-2; run=1; prev=c; } } if(run>=5) p+=run-2;
+      for(let i=0;i+6<size;i++) if(g(i)&&!g(i+1)&&g(i+2)&&g(i+3)&&g(i+4)&&!g(i+5)&&g(i+6)){
+        if([1,2,3,4].every(d=>i-d<0||!g(i-d)) || [7,8,9,10].every(d=>i+d>=size||!g(i+d))) p+=40; } };
+    for(let y=0;y<size;y++) line(x=>M[y][x]); for(let x=0;x<size;x++) line(y=>M[y][x]);
+    for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+    let dk=0; M.forEach(r=>r.forEach(c=>{ if(c) dk++; })); p+=Math.max(0,Math.ceil(Math.abs(dk*20-size*size*10)/(size*size))-1)*10;
+    return p; };
+  let best=0, bp=Infinity;
+  for(let m=0;m<8;m++){ apply(m); fmt(m); const p=pen(); if(p<bp){ bp=p; best=m; } apply(m); }
+  apply(best); fmt(best);
+  let d=''; for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(M[y][x]) d+=`M${x+4},${y+4}h1v1h-1z`;
+  const S=size+8;
+  return `<svg viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR code"><rect width="${S}" height="${S}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 
 /* ================= Ventes ================= */
@@ -4942,6 +5436,7 @@ function formPicker(kind){
       const m=membre(l.membreId), it=item(l.itemId);
       return match(q,l.id,l.membreId,m&&m.badge,m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme,l.itemId);
     }).sort((a,b)=> retour ? a.finPrevue.localeCompare(b.finPrevue) : a.debut.localeCompare(b.debut));
+    if(rows.length){ $('#plist').innerHTML=pickerRetours(rows, kind); return; }
     $('#plist').innerHTML = !rows.length ? `<p class="empty">${db.locations.some(l=>retour?!l.retour:!l.paye)?'Aucune location ne correspond.':(retour?'Aucune location en cours 👍':'Tout est payé 👍')}</p>` :
       `<table><thead><tr><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead><tbody>${rows.map(l=>{
         const m=membre(l.membreId), it=item(l.itemId);
@@ -4949,6 +5444,20 @@ function formPicker(kind){
         <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button>${retour?`<button class="btn sm" onclick="currentFiche=()=>formPicker('retour');prolongerLoc('${l.id}')">⏩ Prolonger</button>${locsEnCours(l.membreId).length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="currentFiche=()=>formPicker('retour');retourMulti('${esc(l.membreId)}')">↩️ Tout (${locsEnCours(l.membreId).length})</button>`:''}`:''}</td></tr>`; }).join('')}</tbody></table>`;
   };
   $('#pq').oninput=draw; draw(); $('#pq').focus();
+}
+/* Retours groupés par membre : un en-tête par membre (articles en cours, retards, « Rendre les N articles »),
+   puis ses articles. Les membres qui ont l'article le plus en retard / le plus tôt attendu passent en premier. */
+function pickerRetours(rows, kind){
+  const retour=kind==='retour', back=`currentFiche=()=>formPicker('${kind}');`;
+  return `<table class="pk-retours"><thead><tr><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead>${grouperParMembre(rows).map(([mid,ls])=>{
+    const m=membre(mid), M=esc(mid), tous=retour?locsEnCours(mid):db.locations.filter(l=>l.membreId===mid&&!l.paye), nr=tous.filter(l=>statutLoc(l)==='retard').length, du=tous.reduce((a,l)=>a+reste(l),0);
+    const quoi=retour ? `${tous.length} article${tous.length>1?'s':''} en cours` : `${tous.length} location${tous.length>1?'s':''} à payer · reste dû <b>${eur(du)}</b>`;
+    return `<tbody class="pk-grp"><tr class="pk-gh${nr?' row-red':''}"><td colspan="5"><b>👤 ${esc(nomM(m))}</b> <span class="muted">· carte n° ${M} · ${quoi}</span>${nr?' '+badge(nr+' en retard','red'):''}${ls.length<tous.length?` <span class="muted">(${ls.length} affiché${ls.length>1?'s':''})</span>`:''}</td>
+      <td class="act">${retour&&tous.length>1?`<button class="btn sm primary" title="Rendre plusieurs articles de ce membre en une fois" onclick="${back}retourMulti('${M}')">↩️ Rendre les ${tous.length} articles</button>`:''}</td></tr>
+      ${ls.map(l=>{ const it=item(l.itemId);
+        return `<tr class="picker-row pk-it ${statutLoc(l)==='retard'?'row-red':''}"><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')} · ${esc(l.itemId)}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td>
+          <td>${retour?eur(l.montant):`<b>${eur(reste(l))}</b><br><span class="muted">sur ${eur(l.montant)}</span>`}</td>
+          <td class="act">${retour?`<button class="btn sm${tous.length>1?'':' primary'}" onclick="${back}retourLoc('${l.id}')">Retour</button><button class="btn sm" onclick="${back}prolongerLoc('${l.id}')">⏩ Prolonger</button>`:`<button class="btn sm green" onclick="${back}payerLoc('${l.id}')">Encaisser</button>`}</td></tr>`; }).join('')}</tbody>`; }).join('')}</table>`;
 }
 /* Recherche rapide d'un membre : on peut scanner un badge puis valider avec Entrée */
 function formTrouverMembre(){
@@ -6400,6 +6909,9 @@ function vParams(){
     <label class="chk"><input type="checkbox" name="exigerAsso" ${S.exigerAsso?'checked':''}> Exiger la cotisation <b>association</b> de la saison pour louer</label>
     <label class="chk"><input type="checkbox" name="caisseAuto" ${S.caisseAuto!==false?'checked':''}> Ouvrir la <b>caisse automatiquement</b> au début de la permanence (fond repris de la dernière fermeture)</label>
     <label class="chk"><input type="checkbox" name="exigerClub" ${S.exigerClub?'checked':''}> Exiger la cotisation <b>club jeux vidéo</b> de la saison pour louer</label>
+    <label class="chk"><input type="checkbox" name="photosEtat" ${S.photosEtat!==false?'checked':''}> Demander des <b>photos de l'état</b> au départ et au retour des locations (prises avec un téléphone ; « Pas de photo » reste possible, noté sur la location)</label>
+    <div class="actions-left" style="align-items:flex-end;margin:4px 0 10px 26px"><label style="max-width:300px;margin:0">Conserver les photos<select name="photosMois" title="Les 2 dernières locations de chaque article et les litiges (caution retenue, défaut au retour) sont toujours gardés">${opts([[6,'6 mois après le retour'],[12,'1 an après le retour'],[24,'2 ans après le retour'],[0,'Toujours']],phMois())}</select></label>
+      <button type="button" class="btn" onclick="phTester()">📱 Vérifier l'accès des téléphones</button></div>
     <label class="chk"><input type="checkbox" name="jaquette3d" ${S.jaquette3d!==false?'checked':''}> Afficher la <b>jaquette 3D</b> sur la fiche des jeux (décoché : la fiche n'affiche que la notice, plus léger pour un PC modeste)</label>
     <div class="actions"><button class="btn primary">Enregistrer les réglages</button></div></form></div>
 
@@ -6443,7 +6955,7 @@ document.addEventListener('submit', e=>{
   if((d.heureFin||'')<=(d.heureDebut||'')) return toast("L'heure de fermeture doit être après l'heure d'ouverture", true);
   Object.assign(S,{nomAsso:d.nomAsso.trim()||'Club Jeux Vidéo', moisDebutSaison:Number(d.moisDebutSaison), jourOuverture:Number(d.jourOuverture), heureDebut:d.heureDebut||'12:30', heureFin:d.heureFin||'13:30', dureeLocation:Math.max(1,parseInt(d.dureeLocation,10)||7),
     tarifJeu:num(d.tarifJeu), tarifConsole:num(d.tarifConsole), cautionConsole:num(d.cautionConsole), cautionJeu:num(d.cautionJeu), prixVenteJeu:num(d.prixVenteJeu), prixVentePC:num(d.prixVentePC), cotisAsso:num(d.cotisAsso), cotisClub:num(d.cotisClub),
-    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto, jaquette3d:!!d.jaquette3d,
+    maxLocations:Math.max(0,parseInt(d.maxLocations,10)||0), exigerAsso:!!d.exigerAsso, exigerClub:!!d.exigerClub, caisseAuto:!!d.caisseAuto, jaquette3d:!!d.jaquette3d, photosEtat:!!d.photosEtat, photosMois:Math.max(0,parseInt(d.photosMois,10)||0),
     refSep:d.refSep==='-'?'-':' ', refPad:Math.min(4,Math.max(1,parseInt(d.refPad,10)||1))});
   save(); toast('Réglages enregistrés'); render();
 });
@@ -6627,7 +7139,7 @@ async function resetPin(id){
 function setVerrou(v){ if(estVerrouille()) return lockMsg(); db.settings.verrouMinutes=Math.max(0,Math.min(240,parseInt(v,10)||0)); save(); toast('Délai de verrouillage enregistré'); render(); }
 function verrouiller(auto){
   setOperateur('');
-  if(!$('#modal').classList.contains('hidden')){ currentFiche=null; $('#modal').classList.add('hidden'); }
+  if(!$('#modal').classList.contains('hidden')){ currentFiche=null; phAbandon(); $('#modal').classList.add('hidden'); }
   render(); toast(auto?'🔒 Session verrouillée après inactivité':'🔒 Session verrouillée');
 }
 let lastAct = Date.now();
