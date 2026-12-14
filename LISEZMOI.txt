@@ -218,7 +218,8 @@ LOCATION SUR PLUSIEURS SEMAINES ET ACOMPTES
   ne sont pas rendus. Date de retour (refusée si elle est avant le début d'une location). Un seul article en cours : on commence à ②.
 - ② Contrôle : pour chaque article rendu, son état et la liste de contrôle. Décocher un point (défaut apparu pendant la
   location) passe sa caution en « retenir une partie » à l'étape ④, avec le motif prérempli.
-- ③ Photos de l'état au retour (sautée si les photos sont désactivées).
+- ③ Photos de l'état au retour (sautée si les photos sont désactivées). Les défauts décochés au ② y sont rappelés
+  sur la ligne de l'article concerné (et « à prendre · N défaut » dans la barre) pour penser à les prendre en photo.
 - ④ Caution : rendre, retenir une partie (somme obligatoire) ou garder pour l'instant, article par article, et le mode de
   remboursement. Sautée s'il n'y a aucune caution ; avertissement si une caution attendue n'a jamais été versée.
 - ⑤ Paiement : reste dû des articles rendus, à encaisser maintenant ou plus tard (sautée si tout est payé).

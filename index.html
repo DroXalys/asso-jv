@@ -595,6 +595,7 @@ body.nav-top .side .foot{margin:0}
 #rw2 .rm-row+.rm-row,#rw4 .rm-row+.rm-row{margin-top:10px}
 #rw4 .rm-row{margin-bottom:10px}
 .rw-recap{display:grid;gap:8px}
+.ph-def{margin-top:6px;padding:5px 9px;border-left:3px solid var(--orange);border-radius:6px;background:color-mix(in srgb,var(--orange) 12%,transparent);font-size:13px;color:var(--orange)}
 .rw-r{border:1px solid var(--line);border-radius:min(var(--radius),10px);background:var(--panel2);padding:9px 12px}
 .rw-r ul{margin:6px 0 0;padding-left:20px}
 .rw-r li{margin:2px 0}
@@ -4569,7 +4570,7 @@ function retourMulti(mid, pre){
     if(!phOn()) E[3]={s:'off',t:'désactivées'};
     else if(!s.length) E[3]=rien;
     else { const its=phIts(), mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
-      E[3]= !mq.length ? {s:'ok',t:`${np} photo${np>1?'s':''}`} : ph.non ? {s:'warn',t:'sans photo'} : {s:'todo',t:np?`${mq.length} sans photo`:'à prendre'}; }
+      E[3]= !mq.length ? {s:'ok',t:`${np} photo${np>1?'s':''}`} : ph.non ? {s:'warn',t:'sans photo'} : {s:'todo',t:np?`${mq.length} sans photo`:nd?`à prendre · ${nd} défaut${nd>1?'s':''}`:'à prendre'}; }
     const sd=s.filter(det), sa=s.filter(l=>cautionEtat(l)==='attendue');
     if(!s.length) E[4]=rien;
     else if(!sd.length) E[4]= sa.length ? {s:'warn',t:'jamais versée'} : {s:'off',t:'aucune'};
@@ -4597,13 +4598,17 @@ function retourMulti(mid, pre){
         ${cp?`<li>Caution ${eur(l.caution.montant)} : ${cp.a==='garder'?'gardée pour l\'instant':cp.r>0?`${eur(cp.rendu)} rendus, <b>${eur(cp.r)} retenus</b>${val('cmot_'+l.id)?' ('+esc(val('cmot_'+l.id))+')':''}`:'rendue en totalité'}</li>`:''}
         ${!l.paye?`<li>Paiement : ${coche('paye')?`reste ${eur(reste(l))} encaissé (${esc(val('mode'))})`:`<span class="vf-def">reste ${eur(reste(l))} à payer plus tard</span>`}</li>`:''}
         ${diffDays(l.finPrevue,val('retour')||today())>0?`<li><span class="vf-def">Rendu avec ${diffDays(l.finPrevue,val('retour')||today())} jour(s) de retard</span></li>`:''}</ul></div>`; }).join('')}</div>`;
+    // les défauts signalés au contrôle sont rappelés sur la ligne de l'article à l'étape Photos : redessin seulement s'ils changent
+    const sigDef=s.map(l=>l.id+':'+defauts(l).map(c=>c.k)).join('|'); if(phDraw && sigDef!==sync.def){ sync.def=sigDef; phDraw(); }
     const L=aFaire();
     $('#rwck').innerHTML = L.length ? L.map(x=>`<label class="vf vf-todo${x.ok?' vf-done':''}"><input type="checkbox" data-vk="${x.k}" data-sig="${esc(x.sig)}" ${x.ok?'checked':''}><span>${x.t}</span></label>`).join('') : '<p class="muted" style="margin:0">Rien d\'autre à faire : vérifiez le récapitulatif puis validez.</p>';
     W.etapes();
   };
   const W=wzMoteur({ETS:[[1,'Articles',['#rw1']],[2,'Contrôle',['#rw2']],[3,'Photos',['#phfs']],[4,'Caution',['#rw4']],[5,'Paiement',['#rw5']],[6,'Récapitulatif',['#rw6']]],
     etats, aide:{1:'Cochez au moins un article rendu (et vérifiez la date)',3:'Prenez les photos avec un téléphone, ou cochez « Pas de photo »',4:'Indiquez la somme retenue sur la caution (ou choisissez « La rendre en totalité »)',6:'Cochez ce qui a été fait avec le membre'}});
-  phBind(ph, phIts, k=>ls.find(l=>l.itemId===k), ()=>sync());
+  const phNoteDef=k=>{ const l=selL().find(x=>x.itemId===k), d=l?defauts(l):[];
+    return d.length ? `<div class="ph-def">📸 Défaut${d.length>1?'s':''} signalé${d.length>1?'s':''} au contrôle, à prendre en photo : <b>${esc(d.map(c=>c.d).join(', '))}</b></div>` : ''; };
+  const phDraw=phOn() ? phBind(ph, phIts, k=>ls.find(l=>l.itemId===k), ()=>sync(), phNoteDef) : null;
   f.addEventListener('change',e=>{ const t=e.target; if(t.dataset&&t.dataset.vk){ if(t.checked) vk[t.dataset.vk]=t.dataset.sig; else delete vk[t.dataset.vk]; } if(!t.closest('#phbody')) sync(); });
   f.addEventListener('input',e=>{ if(e.target.closest('#phbody')) return; if(e.target.matches('.rm-mot')) e.target.dataset.manuel='1'; if(e.target.matches('input[type=number],input[type=date],textarea,.rm-mot')) sync(); });
   // un défaut coché au contrôle propose une retenue sur la caution (motif prérempli tant qu'il n'a pas été écrit à la main)
@@ -4681,7 +4686,7 @@ const phThumbs = (fs,del) => fs.map(f=>`<span class="ph-th"><img src="${esc(phSr
 function phCadre(phase, num){
   return phOn() ? `<fieldset class="payfs phfs" id="phfs"><legend>${num||''}📷 Photos de l'état ${phase==='retour'?'au retour':'au départ'}<span class="ph-lg"></span></legend><div id="phbody"></div></fieldset>` : '';
 }
-function phBind(st, items, locOf, onChange){
+function phBind(st, items, locOf, onChange, note){   // note(idArticle) -> html facultatif affiché sur la ligne de l'article
   const box=$('#phbody'); if(!box) return ()=>{};
   phCourant=st;
   const draw=()=>{
@@ -4698,6 +4703,7 @@ function phBind(st, items, locOf, onChange){
         return `<div class="ph-it"><div class="ph-n">${icon(i.type)} <b>${esc(i.nom)}</b> <span class="muted">${esc(i.id)}</span>
             <span class="ph-c ${cur.length?'ok':''}">${cur.length?`✓ ${cur.length} photo${cur.length>1?'s':''}`:st.non?'sans photo':'aucune photo'}</span>
             ${ref&&cur.length?`<button type="button" class="btn sm" data-cmp="${esc(i.id)}">🔍 Comparer</button>`:''}</div>
+          ${(note&&note(i.id))||''}
           ${ref?`<div class="ph-row"><span class="ph-lab">${esc(ref.lab)}</span><div class="ph-ths">${phThumbs(ref.f)}</div></div>`:''}
           ${cur.length?`<div class="ph-row"><span class="ph-lab">${rt?'Au retour':'Au départ'}</span><div class="ph-ths">${phThumbs(cur,true)}</div></div>`:''}</div>`; }).join('')}</div>`;
   };
