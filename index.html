@@ -494,10 +494,11 @@ body.nav-top .side .toggles .btn{padding:6px 9px}
 .fin-rep{display:block;margin-top:5px;color:var(--orange);font-weight:600;font-size:12.5px;line-height:1.35}.fin-rep:empty{display:none}
 .ferm-tete{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:12px}.ferm-tete>.muted{flex:1 1 300px;font-size:13px}.ferm-tete .btn{margin-bottom:1px}
 .ferm-mois{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px 18px}.ferm-mois b{display:block;font-size:13px;margin-bottom:5px}.ferm-mois b::first-letter{text-transform:uppercase}
-.ferm-sems{display:flex;flex-wrap:wrap;gap:5px}
-.ferm-s{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);cursor:pointer;position:relative}
+.ferm-sems{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ferm-s{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);cursor:pointer;position:relative;display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap}
+.ferm-s small{font-size:11px;color:var(--muted);min-width:22px;text-align:left}.ferm-s[aria-pressed=true] small{color:inherit}
 .ferm-s:hover:not(:disabled){border-color:var(--accent)}.ferm-s[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;text-decoration:line-through}
-.ferm-s.chg{outline:2px dashed var(--accent);outline-offset:1px}.ferm-s:disabled{opacity:.4;cursor:default}.ferm-s i{font-size:10px;margin-left:3px;color:var(--red)}.ferm-s[aria-pressed=true] i{color:#fff}
+.ferm-s.chg{outline:2px dashed var(--accent);outline-offset:1px}.ferm-s:disabled{opacity:.4;cursor:default}.ferm-s i{font-size:10px;color:var(--red)}.ferm-s[aria-pressed=true] i{color:#fff}
 .ferm-tab{max-height:46vh;overflow:auto;margin:10px 0}.fus-opt{margin-bottom:8px}
 .cw-bar{height:9px;background:var(--cell);border-radius:9px;overflow:hidden;margin-top:9px;max-width:420px}
 .cw-bar i{display:block;height:100%;background:var(--green);transition:width 1s linear}
@@ -5308,6 +5309,7 @@ function fmtDur(ms){
    Un retour prévu un jour fermé est reporté à la prochaine permanence ouverte ; l.report = {de, vers, motif} garde la date d'origine. */
 const jourSem = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d).getDay(); };
 const lundiDe = s => addDays(s, -((jourSem(s)+6)%7));
+const numSemaine = s => { const j=addDays(lundiDe(s),3); return Math.floor(diffDays(j.slice(0,4)+'-01-01', j)/7)+1; };   // n° ISO (calendrier français) : celui du jeudi de la semaine
 const fj = s => `${JOURS[jourSem(s)]} ${fd(s)}`;
 const fermetureLe = (s, L=db.fermetures||[]) => L.find(f=>s>=f.du && s<=f.au) || null;
 function ouvertureDes(s, L){ for(let k=0;k<400;k++){ const j=addDays(s,k); if(jourSem(j)===Number(db.settings.jourOuverture) && !fermetureLe(j,L)) return j; } return null; }
@@ -5359,9 +5361,9 @@ function formFermetures(annee){
     <p class="muted" style="margin-top:0">Un jeu ou une console à rendre un jour de fermeture est reporté automatiquement à la prochaine ouverture, sans supplément.</p>
     <fieldset><legend>Semaines de fermeture</legend>
       <div class="ferm-tete"><label style="margin:0">Saison<select id="fan">${opts([[y0,sais(y0)],[y0+1,sais(y0+1)]],y)}</select></label>
-        <span class="muted">Cliquez sur les semaines où le club sera fermé. Chaque case est une permanence du ${JOURS[Number(S.jourOuverture)]||'—'} ; toute la semaine (lundi à dimanche) est fermée.</span></div>
+        <span class="muted">Cliquez sur les semaines où le club sera fermé. Chaque case indique le n° de la semaine et la date de la permanence du ${JOURS[Number(S.jourOuverture)]||'—'} ; toute la semaine (lundi à dimanche) est fermée.</span></div>
       <div class="ferm-mois">${[...mois].map(([k,js])=>`<div><b>${new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</b><div class="ferm-sems">${js.map(j=>{ const l=lundiDe(j), f=sem(l), x=!f&&fermetureLe(j);
-        return `<button type="button" class="ferm-s" data-l="${l}" aria-pressed="${!!f}" ${addDays(l,6)<t?'disabled':''} title="Semaine du ${fd(l)} au ${fd(addDays(l,6))}${f?' : fermée'+(f.motif?' ('+esc(f.motif)+')':''):x?' : fermeture exceptionnelle le '+fd(x.du):''}">${j.slice(8)}/${j.slice(5,7)}${x?'<i>exc.</i>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
+        return `<button type="button" class="ferm-s" data-l="${l}" aria-pressed="${!!f}" ${addDays(l,6)<t?'disabled':''} title="Semaine ${numSemaine(l)}, du ${fd(l)} au ${fd(addDays(l,6))}${f?' : fermée'+(f.motif?' ('+esc(f.motif)+')':''):x?' : fermeture exceptionnelle le '+fd(x.du):''}"><small>S${numSemaine(l)}</small>${j.slice(8)}/${j.slice(5,7)}${x?'<i>exc.</i>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
       <div class="ferm-tete" style="margin:12px 0 0"><label style="margin:0;flex:1 1 260px">Motif des semaines ajoutées <span class="muted">(facultatif)</span><input id="fmot" list="fml" maxlength="80" placeholder="Ex. Vacances de Noël"></label>
         <button type="button" class="btn primary" id="fok">Enregistrer les semaines</button></div>
       <p id="fdif" class="muted" style="margin:8px 0 0"></p></fieldset>
