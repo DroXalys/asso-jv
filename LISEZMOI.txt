@@ -74,9 +74,23 @@ PREMIERS PAS
    Changer le format ne renomme pas les références existantes : il s'applique aux nouveaux articles.
    Le n° de série éventuel se note dans les notes.
 3. Membres : créez les membres. Le n° de carte est un simple numéro (1, 2, 3… proposé
-   automatiquement) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
+   automatiquement dans l'ordre des inscriptions de la saison) et le n° de badge comporte 6 chiffres (unique pour chaque membre).
+   N° DE CARTE PAR SAISON : le 46e inscrit de l'année a le n° 46, et la numérotation repart à 1 à chaque saison. Un même
+   numéro peut donc appartenir à deux personnes différentes sur deux saisons, jamais dans la même saison. La fiche du
+   membre garde ses numéros de chaque saison. Tant qu'il n'a pas renouvelé : « pas de carte 2026-2027 (n° 180 en 2025-2026) ».
+   RENOUVELLEMENT : ouvrez la fiche du membre > « 💶 Payer une cotisation ». Le prochain numéro libre de la saison est
+   proposé (modifiable) et attribué au paiement. Ne recréez pas le membre : si on le ressaisit dans « Nouveau membre »,
+   l'appli reconnaît son nom (ou son badge) et propose « 🔁 Renouveler sa cotisation ». Pour un vrai homonyme, cochez
+   « c'est une autre personne ».
+   CHANGER UN N° DE CARTE À LA MAIN : fiche du membre > « 🪪 N° de carte », choisir la saison et le numéro. Deux
+   vérifications : un récapitulatif à confirmer, puis le numéro à retaper. L'action est notée au journal (qui, quand,
+   ancien et nouveau numéro). Un numéro déjà pris dans la saison est refusé, avec le nom de son titulaire.
+   DEUX FICHES POUR LA MÊME PERSONNE : sa fiche le signale, « 🔗 Réunir les deux fiches » regroupe tout (historique,
+   cotisations, portefeuille, n° de chaque saison).
    Le pseudo / gamertag peut être noté dans les notes. Cochez les cotisations payées
-   (association 6 € et/ou club JV 5 €, modifiables dans Paramètres).
+   (association 6 €, club JV 5 €, modifiables dans Paramètres).
+   La cotisation ASSOCIATION est obligatoire pour le club JV, et c'est elle qui donne le n° de carte : tant qu'elle n'est
+   ni cochée ni déjà réglée, le club JV et le n° de carte sont grisés. Un membre créé sans cotisation n'a pas de carte.
    Liste des membres : onglets Tous / Location en cours / En retard / Impayés / Portefeuille (avec le nombre de
    membres concernes), menu « ⚙️ Filtres » > Cotisation payee : Asso et/ou Club JV (cochez l'une ou les deux :
    seuls ceux qui ont paye la ou les cotisations de la saison sont affiches), menu « ⇅ Trier » (nom, n° de carte,
@@ -139,6 +153,21 @@ HORLOGE ET OUVERTURE DU CLUB
   (par défaut : jeudi de 12h30 à 13h30 — à adapter).
 - L'heure affichée est celle de l'ordinateur : vérifiez qu'elle est correcte dans Windows
   (aucune connexion internet n'est utilisée).
+
+JOURS DE FERMETURE DU CLUB
+--------------------------
+- Tableau de bord > « 📅 Jours de fermeture » (ou Paramètres > Jours de fermeture).
+- SEMAINES DE FERMETURE : à choisir une fois pour la saison (en cours ou suivante). Chaque case est une permanence ;
+  cliquez sur les semaines fermées (rouge barré), indiquez un motif si besoin, puis « Enregistrer les semaines ».
+  Modifiable à tout moment : cliquez de nouveau sur une semaine fermée pour la rouvrir.
+- FERMETURE EXCEPTIONNELLE : un seul jour (ex. aucun membre disponible), avec un motif facultatif. « Rouvrir ce jour » l'annule.
+- RETOURS REPORTÉS : un retour prévu un jour de fermeture passe à la prochaine permanence ouverte, sans supplément.
+  C'est affiché pendant la nouvelle location et la prolongation, puis dans la liste des locations.
+- Si des locations en cours sont touchées par une nouvelle fermeture, l'appli liste les membres (avec leur téléphone)
+  et l'ancienne / nouvelle date, et ne décale qu'après confirmation. Pensez à les prévenir.
+- Si on rouvre le club, l'appli demande s'il faut remettre la date d'avant ou garder la date reportée.
+- L'horloge annonce la permanence annulée et la vraie prochaine ouverture ; la caisse ne s'ouvre pas toute seule ce jour-là.
+- Tout est noté au journal (type « Fermetures », et une ligne par location reportée).
 
 FILTRER ET TRIER LES JEUX
 -------------------------
@@ -590,8 +619,12 @@ IMPORT DE DONNEES (menu Outils > Import de donnees) - passer du papier a l'appli
 - Fichiers acceptes : .xlsx, .csv (separateur ; , ou tabulation ; UTF-8 ou Windows/Excel). Dates en jj/mm/aaaa. Colonnes oui/non.
   Les lignes contenant « (exemple » sont ignorees. Les colonnes sont reconnues par leur titre (peu importe l'ordre).
 - Un APERCU s'affiche avant tout : nouveaux, mises a jour, doublons ignores, erreurs (avec la raison de chaque ligne). Rien n'est
-  enregistre avant le clic sur « Importer ». Les lignes en erreur ne sont pas importees. Doublons : membres (n° de carte ou meme nom + prenom),
+  enregistre avant le clic sur « Importer ». Les lignes en erreur ne sont pas importees. Doublons : membres (meme nom + prenom),
   articles (reference ou meme type + nom + plateforme) ; au choix : ignorer, ou mettre a jour l'existant.
+- Le n° de carte vaut pour la saison de la date de paiement (aujourd'hui si vide). Membre deja connu : reconnu par son nom ; avec « Mettre
+  a jour », son numero de cette saison est ajoute a sa fiche. Un numero deja pris dans la saison est signale en erreur.
+- Ligne sans cotisation association alors que le club JV est paye ou qu'un n° de carte est attribue : avertissement ⚠️ dans l'apercu. La
+  ligne est quand meme importee ; corrigez le fichier avant si c'est une erreur.
 - Membres sans n° de carte : numero attribue automatiquement. Badge manquant : a completer plus tard. Telephones : le 0 perdu par Excel est retabli.
 - Option « Deja encaisse avant l'appli : ne pas compter en comptabilite » (cochee par defaut) : cotisations, paiements de locations et cautions
   du papier sont enregistres (statuts « a jour », cautions detenues...) mais ne gonflent ni le bilan ni la caisse. A decocher pour un import

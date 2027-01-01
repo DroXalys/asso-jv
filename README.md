@@ -36,7 +36,8 @@ Remplacer les fiches papier et les tableurs du club par un outil unique, simple 
 ![Fiche d'un jeu avec son boîtier 3D](docs/captures/fiche.png)
 
 ### Gestion du club
-- **Membres** : carte et badge, cotisations association et club par saison, historique des locations.
+- **Membres** : carte et badge, cotisations association et club par saison, historique des locations. Le n° de carte est attribué par saison, dans l'ordre des inscriptions ; il reste modifiable à la main, avec double vérification et trace au journal.
+- **Jours de fermeture** : semaines de fermeture de la saison et fermetures exceptionnelles. Les retours prévus ces jours-là sont reportés à la prochaine ouverture.
 - **Ventes** : mise en vente de jeux depuis le catalogue, encaissement.
 - **Caisse** : ouverture automatique au début de la permanence, fond repris de la dernière clôture, clôture avec contrôle d'écart.
 - **Comptabilité** : recettes et dépenses, trésorerie, export pour tableur. Les cautions sont suivies à part, car ce ne sont pas des recettes.
