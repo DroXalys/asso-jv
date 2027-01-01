@@ -259,6 +259,7 @@ h3{margin:24px 0 10px;font-size:15px;color:var(--accent2);text-transform:upperca
 [data-theme=manga] .btn{border-color:#111;box-shadow:var(--btn-shadow)}
 [data-theme=manga] .btn:hover{box-shadow:5px 5px 0 #111;transform:translate(-1px,-1px)}
 [data-theme=arcade] .btn{text-transform:uppercase;letter-spacing:.04em;box-shadow:var(--btn-shadow)}
+.btn:disabled,.btn:disabled:hover{background:var(--panel2)!important;border-color:var(--line)!important;color:var(--muted)!important;box-shadow:none!important;transform:none!important;filter:none;opacity:.7;cursor:not-allowed}
 .quick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
 
 /* Cartes stats */
@@ -489,6 +490,16 @@ body.nav-top .side .toggles .btn{padding:6px 9px}
 .clockw.st-open .cw-head{color:var(--green)} .clockw.st-soon .cw-head{color:var(--orange)}
 .cw-sub{margin-top:2px}
 .cw-hours{margin-top:7px;color:var(--muted);font-size:13px}
+.cw-ferm{margin-top:4px;color:var(--red);font-size:13px;font-weight:600}
+.fin-rep{display:block;margin-top:5px;color:var(--orange);font-weight:600;font-size:12.5px;line-height:1.35}.fin-rep:empty{display:none}
+.ferm-tete{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:12px}.ferm-tete>.muted{flex:1 1 300px;font-size:13px}.ferm-tete .btn{margin-bottom:1px}
+.ferm-mois{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px 18px}.ferm-mois b{display:block;font-size:13px;margin-bottom:5px}.ferm-mois b::first-letter{text-transform:uppercase}
+.ferm-sems{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ferm-s{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt);cursor:pointer;position:relative;display:flex;align-items:baseline;justify-content:center;gap:6px;white-space:nowrap}
+.ferm-s small{font-size:11px;color:var(--muted);min-width:22px;text-align:left}.ferm-s[aria-pressed=true] small{color:inherit}
+.ferm-s:hover:not(:disabled){border-color:var(--accent)}.ferm-s[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;text-decoration:line-through}
+.ferm-s.chg{outline:2px dashed var(--accent);outline-offset:1px}.ferm-s:disabled{opacity:.4;cursor:default}.ferm-s i{font-size:10px;color:var(--red)}.ferm-s[aria-pressed=true] i{color:#fff}
+.ferm-tab{max-height:46vh;overflow:auto;margin:10px 0}.fus-opt{margin-bottom:8px}
 .cw-bar{height:9px;background:var(--cell);border-radius:9px;overflow:hidden;margin-top:9px;max-width:420px}
 .cw-bar i{display:block;height:100%;background:var(--green);transition:width 1s linear}
 
@@ -727,7 +738,8 @@ body.nav-top .side .foot{margin:0}
 @keyframes vfFlash{0%,100%{box-shadow:0 0 0 0 transparent}25%,65%{box-shadow:0 0 0 3px var(--red)}}
 .cot-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:24px 0 10px}.cot-head h3{margin:0}
 .cot-opt .cot-mt{display:flex;align-items:center;gap:6px;color:var(--txt);margin-top:4px}.cot-opt .cot-mt input{width:90px;margin:0}
-.cot-opt small:empty{display:none}.cot-off{opacity:.5;cursor:not-allowed}.cot-off small{color:var(--green)}
+.cot-opt small:empty{display:none}.cot-off{opacity:.5;cursor:not-allowed}.cot-off small{color:var(--green)}.cot-req{opacity:.55;cursor:not-allowed}.cot-req input{cursor:not-allowed}.cot-req small{color:var(--muted)}
+input.carte-off:disabled{opacity:.5;background:var(--panel2);cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){.cd-face,.cd-tog span,.cd-lg,.swfs{transition:none!important}}
 
 
@@ -1173,7 +1185,7 @@ function defaultDb(){
   return {version:2,
     settings:{nomAsso:'Club Jeux Vidéo',moisDebutSaison:9,dureeLocation:7,tarifJeu:2,tarifConsole:5,cautionConsole:50,cautionJeu:0,caisseAuto:true,jaquette3d:true,refSep:' ',refPad:1,comparateur:'idealo',prixVenteJeu:2,prixVentePC:1,jourOuverture:4,heureDebut:'12:30',heureFin:'13:30',cotisAsso:6,cotisClub:5,
       exigerAsso:true,exigerClub:true,maxLocations:0,benevoles:[],soldeInitial:0,verrouMinutes:10,lastExport:null,theme:'neo',nav:'side',animations:true,mascots:true,mascotPerso:'tous',spriteStyle:'16',rawgKey:'',logoMode:'auto',logoPreset:'manette',logoImg:''},
-    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],idees:[],ideesEcartees:[],portefeuille:[],seq:{loc:1,vente:1,compta:1,caisse:0,pf:1},bureau:defaultBureau()};
+    membres:[],items:[],locations:[],ventes:[],compta:[],journal:[],caisse:[],idees:[],ideesEcartees:[],portefeuille:[],fermetures:[],seq:{loc:1,vente:1,compta:1,caisse:0,pf:1,membre:1},bureau:defaultBureau()};
 }
 function defaultBureau(){ return ['Président','Vice-président','Trésorier','Trésorier adjoint','Secrétaire','Secrétaire adjoint'].map((r,i)=>({id:'B'+(i+1),role:r,membreId:'',nom:''})); }
 async function loadLocalAsync(){
@@ -1186,7 +1198,7 @@ function normalizeDb(d){
   const def = defaultDb();
   d.settings = Object.assign({}, def.settings, d.settings||{});
   d.membres = d.membres||[]; d.items = d.items||[]; d.locations = d.locations||[];
-  d.ventes = d.ventes||[]; d.seq = Object.assign({}, def.seq, d.seq||{}); if(!Array.isArray(d.portefeuille)) d.portefeuille=[];
+  d.ventes = d.ventes||[]; d.seq = Object.assign({}, def.seq, d.seq||{}); if(!Array.isArray(d.portefeuille)) d.portefeuille=[]; if(!Array.isArray(d.fermetures)) d.fermetures=[];
   d.membres.forEach(m=>{ m.cotisations = m.cotisations||[]; });
   d.locations.forEach(l=>{ if(l.verse==null) l.verse = l.paye ? (Number(l.montant)||0) : 0; if(!l.semaines) l.semaines=1;
     if(!Array.isArray(l.paiements)){ const v=Number(l.verse)||0; l.paiements = v>0 ? [{date:l.datePaiement||l.debut, montant:v, mode:l.mode||'', par:''}] : []; }
@@ -1232,6 +1244,12 @@ function normalizeDb(d){
     if(Number(d.settings.cotisAsso)===10 && Number(d.settings.cotisClub)===15){ d.settings.cotisAsso = 6; d.settings.cotisClub = 5; }
     d.version = 2;
   }
+  // Jusqu'à la 1.5, le n° de carte était l'identifiant du membre : il devient sa carte pour chaque saison cotisée
+  // (sinon pour la saison de son inscription) ; l'identifiant, lui, ne change pas.
+  d.membres.forEach(m=>{ if(m.cartes && typeof m.cartes==='object') return; migratedFlag = true; m.cartes = {};
+    if(!/^\d+$/.test(m.id)) return;
+    const ss=new Set(m.cotisations.map(c=>c.saison).filter(Boolean)); if(!ss.size) ss.add(saisonOf(m.inscription||today(), d.settings.moisDebutSaison));
+    ss.forEach(x=>m.cartes[x]=m.id); });
   return d;
 }
 
@@ -1564,7 +1582,18 @@ const icon = t => t==='console' ? '🕹️' : '💿';
 const typeLabel = t => t==='console' ? 'Console' : 'Jeu';
 const badge = (t,c) => `<span class="badge ${c}">${esc(t)}</span>`;
 const opts = (list, sel) => list.map(o => { const [v,l] = Array.isArray(o)?o:[o,o]; return `<option value="${esc(v)}" ${String(v)===String(sel)?'selected':''}>${esc(l)}</option>`; }).join('');
-function nextMemberId(){ let max=0; db.membres.forEach(m=>{ const n=parseInt(m.id,10); if(!isNaN(n)&&n>max) max=n; }); return String(max+1); }
+/* N° de carte : attribué pour UNE saison, dans l'ordre des inscriptions (46e inscrit de l'année = n° 46) ; il peut changer au renouvellement.
+   m.id est un identifiant interne fixe, jamais affiché : locations, ventes, portefeuille et bureau s'y rattachent.
+   m.cartes = {'2025-2026':'180', '2026-2027':'46'} ; un numéro n'est unique que dans sa saison. */
+const nouvelIdMembre = () => { let id; do id='M'+String(db.seq.membre++).padStart(4,'0'); while(membre(id)); return id; };
+const carteDe = (m, s=saisonCour()) => (m && m.cartes && m.cartes[s]) || '';
+const derniereCarte = m => Object.entries((m&&m.cartes)||{}).sort((a,b)=>b[0].localeCompare(a[0]))[0] || null;
+const membreParCarte = (n, s=saisonCour()) => db.membres.find(m=>carteDe(m,s)===String(n)) || null;
+function prochaineCarte(s=saisonCour()){ let max=0; db.membres.forEach(m=>{ const n=parseInt(carteDe(m,s),10); if(n>max) max=n; }); return String(max+1); }
+const carteTxt = m => { if(!m) return 'membre supprimé'; const c=carteDe(m); if(c) return 'carte n° '+c; const d=derniereCarte(m); return `pas de carte ${saisonCour()}`+(d?` (n° ${d[1]} en ${d[0]})`:''); };
+const numRech = m => carteDe(m) || (derniereCarte(m)||[])[1] || '';
+const numOpt = m => carteDe(m) ? 'n° '+carteDe(m) : 'sans carte';
+const lireCarte = v => { v=String(v||'').trim(); return /^\d{1,6}$/.test(v) && Number(v)>0 ? String(Number(v)) : ''; };
 const cleanItemId = v => String(v||'').replace(/['"\\<>&`]/g,'').replace(/\s+/g,' ').trim();
 /* Référence d'un article : nom de la plateforme + séparateur + n° (ex. « Switch 3 », « PS5 001 », « PS5-01 »).
    Format réglable dans Paramètres (séparateur, nombre de chiffres). Consoles : « Console 2 ».
@@ -1581,8 +1610,8 @@ function suggestItemId(type, plat){
   return refFormat(prefix, n);
 }
 
-function saisonOf(s){
-  const [y,m] = s.split('-').map(Number); const st = Number(db.settings.moisDebutSaison)||1;
+function saisonOf(s, debut){
+  const [y,m] = s.split('-').map(Number); const st = Number(debut||db.settings.moisDebutSaison)||1;
   if(st===1) return String(y);
   return m>=st ? `${y}-${y+1}` : `${y-1}-${y}`;
 }
@@ -1594,6 +1623,10 @@ function saisonsList(){
 }
 
 const membre = id => db.membres.find(m=>m.id===id);
+/* Même personne ? Même nom et prénom (accents, tirets, espaces et ordre ignorés), sauf si les deux dates de naissance sont connues et différentes. */
+const clePers = m => [m.nom,m.prenom].map(x=>norm(x).replace(/[^a-z0-9]/g,'')).sort().join('|');
+const memePersonne = (a,b) => clePers(a)===clePers(b) && clePers(a)!=='|' && !(a.naissance && b.naissance && a.naissance!==b.naissance);
+const doublonsDe = m => db.membres.filter(x=>x!==m && x.id!==m.id && memePersonne(x,m));
 const item = id => db.items.find(i=>i.id===id);
 const nomM = m => m ? `${m.prenom} ${m.nom}` : '(membre supprimé)';
 const byNom = (a,b) => (a.nom+' '+a.prenom).localeCompare(b.nom+' '+b.prenom,'fr',{sensitivity:'base'});
@@ -1659,6 +1692,12 @@ function basculeFS(fs, chk, sync, focus){
   st.style.height=''; const h1=st.offsetHeight; st.style.height=h0+'px'; void st.offsetHeight; st.style.height=h1+'px';
   clearTimeout(st._t); st._t=setTimeout(()=>{ st.style.height=''; },420);
   if(c.checked && focus) setTimeout(()=>{ const f=document.querySelector(focus); if(f) f.focus(); },320);
+}
+/* La cotisation association est un pré-requis du club JV : sans elle, les cases « club » sont décochées et grisées (et rétablies si on recoche son paiement) */
+function clubSelonAsso(cases, ok, retablir){
+  cases.forEach(x=>{ if(!ok && !x.disabled){ x.dataset.avant=x.checked?'1':''; x.checked=false; x.disabled=true; }
+    else if(ok && x.dataset.avant!=null){ x.disabled=false; x.checked=retablir && x.dataset.avant==='1'; delete x.dataset.avant; }
+    x.closest('label').classList.toggle('cot-req', !ok); });
 }
 /* Cotisation dispensée : c.dispense = {motif, montant (normalement dû), par, le}, montant 0, aucune recette */
 const dispCotisTxt = c => { const x=c.dispense; return x ? `Cotisation dispensée${num(x.montant)>0?' ('+eur(x.montant)+')':''} : ${x.motif||'sans motif'}${x.par?' · par '+x.par:''}${x.le?' le '+fd(x.le):''}` : ''; };
@@ -1774,8 +1813,8 @@ const JMAX = 5000;
 let jT = null;
 const p2 = n => String(n).padStart(2,'0');
 function nowIso(){ const n=new Date(); return iso(n)+'T'+p2(n.getHours())+':'+p2(n.getMinutes())+':'+p2(n.getSeconds()); }
-const JCATS = ['Locations','Caisse','Import','Cautions','Paiements','Ventes','Membres','Comptabilité','Catalogue','Sécurité','Autre'];
-const JCOL = {Locations:'blue',Caisse:'orange',Import:'violet',Cautions:'violet',Paiements:'green',Ventes:'violet',Membres:'grey',Comptabilité:'orange',Catalogue:'grey',Sécurité:'red',Autre:'grey'};
+const JCATS = ['Locations','Caisse','Import','Cautions','Paiements','Ventes','Membres','Comptabilité','Catalogue','Fermetures','Sécurité','Autre'];
+const JCOL = {Locations:'blue',Caisse:'orange',Import:'violet',Cautions:'violet',Paiements:'green',Ventes:'violet',Membres:'grey',Comptabilité:'orange',Catalogue:'grey',Fermetures:'orange',Sécurité:'red',Autre:'grey'};
 function jCat(txt, fx){
   const t=norm(txt);
   if(/verrou|bonjour|profil|code cree|pin/.test(t)) return 'Sécurité';
@@ -1792,13 +1831,13 @@ function jCat(txt, fx){
   return 'Autre';
 }
 /* Chaque action réussie (message affiché en bas d'écran) est notée : qui, quand, quoi. */
-function logJ(txt, fx){
+function logJ(txt, fx, cat){
   try{
     if(typeof db==='undefined' || !db || !txt) return;
     if(!Array.isArray(db.journal)) db.journal=[];
     const t=nowIso(), last=db.journal[db.journal.length-1];
     if(last && last.txt===txt && last.t===t) return;
-    db.journal.push({t, op:operateur()||'', cat:jCat(txt,fx), txt:String(txt)});
+    db.journal.push({t, op:operateur()||'', cat:cat||jCat(txt,fx), txt:String(txt)});
     if(db.journal.length>JMAX) db.journal.splice(0, db.journal.length-JMAX);
     clearTimeout(jT); jT=setTimeout(save,80);
   }catch(e){}
@@ -1864,7 +1903,7 @@ async function viderJournal(){
 /* Fichiers acceptés : CSV (séparateur ; , ou tabulation, UTF-8 ou Windows) et Excel .xlsx. Rien n'est écrit avant la confirmation. */
 const IMP = {
   membres:{ label:'Membres', ic:'👥', sheet:/membre/, cols:[
-    ['carte','N° de carte',['numerodecarte','ncarte','carte','numerocarte','numero','n'],'un numéro ; vide = attribué automatiquement','12'],
+    ['carte','N° de carte',['numerodecarte','ncarte','carte','numerocarte','numero','n'],'un numéro, valable pour la saison de la date de paiement ; vide = attribué automatiquement','12'],
     ['badge','N° de badge',['numerodebadge','nbadge','badge'],'6 chiffres (peut être complété plus tard)','100245'],
     ['nom','Nom',['nom','nomdefamille'],'obligatoire','Dupont'],
     ['prenom','Prénom',['prenom'],'obligatoire','Léa'],
@@ -1977,9 +2016,10 @@ function impPrepare(type, rows){
   const data=rows.slice(1);
   const mode=ui.imMode||'ignorer';
   // état partagé pour détecter les doublons à l'intérieur du fichier
-  const usedC=new Set(db.membres.map(m=>m.id)), usedB=new Set(db.membres.map(m=>m.badge).filter(Boolean)), usedK=new Set(db.membres.map(m=>norm(m.nom)+'|'+norm(m.prenom)));
-  let maxC=0; db.membres.forEach(m=>{ const n=parseInt(m.id,10); if(!isNaN(n)&&n>maxC) maxC=n; });
-  if(type==='membres') data.forEach(r=>{ const n=parseInt(g(r,'carte'),10); if(!isNaN(n)&&n>maxC&&!impIsEx(r)) maxC=n; });
+  const usedC=new Set(), usedB=new Set(db.membres.map(m=>m.badge).filter(Boolean)), usedK=new Set(db.membres.map(m=>norm(m.nom)+'|'+norm(m.prenom)));
+  // n° de carte : uniques par saison (celle de la date de paiement) ; les numéros automatiques suivent le plus grand de la base et du fichier
+  const maxC={}, saiR=r=>saisonOf(impDate(g(r,'datepaie')).v||today()), maxDe=x=>maxC[x]??(maxC[x]=Number(prochaineCarte(x))-1);
+  if(type==='membres') data.forEach(r=>{ const n=parseInt(g(r,'carte').replace(/\D/g,''),10); if(!isNaN(n)&&!impIsEx(r)){ const x=saiR(r); if(n>maxDe(x)) maxC[x]=n; } });
   const usedI=new Set(db.items.map(i=>norm(i.id))), usedN=new Set(db.items.filter(i=>!i.archive).map(i=>i.type+'|'+norm(i.nom)+'|'+norm(i.plateforme)));
   const busy=new Set(db.locations.filter(l=>!l.retour).map(l=>l.itemId));
   data.forEach((r,ix)=>{
@@ -1995,16 +2035,24 @@ function impPrepare(type, rows){
       const em=g(r,'email'); if(em && !/^\S+@\S+\.\S+$/.test(em)) errs.push(`email invalide « ${em} »`);
       const nais=D('naissance'), insc=D('inscription'), dp=D('datepaie');
       const a=g(r,'asso'), c=g(r,'club'); if(a && !impTrue(a) && !impFalse(a)) errs.push('cotisation association : répondre oui ou non'); if(c && !impTrue(c) && !impFalse(c)) errs.push('cotisation club : répondre oui ou non');
-      const rec={nom,prenom,tel,email:em,naissance:nais,inscription:insc,badge,notes:g(r,'notes'),asso:impTrue(a),club:impTrue(c),datepaie:dp,mode:impMode(g(r,'mode'))||'Espèces',carte};
+      const rec={nom,prenom,tel,email:em,naissance:nais,inscription:insc,badge,notes:g(r,'notes'),asso:impTrue(a),club:impTrue(c),datepaie:dp,mode:impMode(g(r,'mode'))||'Espèces',carte,saison:saisonOf(dp||today())};
       o.rec=rec; o.label=`${nom.toUpperCase()} ${prenom}`;
       if(!errs.length){
-        let ex=null; if(carte && db.membres.find(m=>m.id===carte)) ex=db.membres.find(m=>m.id===carte); else if(!carte) ex=db.membres.find(m=>norm(m.nom)===norm(nom)&&norm(m.prenom)===norm(prenom));
-        const key=norm(nom)+'|'+norm(prenom);
-        if(ex){ o.ex=ex; if(mode==='maj'){ o.status='maj'; o.msg=`mise à jour du membre existant (carte n° ${ex.id})`; } else { o.status='dup'; o.msg=`existe déjà (carte n° ${ex.id}) : ignoré`; } }
-        else if(carte && usedC.has(carte)){ o.status='dup'; o.msg=`n° de carte ${carte} déjà utilisé dans le fichier : ignoré`; }
+        const key=norm(nom)+'|'+norm(prenom), sc=rec.saison, auto=()=>{ maxDe(sc); return String(++maxC[sc]); };
+        const tenu=carte?membreParCarte(carte,sc):null; let ex=db.membres.find(m=>memePersonne(m,rec))||null;
+        if(!ex && tenu && ((badge&&tenu.badge===badge)||(nais&&tenu.naissance===nais))) ex=tenu;      // même badge ou même naissance : nom corrigé
+        const cex=ex?carteDe(ex,sc):'', pris=!cex && carte && (usedC.has(sc+'|'+carte) || (tenu && tenu!==ex));
+        if(ex && mode!=='maj'){ o.ex=ex; o.status='dup'; o.msg=`existe déjà (${carteTxt(ex)}) : ignoré`; }
+        else if(!ex && usedK.has(key)){ o.status='dup'; o.msg='même nom et prénom déjà vus dans le fichier : ignoré'; }
+        else if(pris){ o.status='err'; o.msg=`le n° de carte ${carte} est déjà pris en ${sc}${tenu?` par ${nomM(tenu)}`:' dans le fichier'} : videz la case pour attribuer un nouveau numéro`; }
+        else if(ex){ o.ex=ex; o.status='maj'; const neuf=!cex&&!carte&&(rec.asso||rec.club); if(cex) rec.carte=cex; else if(neuf) rec.carte=auto(); if(rec.carte) usedC.add(sc+'|'+rec.carte);
+          o.msg=`mise à jour du membre existant${rec.carte?` (carte n° ${rec.carte} en ${sc}${cex&&carte&&carte!==cex?`, n° ${carte} du fichier ignoré`:''})`:''}`; }
         else if(badge && usedB.has(badge)){ o.status='err'; o.msg=`le badge ${badge} est déjà attribué à quelqu'un d'autre`; }
-        else if(usedK.has(key) && !carte){ o.status='dup'; o.msg='même nom et prénom déjà vus : ignoré'; }
-        else { if(!carte){ rec.carte=String(++maxC); o.msg=`carte n° ${rec.carte} attribuée`; } if(rec.carte) usedC.add(rec.carte); if(badge) usedB.add(badge); usedK.add(key); if(!badge) o.msg=(o.msg?o.msg+' · ':'')+'badge à compléter'; }
+        else { if(!carte) rec.carte=auto(); o.msg=`carte n° ${rec.carte} en ${sc}`; usedC.add(sc+'|'+rec.carte); if(badge) usedB.add(badge); usedK.add(key); if(!badge) o.msg+=' · badge à compléter'; }
+        // avertissement (non bloquant) : l'association est obligatoire pour le club JV et donne le n° de carte
+        if((o.status==='ok'||o.status==='maj') && !rec.asso && !(ex&&(ex.cotisations||[]).some(c=>c.type==='asso'&&c.saison===sc))){
+          const w=[]; if(rec.club) w.push('club JV payé'); if(rec.carte && !cex) w.push('n° de carte attribué');
+          if(w.length) o.warn=`${w.join(' et ')} sans cotisation association ${sc}`; }
       }
     }
     if(type==='catalogue'){
@@ -2026,7 +2074,7 @@ function impPrepare(type, rows){
       }
     }
     if(type==='locations'){
-      const carte=g(r,'carte').replace(/\D/g,''), art=g(r,'article'); const m=membre(String(parseInt(carte,10)));
+      const carte=g(r,'carte').replace(/\D/g,''), art=g(r,'article'); const nc=String(parseInt(carte,10)), m=membreParCarte(nc, saisonOf(impDate(g(r,'debut')).v||today()))||membreParCarte(nc);
       if(!m) errs.push(`membre n° « ${g(r,'carte')} » introuvable (importez d'abord les membres)`);
       const it=db.items.find(i=>!i.archive&&!i.vendu&&(norm(i.id)===norm(art))) || db.items.filter(i=>!i.archive&&!i.vendu&&norm(i.nom)===norm(art)).sort((a,b)=>(busy.has(a.id)?1:0)-(busy.has(b.id)?1:0))[0];
       if(!it) errs.push(`article « ${art} » introuvable (importez d'abord les jeux et consoles)`);
@@ -2037,7 +2085,7 @@ function impPrepare(type, rows){
       o.label=`${m?nomM(m):g(r,'carte')} ← ${it?it.nom:art}`;
       if(!errs.length){
         if(busy.has(it.id)){ o.status='err'; o.msg=`« ${it.nom} » est déjà loué (location en cours)`; }
-        else { busy.add(it.id); if(m && S.exigerAsso && !aJour(m,'asso')) o.msg='⚠ cotisation association non à jour'; }
+        else { busy.add(it.id); const rp=finClub(fin||addDays(deb,Number(S.dureeLocation)||7)).report; o.msg=[m && S.exigerAsso && !aJour(m,'asso')?'⚠ cotisation association non à jour':'', rp?`📅 ${reportTxt(rp)}`:''].filter(Boolean).join(' · '); }
       }
     }
     if(errs.length){ o.status='err'; o.msg=errs.join(' · '); }
@@ -2062,7 +2110,7 @@ function impPreview(){
   const P=IMPST.P, def=IMP[P.type];
   if(P.miss.length) return `<div class="panel"><h2>❌ Colonnes manquantes</h2><p>Le fichier « ${esc(IMPST.file)} » ne ressemble pas à un fichier de <b>${esc(def.label)}</b> : il manque la colonne <b>${P.miss.map(esc).join('</b>, <b>')}</b>.</p>
     <p class="muted">Colonnes lues dans le fichier : ${esc((IMPST.raw[0]||[]).filter(Boolean).join(' · '))}.<br>Utilisez le modèle ci-dessus (la première ligne doit contenir les titres de colonnes), ou changez de type d'import.</p></div>`;
-  const c=impCount(P), mode=ui.imMode||'ignorer', nImp=c.ok+c.maj;
+  const c=impCount(P), mode=ui.imMode||'ignorer', nImp=c.ok+c.maj, nW=P.rows.filter(o=>o.warn).length;
   const ic={ok:'✅',maj:'🔄',dup:'⏭️',err:'❌',skip:'➖'}, cl={ok:'amt-pos',maj:'',dup:'muted',err:'amt-neg',skip:'muted'};
   const shown=P.rows.slice(0,300);
   return `<div class="panel"><h2>👀 Aperçu avant import — ${esc(IMPST.file)}${IMPST.sheet?` <span class="muted">(feuille « ${esc(IMPST.sheet)} »)</span>`:''}</h2>
@@ -2070,12 +2118,13 @@ function impPreview(){
       <div class="stat green"><div class="l">À importer</div><div class="v">${nImp}</div><div class="s">${c.ok} nouveau(x)${c.maj?` · ${c.maj} mis à jour`:''}</div></div>
       <div class="stat ${c.err?'red':''}"><div class="l">Erreurs</div><div class="v">${c.err}</div><div class="s">${c.err?'à corriger dans le fichier':'aucune'}</div></div>
       <div class="stat"><div class="l">Ignorées</div><div class="v">${c.dup+c.skip}</div><div class="s">${c.dup} doublon(s) · ${c.skip} exemple(s)</div></div></div>
+    ${nW?`<div class="warn orange"><b>⚠️ ${nW} ligne(s) sans cotisation association</b><br>Elle est obligatoire pour le club JV et pour avoir un n° de carte. Ces lignes seront quand même importées : vérifiez-les ci-dessous, et corrigez le fichier si besoin.</div>`:''}
     ${P.unknown.length?`<p class="muted">Colonnes non reconnues (ignorées) : ${esc(P.unknown.join(', '))}</p>`:''}
     <div class="toolbar" style="margin-bottom:10px">
       ${P.type!=='locations'?`<label class="chk"><input type="radio" name="imm" ${mode==='ignorer'?'checked':''} onchange="ui.imMode='ignorer';impRefresh()"> Ignorer ceux qui existent déjà</label><label class="chk"><input type="radio" name="imm" ${mode==='maj'?'checked':''} onchange="ui.imMode='maj';impRefresh()"> Mettre à jour ceux qui existent déjà</label>`:''}
       ${P.type!=='catalogue'?`<label class="chk" title="Cotisations, paiements et cautions déjà encaissés AVANT l'appli (sur papier) : ils sont enregistrés mais ne gonflent pas la comptabilité ni la caisse"><input type="checkbox" id="imhc" ${ui.imHC===false?'':'checked'} onchange="ui.imHC=this.checked"> Déjà encaissé avant l'appli : <b>ne pas compter en comptabilité</b></label>`:''}
     </div>
-    <div style="max-height:420px;overflow:auto"><table><thead><tr><th>Ligne</th><th></th><th>${P.type==='locations'?'Location':'Élément'}</th><th>Détail</th></tr></thead><tbody>${shown.map(o=>`<tr><td class="muted">${o.line}</td><td>${ic[o.status]}</td><td>${o.label?esc(o.label):'<span class="muted">—</span>'}</td><td class="${cl[o.status]}">${esc(o.msg)||(o.status==='ok'?'<span class="muted">nouveau</span>':'')}</td></tr>`).join('')}</tbody></table></div>
+    <div style="max-height:420px;overflow:auto"><table><thead><tr><th>Ligne</th><th></th><th>${P.type==='locations'?'Location':'Élément'}</th><th>Détail</th></tr></thead><tbody>${shown.map(o=>`<tr><td class="muted">${o.line}</td><td>${ic[o.status]}</td><td>${o.label?esc(o.label):'<span class="muted">—</span>'}</td><td class="${cl[o.status]}">${esc(o.msg)||(o.status==='ok'?'<span class="muted">nouveau</span>':'')}${o.warn?`<br><b style="color:var(--orange)">⚠️ ${esc(o.warn)}</b>`:''}</td></tr>`).join('')}</tbody></table></div>
     ${P.rows.length>shown.length?`<p class="muted">… ${P.rows.length-shown.length} autre(s) ligne(s) non affichée(s) (toutes seront traitées).</p>`:''}
     <div class="actions"><button class="btn" onclick="IMPST=null;impRefresh()">Annuler</button><button class="btn primary" ${nImp?'':'disabled'} onclick="impRun()">Importer ${nImp} ligne(s)</button></div>
     ${c.err?`<p class="muted" style="margin:8px 0 0">Les lignes en erreur ne seront pas importées : corrigez-les dans le fichier puis rechargez-le, ou importez le reste maintenant.</p>`:''}</div>`;
@@ -2089,8 +2138,8 @@ function impRun(){
       const upd={nom:r.nom,prenom:r.prenom,tel:r.tel,email:r.email,naissance:r.naissance,notes:r.notes,badge:r.badge}; if(r.inscription) upd.inscription=r.inscription;
       let mb;
       if(o.status==='maj'){ mb=o.ex; Object.keys(upd).forEach(k=>{ if(upd[k]) mb[k]=upd[k]; }); m++; }
-      else { mb=Object.assign({id:r.carte,cotisations:[],inscription:r.inscription||stamp},upd); db.membres.push(mb); n++; }
-      const dt=r.datepaie||stamp, sai=saisonOf(dt);
+      else { mb=Object.assign({id:nouvelIdMembre(),cartes:{},cotisations:[],inscription:r.inscription||stamp},upd); db.membres.push(mb); n++; }
+      const dt=r.datepaie||stamp, sai=saisonOf(dt); if(r.carte && !carteDe(mb,sai)) (mb.cartes=mb.cartes||{})[sai]=r.carte;
       [['asso',r.asso,S.cotisAsso],['club',r.club,S.cotisClub]].forEach(([ty,on,mt])=>{
         if(on && !(mb.cotisations||[]).some(c=>c.type===ty&&c.saison===sai)){ const c={type:ty,saison:sai,date:dt,montant:num(mt),mode:r.mode}; if(hc) c.horsCompta=true; (mb.cotisations=mb.cotisations||[]).push(c); } });
     }
@@ -2105,6 +2154,7 @@ function impRun(){
       const tarif=num(typ==='console'?S.tarifConsole:S.tarifJeu), mt=r.montant!==''?num(r.montant):tarif, fin=r.fin||addDays(r.debut,jours);
       const sem=Math.max(1,Math.round(diffDays(r.debut,fin)/jours)), lid='L'+String(db.seq.loc++).padStart(5,'0');
       const nl={id:lid,groupe:lid,membreId:mb.id,itemId:it.id,type:typ,debut:r.debut,finPrevue:fin,semaines:sem,retour:null,montant:mt,verse:0,paye:false,datePaiement:null,mode:null,notes:(r.notes||'').trim(),creeLe:stamp,creePar:operateur()||'Import'};
+      { const x=finClub(fin); if(x.report){ nl.finPrevue=x.fin; nl.report=x.report; } }
       if(r.paye && mt>0){ setVerse(nl, mt, r.debut, r.mode); if(hc) nl.paiements.forEach(p=>p.horsCompta=true); }
       else if(mt<=0){ nl.paye=true; }
       if(r.caution){ const cm=cautionDefaut(typ); if(cm>0){ nl.caution={montant:cm,dateVerse:r.debut,modeVerse:r.mode,parVerse:operateur()||'Import'}; if(hc) nl.caution.horsCompta=true; } }
@@ -2650,6 +2700,7 @@ function vDash(){
         <button class="act-tile" onclick="formTrouverMembre()"><span class="act-ic">🔎</span><span class="act-tx"><b>Trouver un membre</b><small>Nom, n° de carte ou badge</small></span></button>
         <button class="act-tile" onclick="formItem()"><span class="act-ic">🎮</span><span class="act-tx"><b>Ajouter un jeu / console</b><small>Compléter le catalogue</small></span></button>
         <button class="act-tile" onclick="ui.cType='tous';ui.cF='dispo';ui.cP='tous';go('catalogue')"><span class="act-ic">✅</span><span class="act-tx"><b>Jeux disponibles</b><small>${items.filter(i=>!locActive(i.id)).length} article(s) à prêter</small></span></button>
+        ${tileFermetures()}
       </div></section>
   </div>
   <div class="dash-stats">
@@ -2688,9 +2739,9 @@ function tableLocs(list, emptyMsg, total, grp){
     const m=membre(l.membreId), it=item(l.itemId);
     return `<tr class="${statutLoc(l)==='retard'?'row-red':''}${grp?' pk-it':''}">
       <td class="muted">${esc(l.id)}</td>
-      ${grp?'':`<td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">carte n° ${esc(l.membreId)}</span></td>`}
+      ${grp?'':`<td><a onclick="ficheMembre('${esc(l.membreId)}')">${esc(nomM(m))}</a><br><span class="muted">${esc(carteTxt(m))}</span></td>`}
       <td>${it?`<a onclick="ficheItem('${esc(it.id)}')">${icon(it.type)} ${esc(it.nom)}</a><br><span class="muted">${esc(it.plateforme||'')}</span>`:'(article supprimé)'}</td>
-      <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
+      <td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}${l.report&&l.report.vers===l.finPrevue?`<br><span class="muted" title="${esc(reportTxt(l.report))}">📅 reportée, club fermé le ${fd(l.report.de).slice(0,5)}</span>`:''}${(l.prolongations||[]).length?`<br><span class="muted">prolongée ×${l.prolongations.length}</span>`:''}</td>
       <td>${badgeLoc(l)}</td><td>${eur(l.montant)}${l.semaines>1?`<br><span class="muted">${l.semaines} sem.</span>`:''}</td><td>${badgePay(l)}${cautionEtat(l)!=='aucune'||l.cautionDispense?'<br><span class="pay-caution">'+badgeCaution(l)+'</span>':''}${!l.paye&&verse(l)>0?`<br><span class="muted">reste ${eur(reste(l))}</span>`:''}${verse(l)>0&&l.mode?`<br><span class="muted">${esc(l.mode)} · ${fd(l.datePaiement)}</span>`:''}</td>
       <td class="act">${!l.paye?`<button class="btn sm green" onclick="payerLoc('${l.id}')">Encaisser</button>`:''}${!l.retour?`<button class="btn sm" onclick="retourLoc('${l.id}')">Retour</button><button class="btn sm" title="Prolonger la location" onclick="prolongerLoc('${l.id}')">⏩ Prolonger</button>`:''}${(cautionEtat(l)!=='aucune'||l.cautionDispense||(!l.retour&&cautionDefaut(l.type||(it&&it.type))>0))?`<button class="btn sm" title="Gérer la caution" onclick="formCaution('${l.id}')">🛡️ Caution</button>`:''}<button class="btn sm ghost" title="Modifier" onclick="formLocation('${l.id}')">✎</button></td>
     </tr>`;
@@ -2704,7 +2755,7 @@ function tableLocs(list, emptyMsg, total, grp){
 function grouperParMembre(list){ const g=new Map(); list.forEach(l=>{ if(!g.has(l.membreId)) g.set(l.membreId,[]); g.get(l.membreId).push(l); }); return [...g]; }
 function teteMembre(mid, ls, cols){
   const m=membre(mid), M=esc(mid), enC=locsEnCours(mid), nr=enC.filter(l=>statutLoc(l)==='retard').length, du=db.locations.filter(l=>l.membreId===mid&&!l.paye).reduce((a,l)=>a+reste(l),0);
-  return `<tr class="pk-gh${nr?' row-red':''}"><td colspan="${cols-1}"><b>👤 ${m?`<a onclick="ficheMembre('${M}')">${esc(nomM(m))}</a>`:'(membre supprimé)'}</b> <span class="muted">· carte n° ${M} · ${enC.length?`${enC.length} en cours`:'aucune en cours'}${ls.length>1?` · ${ls.length} locations dans la liste`:''}</span>${nr?' '+badge(nr+' en retard','red'):''}${du>0.004?' '+badge('Reste dû '+eur(du),'orange'):''}</td>
+  return `<tr class="pk-gh${nr?' row-red':''}"><td colspan="${cols-1}"><b>👤 ${m?`<a onclick="ficheMembre('${M}')">${esc(nomM(m))}</a>`:'(membre supprimé)'}</b> <span class="muted">· ${esc(carteTxt(m))} · ${enC.length?`${enC.length} en cours`:'aucune en cours'}${ls.length>1?` · ${ls.length} locations dans la liste`:''}</span>${nr?' '+badge(nr+' en retard','red'):''}${du>0.004?' '+badge('Reste dû '+eur(du),'orange'):''}</td>
     <td class="act">${enC.length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="retourMulti('${M}')">↩️ Rendre les ${enC.length}</button>`:''}</td></tr>`;
 }
 
@@ -2738,21 +2789,21 @@ const MF_ONGLETS = {
 function listMembres(){
   const onglet=MF_ONGLETS[ui.mF]||MF_ONGLETS.tous;
   const cotis=m=>(!ui.mCa||aJour(m,'asso'))&&(!ui.mCc||aJour(m,'club'));
-  const numCarte=m=>{ const x=parseInt(m.id,10); return isNaN(x)?Infinity:x; };
+  const numCarte=m=>{ const x=parseInt(carteDe(m),10); return isNaN(x)?1e9:x; };
   const tri={
     nom: byNom,
-    carte: (a,b)=>numCarte(a)-numCarte(b)||String(a.id).localeCompare(String(b.id)),
+    carte: (a,b)=>numCarte(a)-numCarte(b)||byNom(a,b),
     recent: (a,b)=>String(b.inscription||'').localeCompare(String(a.inscription||''))||numCarte(b)-numCarte(a),
     locs: (a,b)=>locsDe(b.id).length-locsDe(a.id).length||byNom(a,b)
   }[ui.mS]||byNom, d=ui.mD||1;
-  const list=db.membres.filter(m=>match(ui.mQ,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel,m.email)).filter(m=>onglet(m)&&cotis(m)).sort((a,b)=>tri(a,b)*d);
+  const list=db.membres.filter(m=>match(ui.mQ,numRech(m),m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel,m.email)).filter(m=>onglet(m)&&cotis(m)).sort((a,b)=>tri(a,b)*d);
   const chips=[]; if(ui.mCa) chips.push(['Cotisation asso payée','ui.mCa=false']); if(ui.mCc) chips.push(['Cotisation club JV payée','ui.mCc=false']);
   if(ui.mS!=='nom'||d<0) chips.push(['Tri : '+(MS_TRIS.find(t=>t[0]===ui.mS)||MS_TRIS[0])[1]+(d<0?' (inversé)':''),"ui.mS='nom';ui.mD=1"]);
   const rb=resBarG(list.length,['membre','membres'],chips);
   if(!list.length) return rb+`<p class="empty">${db.membres.length?'Aucun membre ne correspond.':'Aucun membre pour le moment. Cliquez sur « Nouveau membre ».'}</p>`;
-  return rb+`<table><thead><tr><th>N° carte</th><th>Badge</th><th>Nom</th><th>Contact</th><th>Cotisation asso</th><th>Club JV</th><th>Locations</th><th></th></tr></thead><tbody>${list.map(m=>{
+  return rb+`<table><thead><tr><th title="Numéro de la saison ${saisonCour()}">N° carte</th><th>Badge</th><th>Nom</th><th>Contact</th><th>Cotisation asso</th><th>Club JV</th><th>Locations</th><th></th></tr></thead><tbody>${list.map(m=>{
     const ls=locsDe(m.id), enc=ls.filter(l=>!l.retour), ret=enc.filter(l=>statutLoc(l)==='retard').length, imp=ls.filter(l=>!l.paye).length;
-    return `<tr><td><b>${esc(m.id)}</b></td><td>${esc(m.badge)||'<span class="muted">—</span>'}</td><td>${soldePF(m.id)>0?`<span class="pf-mini" title="Portefeuille : ${eur(soldePF(m.id))} de crédit">👛</span>`:''}<a onclick="ficheMembre('${esc(m.id)}')"><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}</a></td>
+    return `<tr><td>${carteDe(m)?`<b>${esc(carteDe(m))}</b>`:`<span class="muted">—${derniereCarte(m)?`<br><small>n° ${esc(derniereCarte(m)[1])} en ${esc(derniereCarte(m)[0])}</small>`:''}</span>`}</td><td>${esc(m.badge)||'<span class="muted">—</span>'}</td><td>${soldePF(m.id)>0?`<span class="pf-mini" title="Portefeuille : ${eur(soldePF(m.id))} de crédit">👛</span>`:''}<a onclick="ficheMembre('${esc(m.id)}')"><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}</a></td>
     <td>${esc(m.tel||'')}${m.email?`<br><span class="muted">${esc(m.email)}</span>`:''}</td>
     <td>${badgeCotis(m,'asso')}</td><td>${badgeCotis(m,'club')}</td>
     <td>${enc.length?badge(enc.length+' en cours','blue'):'<span class="muted">—</span>'} ${ret?badge(ret+' retard','red'):''} ${imp?badge(imp+' impayé','orange'):''}</td>
@@ -2763,7 +2814,7 @@ function formMembre(id){
   const m = id ? membre(id) : null, S=db.settings;
   openModal(m?'Modifier le membre':'Nouveau membre', `<form id="f">
     <div class="grid2">
-      <label>N° de carte de membre<input name="id" required inputmode="numeric" pattern="[0-9]+" title="Un numéro (chiffres uniquement)" value="${esc(m?m.id:nextMemberId())}" ${m?'readonly title="Le n° de carte ne peut pas être modifié"':''}></label>
+      <label>N° de carte <span class="muted">(saison ${saisonCour()})</span><input name="carte" inputmode="numeric" ${m?`readonly title="Pour le modifier : fiche du membre › 🪪 N° de carte" value="${esc(carteDe(m))}" placeholder="Attribué au renouvellement"`:`required pattern="[0-9]{1,6}" maxlength="6" title="Un numéro (6 chiffres au plus)" value="${prochaineCarte()}"`}></label>
       <label>N° de badge (6 chiffres)<input name="badge" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" title="6 chiffres" placeholder="000000" value="${esc(m?.badge)}"></label>
       <label>Nom<input name="nom" required value="${esc(m?.nom)}"></label>
       <label>Prénom<input name="prenom" required value="${esc(m?.prenom)}"></label>
@@ -2772,13 +2823,14 @@ function formMembre(id){
       <label>Date de naissance<input type="date" name="naissance" value="${esc(m?.naissance)}"></label>
       <label>Date d'inscription<input type="date" name="inscription" value="${esc(m?.inscription||today())}"></label>
     </div>
+    ${m?'':'<div id="mdbl"></div>'}
     <label>Notes (pseudo / gamertag, remarques…)<textarea name="notes" rows="2">${esc(m?.notes)}</textarea></label>
     ${m?'':`<fieldset class="swfs" id="cotfs"><legend>Cotisations payées à l'inscription (saison ${saisonCour()})<span class="cd-lg"> · dispense</span></legend>
       <button type="button" class="cd-tog" id="ctog" title="Ne pas faire payer une ou les deux cotisations (membre du bureau, bénévole…)"><span class="cd-t1">🤝 Dispenser de cotisation</span><span class="cd-t2">💶 Faire payer</span></button>
       <input type="checkbox" name="cdisp" id="cdispm" hidden>
       <div class="cd-stage"><div class="cd-face cd-normal">
       <label class="chk"><input type="checkbox" name="cAsso" checked> Cotisation association : <input type="number" step="0.01" min="0" name="mAsso" class="mini" value="${S.cotisAsso}"> €</label>
-      <label class="chk"><input type="checkbox" name="cClub"> Cotisation club jeux vidéo : <input type="number" step="0.01" min="0" name="mClub" class="mini" value="${S.cotisClub}"> €</label>
+      <label class="chk"><input type="checkbox" name="cClub"> Cotisation club jeux vidéo : <input type="number" step="0.01" min="0" name="mClub" class="mini" value="${S.cotisClub}"> € <small id="creq"></small></label>
       <label>Mode de paiement<select name="mode">${opts(MODES)}</select></label>
       </div><div class="cd-face cd-disp">
         <div class="pd-choix">
@@ -2795,7 +2847,11 @@ function formMembre(id){
   const f=$('#f'), q=n=>f.querySelector(`[name=${n}]`);
   const syncCot=()=>{ if(!$('#cotfs')) return; const disp=$('#cdispm').checked;
     $('#cotfs').classList.toggle('disp', disp);
-    $('#dasm').textContent=`${eur(num(q('mAsso').value))} non demandés`; $('#dclm').textContent=`${eur(num(q('mClub').value))} non demandés`;
+    const assoOk=q('cAsso').checked || (disp && q('dAsso').checked), ic=q('carte');
+    clubSelonAsso([q('cClub'),q('dClub')], assoOk, q('cAsso').checked); q('mClub').disabled=!assoOk; $('#creq').textContent=assoOk?'':'(cotisation association obligatoire)';
+    if(ic.disabled===assoOk){ if(assoOk) ic.value=ic.dataset.n||prochaineCarte(); else { ic.dataset.n=ic.value; ic.value=''; }
+      ic.disabled=!assoOk; ic.classList.toggle('carte-off',!assoOk); ic.placeholder=assoOk?'':'Attribué avec la cotisation association'; }
+    $('#dasm').textContent=`${eur(num(q('mAsso').value))} non demandés`; $('#dclm').textContent=assoOk?`${eur(num(q('mClub').value))} non demandés`:'Cotisation association obligatoire';
     const payees=[['asso','cAsso','dAsso','mAsso','association'],['club','cClub','dClub','mClub','club JV']].filter(([,c,dd])=>q(c).checked && !q(dd).checked);
     $('#dinfom').innerHTML = payees.length ? `Restera à payer : ${payees.map(([,,,mm,lb])=>`cotisation ${lb} (${eur(num(q(mm).value))}, ${esc(q('mode').value)})`).join(' et ')}.` : 'Aucune cotisation à payer.';
     f.querySelectorAll('#cotfs .cd-normal input, #cotfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); f.querySelectorAll('#cotfs .cd-disp input').forEach(x=>x.tabIndex=disp?0:-1); };
@@ -2803,28 +2859,45 @@ function formMembre(id){
     $('#ctog').onclick=()=>{ if(!$('#cdispm').checked){ q('dAsso').checked=q('cAsso').checked; q('dClub').checked=q('cClub').checked; if(!q('dAsso').checked&&!q('dClub').checked) q('dAsso').checked=true; }
       basculeFS('#cotfs','#cdispm',syncCot,'#dmotifm'); };
     f.querySelectorAll('#cotfs input, #cotfs select').forEach(x=>x.addEventListener('input',syncCot)); syncCot(); }
+  // nouveau membre déjà connu (même nom, ou même badge) : c'est sans doute un renouvellement, on garde sa fiche (le n° de carte de la saison est attribué au paiement)
+  let dejaLa=null;
+  const syncDbl=()=>{ const z=$('#mdbl'); if(!z) return;
+    const bg=q('badge').value.trim(), x={nom:q('nom').value,prenom:q('prenom').value,naissance:q('naissance').value};
+    const parNom=db.membres.find(o=>memePersonne(o,x)), ex=parNom||(/^\d{6}$/.test(bg)?db.membres.find(o=>o.badge===bg):null);
+    if((ex&&ex.id)===(dejaLa&&dejaLa.id) && z.dataset.k===(parNom?'nom':'badge')) return;
+    dejaLa=ex; z.dataset.k=parNom?'nom':'badge';
+    if(!ex){ z.innerHTML=''; return; }
+    const ds=(ex.cotisations||[]).map(c=>c.saison).sort().pop();
+    z.innerHTML=`<div class="warn orange"><b>${esc(nomM(ex))} est déjà dans l'appli : ${esc(carteTxt(ex))}</b>${parNom?'':' (même n° de badge)'}<br>
+      <span class="muted">Badge ${esc(ex.badge)||'—'} · ${ex.naissance?'né(e) le '+fd(ex.naissance)+' · ':''}inscription le ${fd(ex.inscription)} · ${ds?'dernière cotisation : saison '+esc(ds):'aucune cotisation'}</span>
+      <div class="actions-left" style="margin:8px 0 0"><button type="button" class="btn primary" id="mren">🔁 Renouveler sa cotisation${carteDe(ex)?'':` (carte n° ${prochaineCarte()} pour ${saisonCour()})`}</button></div>
+      ${parNom?`<label class="chk" style="margin:8px 0 0"><input type="checkbox" name="homonyme"> Non, c'est une autre personne qui porte le même nom : créer une nouvelle fiche</label>`:''}</div>`;
+    $('#mren').onclick=()=>{ const i=ex.id; currentFiche=null; ficheMembre(i); formCotisation(i,true); }; };
+  if(!m) ['nom','prenom','badge','naissance'].forEach(n=>q(n).addEventListener('input',syncDbl));
   f.onsubmit = e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(e.target));
+    if(!m){ syncDbl(); if(dejaLa && $('#mdbl').dataset.k==='nom' && !d.homonyme){ const z=$('#mdbl'); z.scrollIntoView({block:'nearest',behavior:'smooth'}); z.classList.remove('vf-flash'); void z.offsetWidth; z.classList.add('vf-flash');
+      return toast(`${nomM(dejaLa)} est déjà dans l'appli : renouvelez sa cotisation, ou cochez « c'est une autre personne »`, true); } }
     const disp=!m && !!d.cdisp, dmotif=(d.dmotif||'').trim(), dTypes=disp?['asso','club'].filter(t=>d[t==='asso'?'dAsso':'dClub']):[];
     if(disp && !dTypes.length) return toast('Cochez la ou les cotisations dispensées', true);
     if(disp && !dmotif){ $('#dmotifm').focus(); return toast('Indiquez le motif de la dispense de cotisation (ex. membre du bureau)', true); }
     const badge = String(d.badge||'').trim();
     if(!/^\d{6}$/.test(badge)) return toast('Le n° de badge doit comporter exactement 6 chiffres', true);
     const other = db.membres.find(x=>x!==m && x.badge===badge);
-    if(other) return toast(`Le badge ${badge} est déjà attribué à ${nomM(other)} (carte n° ${other.id})`, true);
+    if(other) return toast(`Le badge ${badge} est déjà attribué à ${nomM(other)} (${carteTxt(other)})`, true);
     const fields = {badge, nom:d.nom.trim(), prenom:d.prenom.trim(), tel:d.tel.trim(), email:d.email.trim(), naissance:d.naissance, notes:d.notes.trim(), inscription:d.inscription};
     if(m){ Object.assign(m, fields); save(); toast('Membre modifié'); return finish(); }
-    const n = parseInt(String(d.id).replace(/\D/g,''),10);
-    if(isNaN(n) || n<1) return toast('N° de carte invalide (un numéro, chiffres uniquement)', true);
-    const nid = String(n);
-    if(membre(nid)) return toast(`Le n° de carte ${nid} est déjà utilisé`, true);
-    const nm = Object.assign({id:nid, cotisations:[]}, fields);
-    const s = saisonCour();
+    const s = saisonCour(), asso = !!d.cAsso || dTypes.includes('asso'), carte = asso ? lireCarte(d.carte) : '', pris = carte ? membreParCarte(carte,s) : null;
+    if(!asso && (d.cClub || dTypes.includes('club'))) return toast('La cotisation association est obligatoire pour le club JV', true);
+    if(asso && !carte) return toast('N° de carte invalide (un numéro, chiffres uniquement)', true);
+    if(pris) return toast(`Le n° de carte ${carte} est déjà celui de ${nomM(pris)} en ${s}. Prochain numéro libre : ${prochaineCarte(s)}`, true);
+    const nid = nouvelIdMembre();
+    const nm = Object.assign({id:nid, cartes:carte?{[s]:carte}:{}, cotisations:[]}, fields);
     [['asso',d.cAsso,d.mAsso],['club',d.cClub,d.mClub]].forEach(([t,coche,mt])=>{
       if(dTypes.includes(t)) nm.cotisations.push({type:t, saison:s, date:today(), montant:0, mode:'', par:operateur(), dispense:{motif:dmotif, montant:num(mt), par:operateur()||'', le:today()}});
       else if(coche) nm.cotisations.push({type:t, saison:s, date:today(), montant:num(mt), mode:d.mode, par:operateur()}); });
-    db.membres.push(nm); save(); toast(`Membre n° ${nid} créé${dTypes.length?` · cotisation ${dTypes.map(t=>t==='asso'?'association':'club JV').join(' et ')} dispensée (${dmotif})`:''}`,false,'membre');
+    db.membres.push(nm); save(); toast(`Membre créé : ${nomM(nm)}${carte?`, carte n° ${carte} (${s})`:`, sans carte : elle sera attribuée avec la cotisation association`}${dTypes.length?` · cotisation ${dTypes.map(t=>t==='asso'?'association':'club JV').join(' et ')} dispensée (${dmotif})`:''}`,false,'membre');
     currentFiche = ()=>ficheMembre(nid); finish();
   };
 }
@@ -2836,24 +2909,28 @@ function ficheMembre(id){
   const cot = [...m.cotisations].sort((a,b)=>b.saison.localeCompare(a.saison)||a.type.localeCompare(b.type));
   const el = eligible(m);
   const S=db.settings;
-  openModal(`${esc(m.prenom)} ${esc(m.nom.toUpperCase())} <span class="muted">· carte n° ${esc(m.id)}</span>`, `
+  openModal(`${esc(m.prenom)} ${esc(m.nom.toUpperCase())} <span class="muted">· ${esc(carteTxt(m))}</span>`, `
     <div class="fiche">
       <div><span>Téléphone</span>${esc(m.tel)||'—'}</div><div><span>Cotisation asso</span>${badgeCotis(m,'asso')}</div>
       <div><span>Email</span>${esc(m.email)||'—'}</div><div><span>Club jeux vidéo</span>${badgeCotis(m,'club')}</div>
       <div><span>N° de badge</span>${esc(m.badge)||'—'}</div><div><span>Inscrit le</span>${fd(m.inscription)}</div>
       <div><span>Naissance</span>${fd(m.naissance)}</div><div><span>Peut louer</span>${el.ok?badge('Oui','green'):badge('Non','red')}</div>
+      ${Object.keys(m.cartes||{}).length?`<div style="grid-column:1/-1"><span style="margin-right:10px">N° de carte par saison</span>${Object.entries(m.cartes).sort((a,b)=>b[0].localeCompare(a[0])).map(([x,c])=>`${esc(x)} : <b>n° ${esc(c)}</b>`).join(' · ')}</div>`:''}
       ${m.notes?`<div style="grid-column:1/-1"><span>Notes</span>${esc(m.notes)}</div>`:''}
       <div class="pf-card${soldePF(id)>0?' on':''}"><span class="pf-ic">👛</span>
         <span class="pf-t"><small>Portefeuille</small><b>${eur(soldePF(id))}</b>${soldePF(id)>0?'<em>déduit d\'office des prochaines dépenses</em>':'<em>aucune avance</em>'}</span>
         <span class="pf-btns"><button type="button" class="pf-btn add" onclick="formCredit('${esc(id)}',true)"><i>＋</i> Créditer</button>
         <button type="button" class="pf-btn out" ${soldePF(id)>0?'':'disabled title="Aucun solde à rembourser"'} onclick="formRembourser('${esc(id)}',true)"><i>↩</i> Rembourser</button></span></div>
     </div>
+    ${doublonsDe(m).map(x=>`<div class="warn orange" style="margin-top:12px"><b>Cette personne a peut-être deux fiches</b> : une autre fiche porte le même nom (${esc(carteTxt(x))}).
+      <button type="button" class="btn sm" style="margin-left:8px" onclick="fusionMembres('${esc(id)}','${esc(x.id)}')">🔗 Réunir les deux fiches</button></div>`).join('')}
     ${!el.ok||el.infos.length?`<div class="warn ${el.ok?'orange':'red'}" style="margin-top:12px">${[...el.bloq,...el.infos].map(esc).join('<br>')}</div>`:''}
     <div class="actions-left">
       <button class="btn primary" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formLocation(null,'${esc(id)}')">＋ Nouvelle location</button>
       ${locsEnCours(id).length>1?`<button class="btn primary" onclick="currentFiche=()=>ficheMembre('${esc(id)}');retourMulti('${esc(id)}')">↩️ Retour groupé (${locsEnCours(id).length} articles)</button>`:''}
       <button class="btn" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formVente(null,'${esc(id)}')">🏷️ Vendre un jeu</button>
       <button class="btn" onclick="currentFiche=()=>ficheMembre('${esc(id)}');formMembre('${esc(id)}')">Modifier les infos</button>
+      <button class="btn" onclick="changerCarte('${esc(id)}')">🪪 N° de carte</button>
       <button class="btn" onclick="printMembre('${esc(id)}')" title="Imprimer la fiche, ou l'enregistrer en PDF">🖨️ Imprimer / PDF</button>
       <button class="btn danger" onclick="supprMembre('${esc(id)}')">Supprimer</button>
     </div>
@@ -2877,9 +2954,10 @@ function formCotisation(id, sur){
   const deja=(t,s)=>m.cotisations.find(c=>c.type===t && c.saison===s);
   const s0=[saisonCour(),...saisonsList()].find(s=>TY.some(([t])=>!deja(t,s)))||saisonCour();
   dlgOpen(sur, '💶 Payer une cotisation', `<form id="f">
-    <p style="margin-top:0"><b>${esc(nomM(m))}</b> <span class="muted">· carte n° ${esc(id)}</span></p>
+    <p style="margin-top:0"><b>${esc(nomM(m))}</b> <span class="muted">· ${esc(carteTxt(m))}</span></p>
     <div class="grid3"><label>Saison<select name="saison" id="csais">${opts(saisonsList(), s0)}</select></label>
-      <label>Date<input type="date" name="date" value="${today()}"></label><span></span></div>
+      <label>Date<input type="date" name="date" value="${today()}"></label>
+      <label>N° de carte<input name="carte" id="ccarte" required inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" title="Un numéro (6 chiffres au plus)"><small class="muted" id="ccl" style="display:block;margin-top:4px;font-weight:400"></small></label></div>
     <fieldset class="swfs" id="cotfs"><legend>Cotisations<span class="cd-lg"> · dispense</span></legend>
       <button type="button" class="cd-tog" id="ctog" title="Enregistrer sans faire payer (membre du bureau, bénévole…)"><span class="cd-t1">🤝 Dispenser de cotisation</span><span class="cd-t2">💶 Faire payer</span></button>
       <input type="checkbox" name="cdisp" id="cdispm" hidden>
@@ -2899,22 +2977,30 @@ function formCotisation(id, sur){
     <div class="actions">${dlgCancel(sur)}<button class="btn green" id="cok">Enregistrer</button></div></form>`);
   const f=$('#f'), q=n=>f.querySelector(`[name="${n}"]`), mt=t=>num(q('m_'+t).value);
   // changement de saison : les cotisations déjà enregistrées sont grisées, les autres cochées d'office
-  const setSaison=()=>{ const s=$('#csais').value;
+  const setSaison=()=>{ const s=$('#csais').value, ca=carteDe(m,s);
+    $('#ccarte').value=ca||prochaineCarte(s); $('#ccarte').readOnly=!!ca;
     TY.forEach(([t])=>{ const c=deja(t,s);
-      [q('c_'+t),q('d_'+t)].forEach(x=>{ x.disabled=!!c; x.checked=!c; x.closest('.pd-opt').classList.toggle('cot-off',!!c); });
+      [q('c_'+t),q('d_'+t)].forEach(x=>{ x.disabled=!!c; x.checked=!c; delete x.dataset.avant; x.closest('.pd-opt').classList.toggle('cot-off',!!c); });
       const st=c?(c.dispense?`Déjà dispensée (${esc(c.dispense.motif||'')})`:`Déjà payée le ${fd(c.date)} · ${eur(c.montant)}`):'';
       f.querySelector(`.cd-normal .cot-opt[data-t=${t}] .cot-st`).innerHTML=st; q('m_'+t).disabled=!!c; });
     sync(); };
   const sync=()=>{ const disp=$('#cdispm').checked, s=$('#csais').value;
     $('#cotfs').classList.toggle('disp',disp);
-    TY.forEach(([t])=>{ const c=deja(t,s); f.querySelector(`.cd-disp .cot-opt[data-t=${t}] .cot-dst`).innerHTML = c ? (c.dispense?'Déjà dispensée':'Déjà payée') : `${eur(mt(t))} non demandés`; });
+    const assoOk=!!deja('asso',s) || q('c_asso').checked || (disp && q('d_asso').checked);
+    if(!deja('club',s)){ clubSelonAsso([q('c_club'),q('d_club')], assoOk, q('c_asso').checked); q('m_club').disabled=!assoOk;
+      f.querySelector('.cd-normal .cot-opt[data-t=club] .cot-st').textContent = assoOk ? '' : 'Cotisation association obligatoire'; }
+    TY.forEach(([t])=>{ const c=deja(t,s); f.querySelector(`.cd-disp .cot-opt[data-t=${t}] .cot-dst`).innerHTML = c ? (c.dispense?'Déjà dispensée':'Déjà payée') : t==='club'&&!assoOk ? 'Cotisation association obligatoire' : `${eur(mt(t))} non demandés`; });
     const payees=TY.filter(([t])=>q('c_'+t).checked && !q('c_'+t).disabled && !(disp && q('d_'+t).checked));
     const tot=payees.reduce((a,[t])=>a+mt(t),0), W=disp&&!payees.length?(pfLigne($('#cpf'),'',0),0):pfLigne($('#cpf'), id, tot);
     $('#ctot').textContent=eur(tot); $('#cpinfo').innerHTML = W>0 ? `👛 ${eur(W)} pris sur le portefeuille · à encaisser ${eur(tot-W)}` : '';
     $('#dinfom').innerHTML = payees.length ? `Restera à payer : ${payees.map(([t,lb])=>`${lb.toLowerCase()} (${eur(mt(t))})`).join(' et ')}, ${esc(q('mode').value)}.` : 'Aucune cotisation à payer.';
     f.querySelectorAll('#cotfs .cd-normal input, #cotfs .cd-normal select').forEach(x=>x.tabIndex=disp?-1:0); f.querySelectorAll('#cotfs .cd-disp input').forEach(x=>x.tabIndex=disp?0:-1);
     const nD=disp?TY.filter(([t])=>q('d_'+t).checked&&!q('d_'+t).disabled).length:0;
-    $('#cok').textContent = nD&&payees.length ? 'Enregistrer (payer + dispenser)' : nD ? 'Enregistrer la dispense' : payees.length ? `Encaisser ${eur(tot)}` : 'Enregistrer'; };
+    $('#cok').textContent = nD&&payees.length ? 'Enregistrer (payer + dispenser)' : nD ? 'Enregistrer la dispense' : payees.length ? `Encaisser ${eur(tot)}` : TY.every(([t])=>deja(t,s)) ? 'Déjà à jour pour cette saison' : 'Cochez une cotisation';
+    $('#cok').disabled = !nD && !payees.length;
+    // le n° de carte est attribué avec la cotisation association : grisé tant que rien n'est coché
+    const ca=carteDe(m,s), off=!ca && !nD && !payees.length; $('#ccarte').disabled=off; $('#ccarte').classList.toggle('carte-off',off);
+    $('#ccl').textContent = ca ? 'Déjà attribué cette saison' : !off ? 'Prochain numéro libre' : deja('asso',s) ? 'À attribuer depuis la fiche' : 'Attribué avec la cotisation association'; };
   $('#csais').onchange=setSaison;
   $('#ctog').onclick=()=>{ if(!$('#cdispm').checked) TY.forEach(([t])=>{ if(!q('d_'+t).disabled) q('d_'+t).checked=q('c_'+t).checked; }); basculeFS('#cotfs','#cdispm',sync,'#dmotifm'); };
   f.addEventListener('input',e=>{ if(e.target.id!=='csais') sync(); }); f.addEventListener('change',e=>{ if(e.target.id!=='csais') sync(); });
@@ -2923,6 +3009,11 @@ function formCotisation(id, sur){
     const dT=disp?TY.filter(([t])=>d['d_'+t] && !deja(t,s)).map(([t])=>t):[], pT=TY.filter(([t])=>d['c_'+t] && !deja(t,s) && !dT.includes(t)).map(([t])=>t);
     if(!dT.length && !pT.length) return toast(disp?'Cochez la ou les cotisations dispensées':'Cochez la ou les cotisations à payer', true);
     if(dT.length && !motif){ $('#dmotifm').focus(); return toast('Indiquez le motif de la dispense de cotisation (ex. membre du bureau)', true); }
+    if(!deja('asso',s) && !dT.includes('asso') && !pT.includes('asso')) return toast('La cotisation association est obligatoire pour le club JV', true);
+    const neuve=!carteDe(m,s), carte=carteDe(m,s)||lireCarte(d.carte), pris=neuve?membreParCarte(carte,s):null;
+    if(!carte) return toast('N° de carte invalide (un numéro, chiffres uniquement)', true);
+    if(pris) return toast(`Le n° de carte ${carte} est déjà celui de ${nomM(pris)} en ${s}. Prochain numéro libre : ${prochaineCarte(s)}`, true);
+    if(neuve) (m.cartes=m.cartes||{})[s]=carte;
     const lb=t=>t==='asso'?'association':'club JV';
     dT.forEach(t=>m.cotisations.push({type:t, saison:s, date, montant:0, mode:'', par:operateur(), dispense:{motif, montant:mt(t), par:operateur()||'', le:today()}}));
     // portefeuille réparti sur les cotisations payées (association d'abord)
@@ -2933,12 +3024,12 @@ function formCotisation(id, sur){
       m.cotisations.push(c); });
     save();
     toast([pT.length?`Cotisation ${pT.map(lb).join(' + ')} ${s} payée (${eur(pT.reduce((a,t)=>a+mt(t),0))}${W>0?`, dont ${eur(W)} du portefeuille`:''})`:'',
-      dT.length?`cotisation ${dT.map(lb).join(' + ')} ${s} dispensée (${motif})`:''].filter(Boolean).join(' · ')+` : ${nomM(m)}`,false,'paiement');
+      dT.length?`cotisation ${dT.map(lb).join(' + ')} ${s} dispensée (${motif})`:'', neuve?`carte n° ${carte} attribuée`:''].filter(Boolean).join(' · ')+` : ${nomM(m)}`,false,'paiement');
     dlgFin(sur, id); };
 }
 async function supprCotis(id, idx){
   const m=membre(id), c=m.cotisations[idx];
-  if(!await confirmBox({titre:'🗑️ Supprimer une cotisation', danger:true, ok:'Supprimer', html:dlgP(`Supprimer la cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} (${eur(c.montant)}) ?`)})) return;
+  if(!await confirmBox({titre:'🗑️ Supprimer une cotisation', danger:true, ok:'Supprimer', html:dlgP(`Supprimer la cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} (${eur(c.montant)}) ?${c.type==='asso'&&m.cotisations.some(x=>x.type==='club'&&x.saison===c.saison)?' Attention : elle est obligatoire pour la cotisation club JV, déjà enregistrée cette saison.':''}`)})) return;
   if(num(c.pf)>0) pfMouv(id, num(c.pf), 'annulation', {lib:`Cotisation ${c.type==='asso'?'association':'club JV'} ${c.saison} supprimée`, ref:'cotis:'+c.type+':'+c.saison});
   m.cotisations.splice(idx,1); save(); toast(`Cotisation supprimée${num(c.pf)>0?` · ${eur(c.pf)} rendus au portefeuille`:''}`); render(); ficheMembre(id);
 }
@@ -2952,7 +3043,7 @@ function tablePF(id){
 }
 function formCredit(preM, sur){
   dlgOpen(sur, '👛 Créditer un portefeuille', `<form id="f">
-    ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· carte n° ${esc(preM)}</span></p>`
+    ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· ${esc(carteTxt(membre(preM)))}</span></p>`
       :`<label>Membre<input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="6"></select>`}
     <p id="psolde" style="margin:10px 0"></p>
     <div class="grid3"><label>Somme versée (€)<input type="number" step="0.01" min="0.01" name="montant" id="pmt" required></label>
@@ -2962,8 +3053,8 @@ function formCredit(preM, sur){
     <div class="actions">${dlgCancel(sur)}<button class="btn green">Créditer</button></div></form>`);
   const msel=$('#msel');
   const sync=()=>{ const m=membre(msel.value), v=num($('#pmt').value); $('#psolde').innerHTML = m ? `Solde actuel : <b>${eur(soldePF(m.id))}</b>${v>0?` → après versement : <b style="color:var(--green)">${eur(soldePF(m.id)+v)}</b>`:''}` : '<span class="muted">Choisissez le membre.</span>'; };
-  if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=db.membres.filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
-      msel.innerHTML=list.length?list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}${soldePF(m.id)>0?'  · 👛 '+eur(soldePF(m.id)):''}</option>`).join(''):'<option disabled>Aucun membre trouvé</option>';
+  if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=db.membres.filter(m=>match($('#mq').value,numRech(m),m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
+      msel.innerHTML=list.length?list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(numOpt(m))} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}${soldePF(m.id)>0?'  · 👛 '+eur(soldePF(m.id)):''}</option>`).join(''):'<option disabled>Aucun membre trouvé</option>';
       if(!msel.value && list.length===1) msel.value=list[0].id; sync(); };
     $('#mq').oninput=fillM; msel.onchange=sync; fillM(); $('#mq').focus(); }
   else { sync(); $('#pmt').focus(); }
@@ -2979,7 +3070,7 @@ function formRembourser(preM, sur){
   if(preM && soldePF(preM)<=0) return toast('Aucun solde à rembourser', true);
   if(!preM && !pfMembres().length) return toast('Aucun portefeuille à rembourser : aucun membre n\'a de solde', true);
   dlgOpen(sur, '👛 Rembourser un portefeuille', `<form id="f">
-    ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· carte n° ${esc(preM)}</span></p>`
+    ${preM&&membre(preM)?`<input type="hidden" id="msel" value="${esc(preM)}"><p style="margin-top:0"><b>${esc(nomM(membre(preM)))}</b> <span class="muted">· ${esc(carteTxt(membre(preM)))}</span></p>`
       :`<label>Membre <span class="muted">(seuls les membres qui ont un solde)</span><input type="search" id="mq" placeholder="Nom, n° de carte ou n° de badge…"></label><select id="msel" size="6"></select>`}
     <p id="psolde" style="margin:10px 0"></p>
     <div class="grid3"><label>Somme rendue (€)<input type="number" step="0.01" min="0.01" name="montant" id="pmt" required></label>
@@ -2992,8 +3083,8 @@ function formRembourser(preM, sur){
     if(m && m.id!==last){ last=m.id; $('#pmt').value=s; $('#pmt').max=s; }
     const v=num($('#pmt').value);
     $('#psolde').innerHTML = m ? `Solde actuel : <b>${eur(s)}</b>${v>0?` → après remboursement : <b style="color:${v>s+0.004?'var(--red)':'var(--orange)'}">${eur(s-v)}</b>`:''}` : '<span class="muted">Choisissez le membre.</span>'; };
-  if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=pfMembres().map(([m])=>m).filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
-      msel.innerHTML=list.length?list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}  · 👛 ${eur(soldePF(m.id))}</option>`).join(''):'<option disabled>Aucun membre trouvé</option>';
+  if($('#mq')){ const fillM=()=>{ const cur=msel.value, list=pfMembres().map(([m])=>m).filter(m=>match($('#mq').value,numRech(m),m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
+      msel.innerHTML=list.length?list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(numOpt(m))} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}  · 👛 ${eur(soldePF(m.id))}</option>`).join(''):'<option disabled>Aucun membre trouvé</option>';
       if(!msel.value && list.length===1) msel.value=list[0].id; sync(); };
     $('#mq').oninput=fillM; msel.onchange=sync; fillM(); $('#mq').focus(); }
   else { sync(); $('#pmt').focus(); }
@@ -3006,12 +3097,63 @@ function formRembourser(preM, sur){
     pfMouv(m.id, -mt, 'rembours', {date:d.date||today(), mode:d.mode, lib:(d.lib||'').trim()||'Remboursement du solde'});
     save(); toast(`Portefeuille : ${eur(mt)} rendus à ${nomM(m)} (${d.mode}) · solde ${eur(soldePF(m.id))}`); dlgFin(sur, m.id); };
 }
+/* ---- N° de carte : modification à la main (une saison à la fois), et réunion de deux fiches de la même personne ----
+   Double vérification (récapitulatif, puis numéro à retaper), notée au journal. */
+function changerCarte(id){
+  const m=membre(id); if(!m) return;
+  openSub('🪪 N° de carte', `<form id="fcarte">
+    <p style="margin-top:0"><b>${esc(nomM(m))}</b> <span class="muted">· ${esc(carteTxt(m))}</span></p>
+    <div class="grid2"><label>Saison<select name="s" id="cas">${opts([...new Set([...saisonsList(),...Object.keys(m.cartes||{})])].sort().reverse(), saisonCour())}</select></label>
+      <label>Nouveau n° de carte<input name="n" id="can" required inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6" title="Un numéro (6 chiffres au plus)" autocomplete="off"></label></div>
+    <p class="muted" id="cai" style="margin:0 0 12px"></p>
+    <label>Raison <span class="muted">(facultatif)</span><input name="motif" maxlength="120" placeholder="Ex. erreur de saisie"></label>
+    <div class="actions">${dlgCancel(true)}<button class="btn primary">Continuer</button></div></form>`);
+  const info=()=>{ const s=$('#cas').value, c=carteDe(m,s); $('#cai').innerHTML=`${c?`N° actuel en ${esc(s)} : <b>${esc(c)}</b>.`:`Pas encore de numéro en ${esc(s)}.`} Prochain numéro libre : <b>${prochaineCarte(s)}</b>. Les autres saisons ne changent pas.`; };
+  $('#cas').onchange=info; info(); setTimeout(()=>{ if($('#can')) $('#can').focus(); },40);
+  $('#fcarte').onsubmit=async e=>{
+    e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), n=lireCarte(d.n), s=d.s, motif=d.motif.trim(), av=carteDe(m,s);
+    if(!n) return toast('N° de carte invalide (chiffres uniquement)', true);
+    if(n===av) return toast(`C'est déjà son n° de carte en ${s}`, true);
+    const pris=membreParCarte(n,s); if(pris) return toast(`Le n° ${n} est déjà celui de ${nomM(pris)} en ${s}`, true);
+    if(!await confirmBox({titre:'🪪 N° de carte', ok:av?'Oui, changer le numéro':'Oui, attribuer ce numéro', html:`<p><b>${esc(nomM(m))}</b>, saison ${esc(s)} : ${av?`carte n° <b>${esc(av)}</b> → `:''}carte n° <b>${n}</b></p><p class="muted">L'action est notée au journal.</p>`})) return;
+    const r=await promptBox({titre:'🪪 N° de carte', ok:'Confirmer définitivement', danger:true, html:`<p>Dernière vérification : <b>retapez le n° ${n}</b> pour confirmer.</p>`, champ:{placeholder:'N° de carte'}}); if(r===null) return;
+    if(r.trim()!==n) return toast('Le numéro retapé est différent : rien n\'a été modifié', true);
+    const x=membre(id); if(!x || membreParCarte(n,s)) return toast('La base a changé entre-temps : recommencez', true);
+    (x.cartes=x.cartes||{})[s]=n;
+    const msg=`N° de carte ${av?'modifié':'attribué'} : ${nomM(x)}, saison ${s}, ${av?`n° ${av} → `:''}n° ${n}${motif?` (${motif})`:''}`;
+    logJ(msg,null,'Membres'); save(); toast(msg,false,null,true); dlgFin(true,id); };
+}
+function fusionMembres(ida, idb){
+  const a=membre(ida), b=membre(idb); if(!a||!b||a===b) return;
+  const cle=x=>(x.inscription||'9999')+'|'+x.id, [V,N]=cle(a)<=cle(b)?[a,b]:[b,a];      // V : fiche la plus ancienne (gardée), N : la plus récente
+  const ds=(n,l)=>`${n} ${l}${n>1?'s':''}`, cartes=x=>Object.entries(x.cartes||{}).sort().map(([s,c])=>`n° ${c} en ${s}`).join(', ')||'pas de carte';
+  const det=x=>`<li><b>${esc(cartes(x))}</b><br><span class="muted">inscription le ${fd(x.inscription)} · badge ${esc(x.badge)||'—'} · ${ds(locsDe(x.id).length,'location')} · ${ds((x.cotisations||[]).length,'cotisation')}${soldePF(x.id)>0?' · portefeuille '+eur(soldePF(x.id)):''}</span></li>`;
+  const conf=Object.keys(V.cartes||{}).filter(s=>N.cartes&&N.cartes[s]&&N.cartes[s]!==V.cartes[s]).sort();
+  const dbl=(a.cotisations||[]).filter(c=>(b.cotisations||[]).some(o=>o.type===c.type&&o.saison===c.saison));
+  openSub('🔗 Réunir deux fiches', `<form id="ffus"><p style="margin-top:0">Ces deux fiches de <b>${esc(nomM(a))}</b> n'en feront plus qu'une :</p><ul style="margin:0 0 12px 18px">${det(V)}${det(N)}</ul>
+    ${conf.map(s=>`<label>N° de carte à garder en ${esc(s)}<select name="c_${esc(s)}">${opts([V.cartes[s],N.cartes[s]].map(c=>[c,'n° '+c]),V.cartes[s])}</select></label>`).join('')}
+    <p class="muted">Locations, achats, cotisations, portefeuilles et cartes des autres saisons sont regroupés. Les coordonnées viennent de la fiche la plus récente, complétées par l'autre.</p>
+    ${dbl.length?`<p class="warn orange">${dbl.map(c=>`Cotisation ${c.type==='asso'?'association':'club JV'} ${esc(c.saison)}`).join(', ')} : enregistrée sur les deux fiches. Les deux lignes sont gardées pour ne pas fausser la comptabilité ; supprimez celle en trop sur la fiche si elle n'a pas été payée deux fois.</p>`:''}
+    <div class="actions">${dlgCancel(true)}<button class="btn primary">Continuer</button></div></form>`);
+  $('#ffus').onsubmit=async e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
+    const r=await promptBox({titre:'🔗 Réunir les deux fiches', ok:'Réunir définitivement', danger:true, html:'<p>Cette action ne peut pas être annulée. Tapez <b>REUNIR</b> pour confirmer.</p>', champ:{placeholder:'REUNIR'}}); if(r===null) return;
+    if(norm(r)!=='reunir') return toast('Confirmation incorrecte : rien n\'a été modifié', true);
+    const K=membre(V.id), O=membre(N.id); if(!K||!O) return toast('La base a changé entre-temps : recommencez', true);
+    const F={cartes:Object.assign({},O.cartes,K.cartes)}; conf.forEach(s=>F.cartes[s]=d['c_'+s]);
+    ['badge','nom','prenom','tel','email','naissance'].forEach(c=>F[c]=O[c]||K[c]||'');
+    F.notes=[...new Set([K.notes,O.notes].map(x=>(x||'').trim()).filter(Boolean))].join(' | ');
+    F.cotisations=[...(K.cotisations||[]),...(O.cotisations||[])];
+    const msg=`Fiches réunies : ${nomM(O)} (${cartes(K)}) et (${cartes(O)})`;
+    Object.assign(K,F); [db.locations,db.ventes,db.portefeuille||[],db.bureau||[]].forEach(L=>L.forEach(x=>{ if(x.membreId===O.id) x.membreId=K.id; }));
+    db.membres=db.membres.filter(x=>x!==O);
+    logJ(msg,null,'Membres'); save(); toast(msg,false,null,true); dlgFin(true,K.id); };
+}
 async function supprMembre(id){
   const m=membre(id), ls=locsDe(id);
   if(soldePF(id)>0) return toast(`Impossible : son portefeuille contient encore ${eur(soldePF(id))}. Remboursez-le d'abord (fiche du membre).`, true);
   if(ls.some(l=>!l.retour)) return toast('Impossible : ce membre a une location en cours', true);
   if(ls.some(l=>!l.paye)) return toast('Impossible : ce membre a une location non payée', true);
-  if(!await confirmBox({titre:'🗑️ Supprimer un membre', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement ${nomM(m)} (${id}) ?\nSon historique de locations et d'achats sera conservé.`)})) return;
+  if(!await confirmBox({titre:'🗑️ Supprimer un membre', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement ${nomM(m)} (${carteTxt(m)}) ?\nSon historique de locations et d'achats sera conservé.\n\nS'il n'a simplement pas renouvelé sa cotisation, ne le supprimez pas : sa fiche resservira à son retour, avec un nouveau n° de carte.`)})) return;
   db.membres = db.membres.filter(x=>x.id!==id); save(); toast('Membre supprimé'); closeAll();
 }
 
@@ -3989,7 +4131,7 @@ function listLocations(){
   const list=db.locations.filter(l=>{
     if(!locOnglet(l,f) || !locType(l,ui.lType)) return false;
     const it=item(l.itemId), m=membre(l.membreId);
-    return match(ui.lQ,l.id,l.membreId,m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme);
+    return match(ui.lQ,l.id,numRech(m),m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme);
   }).sort((a,b)=>tri(a,b)*d);
   const chips=[]; if(ui.lType!=='tous') chips.push([ui.lType==='jeu'?'Jeux uniquement':'Consoles uniquement',"ui.lType='tous'"]);
   if(ui.lS!=='defaut'||d<0) chips.push(['Tri : '+(LS_TRIS.find(t=>t[0]===ui.lS)||LS_TRIS[0])[1]+(d<0?' (inversé)':''),"ui.lS='defaut';ui.lD=1"]);
@@ -4032,7 +4174,7 @@ function formLocation(id, preM, preI){
       <label>Date de début<input type="date" name="debut" id="deb" value="${today()}" required></label>
       <label>③ Durée de la location <span class="muted">(${S.dureeLocation==7?'en semaines':'× '+S.dureeLocation+' jours'})</span>
         <span class="stepper"><button type="button" id="sm" aria-label="Moins">−</button><input type="number" id="sem" min="1" max="52" step="1" value="1" inputmode="numeric"><button type="button" id="sp" aria-label="Plus">+</button></span></label>
-      <label>Retour prévu<input id="fin" readonly></label>
+      <label>Retour prévu<input id="fin" readonly><small id="finrep" class="fin-rep"></small></label>
     </div>
     <fieldset class="payfs swfs" id="payfs"><legend>④ Paiement<span class="cd-lg"> non encaissé</span></legend>
       <button type="button" class="cd-tog" id="pdtog" title="Ne rien encaisser aujourd'hui : paiement plus tard ou location offerte"><span class="cd-t1">⏸ Ne rien encaisser</span><span class="cd-t2">💶 Encaisser maintenant</span></button>
@@ -4074,8 +4216,8 @@ function formLocation(id, preM, preI){
   const total = () => [...sel.values()].reduce((a,b)=>a+b,0);
   const fillM=()=>{
     const cur=msel.value||preM||'';
-    const list=db.membres.filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
-    msel.innerHTML = list.length ? list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}${eligible(m).ok?'':'  ⛔'}</option>`).join('') : '<option disabled>Aucun membre trouvé</option>';
+    const list=db.membres.filter(m=>match($('#mq').value,numRech(m),m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
+    msel.innerHTML = list.length ? list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(numOpt(m))} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}${eligible(m).ok?'':'  ⛔'}</option>`).join('') : '<option disabled>Aucun membre trouvé</option>';
     if(!msel.value && list.length===1) msel.value=list[0].id;
     checkWarn();
   };
@@ -4154,7 +4296,7 @@ function formLocation(id, preM, preI){
   /* ⑦ Vérifications : ce qui se déduit du formulaire est coché automatiquement (✓ / ! / ✕),
      le reste (caution reçue, matériel, date de retour) se coche à la main. Une case manuelle se décoche
      si ce qu'elle valide change (autre montant de caution, autres articles, autre date). */
-  const vf={};
+  const vf={}; let finRep=null;      // finRep : report du retour (club fermé ce jour-là)
   const verifs=()=>{
     const m=membre(msel.value), its=[...sel.keys()].map(item).filter(Boolean), L=[];
     const man=(k,sig,t,d)=>{ if(vf[k]&&vf[k].sig!==sig) delete vf[k]; L.push({e:'todo',k,sig,t,d,ok:!!vf[k]}); };
@@ -4186,7 +4328,7 @@ function formLocation(id, preM, preI){
     // matériel : la liste de contrôle de chaque exemplaire, avec les défauts déjà connus
     if(its.length) man('materiel',its.map(i=>i.id).join(','),'État du matériel vérifié avec le membre',
       its.map(i=>{ const c=jqChecks(i), kd=c.filter(x=>!x.ok).map(x=>x.d); return `${icon(i.type)} <b>${esc(i.nom)}</b> : ${c.filter(x=>x.ok).map(x=>esc(x.t.toLowerCase())).join(', ')}${kd.length?` · <span class="vf-def">défaut déjà connu : ${esc(kd.join(', '))}</span>`:''}`; }).join('<br>'));
-    if(its.length && fin) man('retour',fin,`Date de retour annoncée au membre : <b>${esc(fin)}</b>`,'');
+    if(its.length && fin) man('retour',fin,`Date de retour annoncée au membre : <b>${esc(fin)}</b>`,finRep?esc(reportTxt(finRep)):'');
     // photos de l'état : prises pour chaque article, ou « Pas de photo » coché (noté sur la location)
     if(its.length && phOn()){ const mq=phManque(ph,its), np=its.reduce((a,i)=>a+phNb(ph,i.id),0);
       if(!mq.length) L.push({e:'ok',t:`📷 Photos de l'état prises (${np})`});
@@ -4214,7 +4356,7 @@ function formLocation(id, preM, preI){
     else { const el=eligible(m), mx=Number(S.maxLocations)||0, enC=locsDe(m.id).filter(l=>!l.retour).length;
       E[1]= !el.ok ? {s:'ko',t:'ne peut pas louer'} : (mx>0&&enC+its.length>mx) ? {s:'ko',t:`max ${mx} en cours`} : {s:el.infos.length?'warn':'ok',t:nomM(m)}; }
     E[2]= its.length ? {s:'ok',t:`${its.length} article${its.length>1?'s':''}`} : {s:'todo',t:'à choisir'};
-    E[3]= !$('#deb').value ? {s:'ko',t:'date de début ?'} : !its.length ? rien : {s:'ok',t:`${weeks} ${S.dureeLocation==7?'sem.':'pér.'} → ${String($('#fin').value).slice(0,5)}`};
+    E[3]= !$('#deb').value ? {s:'ko',t:'date de début ?'} : !its.length ? rien : {s:finRep?'warn':'ok',t:`${weeks} ${S.dureeLocation==7?'sem.':'pér.'} → ${String($('#fin').value).slice(0,5)}`};
     const t=total(), pd=$('#pdisp').checked&&t>0, off=pd&&document.querySelector('#payfs [name=pdtype]:checked').value==='offert';
     if(!its.length) E[4]=rien;
     else if(t<=0) E[4]={s:'ok',t:'rien à payer'};
@@ -4267,7 +4409,7 @@ function formLocation(id, preM, preI){
   $('#cdtog').onclick=()=>bascule('#cautfs','#cdisp',syncCaut,'#cdmotif');
   $('#pdtog').onclick=()=>{ if(!$('#pdisp').checked) payTouched=false; bascule('#payfs','#pdisp',syncPay,'#payfs [name=pdtype]:checked'); };
   document.querySelectorAll('#payfs [name=pdtype]').forEach(r=>r.onchange=()=>{ syncPay(); if(r.value==='offert') $('#pdmotif').focus(); });
-  const upd=()=>{ const d=$('#deb').value; $('#fin').value = d?fd(addDays(d,(Number(S.dureeLocation)||7)*weeks)):''; syncVerif(); };
+  const upd=()=>{ const d=$('#deb').value; const x=d?finClub(addDays(d,(Number(S.dureeLocation)||7)*weeks)):null; finRep=x&&x.report; $('#fin').value = x?fd(x.fin):''; $('#finrep').textContent = finRep?`📅 ${reportTxt(finRep)}`:''; syncVerif(); };
   const setWeeks=v=>{ const n=Math.min(52,Math.max(1,Math.round(Number(v))||1)); if(n===weeks) return; weeks=n; for(const k of sel.keys()) sel.set(k,tarif(item(k).type)*weeks); upd(); fillBasket(); };
   $('#sem').oninput=()=>{ if($('#sem').value!=='') setWeeks($('#sem').value); };
   $('#sem').onchange=()=>{ setWeeks($('#sem').value); $('#sem').value=weeks; };
@@ -4294,7 +4436,7 @@ function formLocation(id, preM, preI){
     if(mx>0 && enC+sel.size>mx) return toast(`Maximum ${mx} location(s) en cours : retirez des articles`, true);
     for(const k of sel.keys()){ if(locActive(k)) return toast(`« ${item(k).nom} » est déjà loué`, true); }
     if(!d.debut) return toast('Date de début manquante', true);
-    const fin=addDays(d.debut,(Number(S.dureeLocation)||7)*weeks); let grp=null, tot=0;
+    const FC=finClub(addDays(d.debut,(Number(S.dureeLocation)||7)*weeks)), fin=FC.fin, rtx=`retour le ${fd(fin)}${FC.report?`, reporté : club fermé le ${fd(FC.report.de)}`:''}`; let grp=null, tot=0;
     const cautTot=[...sel.keys()].reduce((a,k)=>a+num(item(k).type==='console'?d.cc:d.cj),0);
     const disp=!!d.cdisp && cautTot>0, dmotif=(d.cdmotif||'').trim();
     if(disp && !dmotif){ $('#cdmotif').focus(); return toast('Indiquez le motif de la dispense de caution (ex. ami d\'un membre du club)', true); }
@@ -4314,6 +4456,7 @@ function formLocation(id, preM, preI){
       const part=pdisp?0:Math.min(aPayer,Math.round((prix-w)*100)/100); aPayer=Math.round((aPayer-part)*100)/100;
       const nl={id:lid, groupe:grp, membreId:m.id, itemId:k, type:it.type, debut:d.debut, finPrevue:fin, semaines:weeks, retour:null,
         montant:prix, verse:0, paye:false, datePaiement:null, mode:null, notes:(d.notes||'').trim(), creeLe:today(), creePar:operateur()};
+      if(FC.report) nl.report=Object.assign({},FC.report);
       { const cm=num(it.type==='console'?d.cc:d.cj);
         if(cm>0 && disp) nl.cautionDispense={motif:dmotif, montant:cm, par:operateur()||'', le:today()};
         else if(cm>0) nl.caution={montant:cm, dateVerse:today(), modeVerse:d.cmode||'Espèces', parVerse:operateur()}; }
@@ -4330,7 +4473,7 @@ function formLocation(id, preM, preI){
     if(exces>0) pfMouv(m.id, exces, 'credit', {mode:d.mode, lib:`Trop-perçu sur la location ${grp}`, ref:grp});
     save();
     const dur = weeks>1 ? ` · ${weeks} ${S.dureeLocation==7?'semaines':'périodes'}` : '', pd = (offert ? ` · offerte (${pmotif})` : pdisp ? ` · ${eur(totalDu)} à régler plus tard${pmotif?' ('+pmotif+')':''}` : (wUsed>0?` · ${eur(wUsed)} pris sur le portefeuille`:'') + (totalDu-wUsed-num(d.pay)>0.004 ? ` · reste ${eur(totalDu-wUsed-num(d.pay))} à payer` : '') + (exces>0?` · +${eur(exces)} crédités au portefeuille (solde ${eur(soldePF(m.id))})`:'')) + (cautTot>0 ? (disp ? ` · caution dispensée (${dmotif})` : ` · caution ${eur(cautTot)} encaissée`) : '');
-    toast((n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (retour le ${fd(fin)})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (retour le ${fd(fin)})${pd}`)+phNote(ph,[...sel.keys()].map(item).filter(Boolean)),false,'location');
+    toast((n===1 ? `Location enregistrée : ${it0.nom} → ${nomM(m)}${dur} · ${eur(tot)} (${rtx})${pd}` : `${n} locations enregistrées pour ${nomM(m)}${dur} · total ${eur(tot)} (${rtx})${pd}`)+phNote(ph,[...sel.keys()].map(item).filter(Boolean)),false,'location');
 
     finish();
   };
@@ -4339,11 +4482,11 @@ function formLocationEdit(id){
   const l=db.locations.find(x=>x.id===id); if(!l) return;
   const m=membre(l.membreId), it=item(l.itemId);
   openModal(`Location ${esc(l.id)}`, `<form id="f">
-    <div class="fiche" style="margin-bottom:14px"><div><span>Membre</span>${esc(nomM(m))} (${esc(l.membreId)})</div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div></div>
+    <div class="fiche" style="margin-bottom:14px"><div><span>Membre</span>${esc(nomM(m))} <span class="muted">· ${esc(carteTxt(m))}</span></div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div></div>
     ${l.photos?`<h3 style="margin-top:0">📷 Photos de l'état</h3>${phLoc(l)}`:''}
     <div class="grid3">
       <label>Date de début<input type="date" name="debut" value="${esc(l.debut)}" required></label>
-      <label>Retour prévu<input type="date" name="finPrevue" value="${esc(l.finPrevue)}" required></label>
+      <label>Retour prévu<input type="date" name="finPrevue" value="${esc(l.finPrevue)}" required><small id="finrep" class="fin-rep"></small></label>
       <label>Montant (€)<input type="number" step="0.01" min="0" name="montant" value="${esc(l.montant)}" required></label>
     </div>
     <fieldset><legend>Paiement</legend><div class="grid3">
@@ -4353,6 +4496,8 @@ function formLocationEdit(id){
     <label>Date de retour effective (vide = toujours en cours)<input type="date" name="retour" value="${esc(l.retour||'')}"></label>
     <label>Notes<textarea name="notes" rows="2">${esc(l.notes)}</textarea></label>
     <div class="actions" style="justify-content:space-between"><button type="button" class="btn danger" id="del">Supprimer la location</button><div style="display:flex;gap:10px">${cancelBtn}<button class="btn primary">Enregistrer</button></div></div></form>`);
+  const frep=()=>{ const v=$('#f').finPrevue.value, x=v&&!$('#f').retour.value?finClub(v).report:null; $('#finrep').textContent = x?`📅 ${reportTxt(x)}`:l.report&&l.report.vers===v?`📅 ${reportTxt(l.report)}`:''; };
+  $('#f').oninput=frep; frep();
   $('#del').onclick=async()=>{ if(!await confirmBox({titre:'🗑️ Supprimer une location', danger:true, ok:'Supprimer définitivement', html:dlgP(`Supprimer définitivement la location ${l.id} ?${pfPaye(l)>0?`\n${eur(pfPaye(l))} payés avec le portefeuille seront rendus au portefeuille du membre.`:''}`)})) return;
     const rp=pfPaye(l); if(rp>0) pfMouv(l.membreId, rp, 'annulation', {lib:`Location ${l.id} supprimée`, ref:l.id});
     db.locations=db.locations.filter(x=>x!==l); save(); toast(`Location supprimée${rp>0?` · ${eur(rp)} rendus au portefeuille`:''}`); finish(); };
@@ -4360,9 +4505,11 @@ function formLocationEdit(id){
     e.preventDefault(); const d=Object.fromEntries(new FormData(e.target));
     if(d.finPrevue<d.debut) return toast('Le retour prévu doit être après le début', true);
     if(!d.retour && l.retour){ const other=locActive(l.itemId); if(other && other!==l) return toast('Impossible de rouvrir : l\'article est actuellement loué par quelqu\'un d\'autre', true); }
+    const fc=!d.retour&&d.finPrevue!==l.finPrevue?finClub(d.finPrevue):{fin:d.finPrevue,report:l.report&&l.report.vers===d.finPrevue?l.report:null};
+    d.finPrevue=fc.fin; if(fc.report) l.report=fc.report; else delete l.report;
     const v=num(d.verse), oldV=verse(l); Object.assign(l,{debut:d.debut, finPrevue:d.finPrevue, montant:num(d.montant), verse:v, paye:false, datePaiement:v>0?(d.datePaiement||today()):null, mode:v>0?d.mode:null, retour:d.retour||null, notes:d.notes.trim()});
     l.paye=reste(l)<=0; { const dl=Math.round((v-oldV)*100)/100; if(dl!==0) (l.paiements=l.paiements||[]).push({date:d.datePaiement||today(), montant:dl, mode:d.mode||'', par:operateur()}); }
-    save(); toast('Location modifiée'); finish();
+    save(); toast(`Location modifiée${fc.report&&!d.retour?` · ${reportTxt(fc.report)}`:''}`); finish();
   };
 }
 
@@ -4956,7 +5103,7 @@ function listVentes(){
     if(ui.vF==='membres' && !v.membreId) return false; if(ui.vF==='exterieurs' && v.membreId) return false;
     if(ui.vP==='saison' && saisonOf(v.date)!==s) return false;
     const it=item(v.itemId), m=v.membreId&&membre(v.membreId);
-    return match(ui.vQ,v.id,acheteur(v),v.itemNom,it&&it.nom,it&&it.plateforme,v.itemId,v.membreId,m&&m.badge);
+    return match(ui.vQ,v.id,acheteur(v),v.itemNom,it&&it.nom,it&&it.plateforme,v.itemId,numRech(m),m&&m.badge);
   }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   const chips=ui.vP==='saison'?[['Saison en cours ('+s+')',"ui.vP='all'"]]:[];
   return resBarG(list.length,['vente','ventes'],chips)+tableVentes(list, db.ventes.length?'Aucune vente ne correspond.':'Aucune vente pour le moment. Cliquez sur « Nouvelle vente ».', {act:true,total:true});
@@ -4991,8 +5138,8 @@ function formVente(id, preM, preI){
   };
   const fillM=()=>{
     const cur=msel.value||preM||'';
-    const list=db.membres.filter(m=>match($('#mq').value,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
-    msel.innerHTML = list.length ? list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(m.id)} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}</option>`).join('') : '<option disabled>Aucun membre trouvé</option>';
+    const list=db.membres.filter(m=>match($('#mq').value,numRech(m),m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom)).sort(byNom);
+    msel.innerHTML = list.length ? list.map(m=>`<option value="${esc(m.id)}" ${m.id===cur?'selected':''}>${esc(numOpt(m))} — ${esc(m.nom.toUpperCase())} ${esc(m.prenom)}</option>`).join('') : '<option disabled>Aucun membre trouvé</option>';
     if(!msel.value && list.length===1) msel.value=list[0].id;
   };
   // acheteur membre : son portefeuille est déduit d'office du prix
@@ -5109,12 +5256,12 @@ function printMembre(id){
   const tbl=(head,rows,empty)=>rows.length?`<table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`:`<p class="pz-empty">${empty}</p>`;
   const statLoc=l=>{ const t=statutLoc(l); return t==='rendu'?`Rendu le ${fd(l.retour)}`:t==='retard'?`EN RETARD (${diffDays(l.finPrevue,today())} j)`:'En cours'; };
   const html=`
-    <div class="pz-head"><div><h1>Fiche membre</h1><div>Carte n° ${esc(m.id)} · Badge ${esc(m.badge)||'—'}</div></div>
+    <div class="pz-head"><div><h1>Fiche membre</h1><div>Saison ${saison} · ${esc(carteTxt(m))} · badge ${esc(m.badge)||'—'}</div></div>
       <div class="pz-club"><b>${esc(S.nomAsso)}</b><br>Édité le ${fd(today())}</div></div>
     <h2>Identité</h2>
     <div class="pz-grid">
       ${row('Nom','<b style="min-width:0">'+esc(m.nom.toUpperCase())+'</b>')}${row('Prénom',esc(m.prenom))}
-      ${row('N° de carte',esc(m.id))}${row('N° de badge',esc(m.badge)||'—')}
+      ${row('N° de carte '+saison,esc(carteDe(m))||'—')}${row('N° de badge',esc(m.badge)||'—')}
       ${row('Téléphone',esc(m.tel)||'—')}${row('Email',esc(m.email)||'—')}
       ${row('Date de naissance',fd(m.naissance))}${row('Inscrit le',fd(m.inscription))}
       ${m.notes?`<div class="full"><b>Notes</b> ${esc(m.notes)}</div>`:''}
@@ -5139,7 +5286,7 @@ function printMembre(id){
   let z=$('#printzone'); if(!z){ z=document.createElement('div'); z.id='printzone'; document.body.appendChild(z); }
   z.innerHTML=html;
   const oldTitle=document.title;
-  document.title=`Fiche membre ${m.id} - ${m.nom} ${m.prenom}`;   // nom proposé pour le fichier PDF
+  document.title=`Fiche membre - ${m.nom} ${m.prenom}`;   // nom proposé pour le fichier PDF
   document.body.classList.add('printing');
   const done=()=>{ document.body.classList.remove('printing'); z.innerHTML=''; document.title=oldTitle; window.removeEventListener('afterprint',done); };
   window.addEventListener('afterprint',done);
@@ -5157,11 +5304,110 @@ function fmtDur(ms){
   if(m>=10) return `${m} min`;
   return `${m} min ${pad2(sec)} s`;
 }
+/* ---- Fermetures du club ----
+   db.fermetures = [{id, type:'semaine'|'jour', du, au, motif, par, le}] : semaines choisies pour la saison, et jours exceptionnels.
+   Un retour prévu un jour fermé est reporté à la prochaine permanence ouverte ; l.report = {de, vers, motif} garde la date d'origine. */
+const jourSem = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d).getDay(); };
+const lundiDe = s => addDays(s, -((jourSem(s)+6)%7));
+const numSemaine = s => { const j=addDays(lundiDe(s),3); return Math.floor(diffDays(j.slice(0,4)+'-01-01', j)/7)+1; };   // n° ISO (calendrier français) : celui du jeudi de la semaine
+const fj = s => `${JOURS[jourSem(s)]} ${fd(s)}`;
+const fermetureLe = (s, L=db.fermetures||[]) => L.find(f=>s>=f.du && s<=f.au) || null;
+function ouvertureDes(s, L){ for(let k=0;k<400;k++){ const j=addDays(s,k); if(jourSem(j)===Number(db.settings.jourOuverture) && !fermetureLe(j,L)) return j; } return null; }
+function finClub(s, L){ const f=fermetureLe(s,L), o=f&&ouvertureDes(s,L); return o ? {fin:o, report:{de:s, vers:o, motif:f.motif||''}} : {fin:s, report:null}; }
+const reportTxt = r => `club fermé le ${fd(r.de)}${r.motif?` (${r.motif})`:''} : retour reporté au ${fj(r.vers)}`;
+/* la prochaine permanence habituelle est-elle annulée ? */
+function permanenceAnnulee(now){
+  const [h,m]=String(db.settings.heureFin||'13:30').split(':').map(Number);
+  for(let d=0;d<=7;d++){ const j=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d); if(j.getDay()!==Number(db.settings.jourOuverture)) continue;
+    if(new Date(j.getFullYear(),j.getMonth(),j.getDate(),h||0,m||0)<=now) continue;
+    const f=fermetureLe(iso(j)); return f ? {jour:iso(j), f} : null; }
+  return null;
+}
+/* périodes lisibles : les semaines qui se suivent sont regroupées */
+function plagesFerm(L){ const P=[]; L.slice().sort((a,b)=>a.du.localeCompare(b.du)).forEach(f=>{ const p=P[P.length-1];
+    if(p && f.type==='semaine' && p.type==='semaine' && p.motif===f.motif && addDays(p.au,1)===f.du) p.au=f.au; else P.push(Object.assign({},f)); }); return P; }
+const plageTxt = p => (p.du===p.au ? `le ${fj(p.du)}` : `du ${fd(p.du)} au ${fd(p.au)}`)+(p.motif?` (${p.motif})`:'');
+const fermAVenir = () => plagesFerm((db.fermetures||[]).filter(f=>f.au>=today()));
+
+/* Enregistre des fermetures (et / ou des réouvertures) et décale les retours prévus touchés, après confirmation. Renvoie false si annulé. */
+async function majFermetures(ajouts, retraits){
+  const ids=new Set(retraits.map(f=>f.id)), L=(db.fermetures||[]).filter(f=>!ids.has(f.id)).concat(ajouts), rep=[], ret=[];
+  if(!ouvertureDes(today(),L)){ toast('Impossible : il ne resterait aucune permanence ouverte', true); return false; }
+  db.locations.filter(l=>!l.retour).forEach(l=>{ const r=l.report&&l.report.vers===l.finPrevue?l.report:null, x=finClub(l.finPrevue,L);
+    if(x.report) rep.push({id:l.id, fin:x.fin, report:{de:r?r.de:l.finPrevue, vers:x.fin, motif:x.report.motif}});
+    else if(r && retraits.length){ const o=finClub(r.de,L); if(o.fin<l.finPrevue && o.fin>=today()) ret.push({id:l.id, fin:o.fin, report:o.report}); } });
+  const loc=id=>db.locations.find(l=>l.id===id);
+  const tab=T=>`<div class="ferm-tab"><table><thead><tr><th>Membre</th><th>Article</th><th>Retour prévu</th></tr></thead><tbody>${T.map(x=>{ const l=loc(x.id), m=membre(l.membreId), it=item(l.itemId);
+    return `<tr><td><b>${esc(nomM(m))}</b><br><span class="muted">${esc((m&&(m.tel||m.email))||'pas de téléphone')}</span></td><td>${it?icon(it.type)+' '+esc(it.nom):'—'}</td><td><s class="muted">${fd(l.finPrevue)}</s><br><b>${fd(x.fin)}</b></td></tr>`; }).join('')}</tbody></table></div>`;
+  if(rep.length && !await confirmBox({titre:'📅 Retours à reporter', ok:`Fermer et reporter (${rep.length})`, html:`<p>${rep.length>1?`${rep.length} retours étaient prévus`:'1 retour était prévu'} un jour où le club sera fermé. Report à la prochaine ouverture, sans supplément :</p>${tab(rep)}<p class="muted">Pensez à prévenir les membres concernés.</p>`})) return false;
+  const remettre = ret.length>0 && await confirmBox({titre:'📅 Retours déjà reportés', ok:'Remettre la date d\'avant', annuler:'Garder la date reportée', html:`<p>Le club rouvre : ${ret.length>1?`${ret.length} retours avaient été reportés`:'1 retour avait été reporté'} à cause de cette fermeture. Remettre la date d'avant ?</p>${tab(ret)}<p class="muted">Si les membres ont déjà été prévenus du report, gardez plutôt la date reportée.</p>`});
+  db.fermetures=(db.fermetures||[]).filter(f=>!ids.has(f.id)).concat(ajouts).sort((a,b)=>a.du.localeCompare(b.du));
+  const note=(x,t)=>{ const l=loc(x.id); if(!l||l.retour) return; const av=l.finPrevue; l.finPrevue=x.fin; if(x.report) l.report=x.report; else delete l.report;
+    logJ(`Location ${l.id} (${nomM(membre(l.membreId))}) : retour prévu ${t} du ${fd(av)} au ${fd(x.fin)}`,null,'Locations'); };
+  const msg=[ajouts.length?`Club fermé ${plagesFerm(ajouts).map(plageTxt).join(', ')}`:'', retraits.length?`Fermeture annulée ${plagesFerm(retraits).map(plageTxt).join(', ')}`:'',
+    rep.length?`${rep.length} retour(s) reporté(s)`:'', remettre?`${ret.length} retour(s) remis à la date d'avant`:''].filter(Boolean).join(' · ');
+  logJ(msg,null,'Fermetures'); rep.forEach(x=>note(x,'reporté')); if(remettre) ret.forEach(x=>note(x,'remis'));
+  save(); toast(msg,false,null,true); updateClock(); return true;
+}
+const MOTIFS_SEM=['Vacances de la Toussaint','Vacances de Noël','Vacances d\'hiver','Vacances de printemps','Vacances d\'été','Pont'], MOTIFS_JOUR=['Aucun membre disponible','Salle indisponible','Jour férié'];
+function formFermetures(annee){
+  const S=db.settings, st=Number(S.moisDebutSaison)||1, y0=parseInt(saisonCour(),10), y=annee||y0, t=today(), F=db.fermetures||[];
+  const deb=`${y}-${p2(st)}-01`, fin=addDays(`${y+1}-${p2(st)}-01`,-1), sais=v=>st===1?String(v):`${v}-${v+1}`, J=[];
+  for(let j=deb;j<=fin;j=addDays(j,1)) if(jourSem(j)===Number(S.jourOuverture)){ for(;j<=fin;j=addDays(j,7)) J.push(j); break; }
+  const avant=new Set(F.filter(f=>f.type==='semaine').map(f=>f.du)), sel=new Set(avant), sem=l=>F.find(f=>f.type==='semaine'&&f.du===l);
+  const mois=new Map(); J.forEach(j=>{ const k=j.slice(0,7); if(!mois.has(k)) mois.set(k,[]); mois.get(k).push(j); });
+  const exc=F.filter(f=>f.type==='jour' && f.au>=t), pro=ouvertureDes(t);
+  openModal('📅 Jours de fermeture du club', `
+    <p class="muted" style="margin-top:0">Un jeu ou une console à rendre un jour de fermeture est reporté automatiquement à la prochaine ouverture, sans supplément.</p>
+    <fieldset><legend>Semaines de fermeture</legend>
+      <div class="ferm-tete"><label style="margin:0">Saison<select id="fan">${opts([[y0,sais(y0)],[y0+1,sais(y0+1)]],y)}</select></label>
+        <span class="muted">Cliquez sur les semaines où le club sera fermé. Chaque case indique le n° de la semaine et la date de la permanence du ${JOURS[Number(S.jourOuverture)]||'—'} ; toute la semaine (lundi à dimanche) est fermée.</span></div>
+      <div class="ferm-mois">${[...mois].map(([k,js])=>`<div><b>${new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</b><div class="ferm-sems">${js.map(j=>{ const l=lundiDe(j), f=sem(l), x=!f&&fermetureLe(j);
+        return `<button type="button" class="ferm-s" data-l="${l}" aria-pressed="${!!f}" ${addDays(l,6)<t?'disabled':''} title="Semaine ${numSemaine(l)}, du ${fd(l)} au ${fd(addDays(l,6))}${f?' : fermée'+(f.motif?' ('+esc(f.motif)+')':''):x?' : fermeture exceptionnelle le '+fd(x.du):''}"><small>S${numSemaine(l)}</small>${j.slice(8)}/${j.slice(5,7)}${x?'<i>exc.</i>':''}</button>`; }).join('')}</div></div>`).join('')}</div>
+      <div class="ferm-tete" style="margin:12px 0 0"><label style="margin:0;flex:1 1 260px">Motif des semaines ajoutées <span class="muted">(facultatif)</span><input id="fmot" list="fml" maxlength="80" placeholder="Ex. Vacances de Noël"></label>
+        <button type="button" class="btn primary" id="fok">Enregistrer les semaines</button></div>
+      <p id="fdif" class="muted" style="margin:8px 0 0"></p></fieldset>
+    <fieldset><legend>Fermeture exceptionnelle (un seul jour)</legend><form id="fexc" class="ferm-tete" style="margin:0">
+        <label style="margin:0">Jour<input type="date" name="j" required value="${pro||''}"></label>
+        <label style="margin:0;flex:1 1 240px">Motif <span class="muted">(facultatif)</span><input name="motif" list="fmj" maxlength="80" placeholder="Ex. Aucun membre disponible"></label>
+        <button class="btn danger">Fermer ce jour</button></form>
+      <p id="fexi" class="muted" style="margin:8px 0 0"></p>
+      ${exc.length?`<table><thead><tr><th>Jour</th><th>Motif</th><th>Ajouté par</th><th></th></tr></thead><tbody>${exc.map(f=>`<tr><td><b>${fj(f.du)}</b></td><td>${esc(f.motif)||'<span class="muted">—</span>'}</td><td class="muted">${esc(f.par)||'—'}</td><td class="act"><button type="button" class="btn sm" data-rouvre="${esc(f.id)}">Rouvrir ce jour</button></td></tr>`).join('')}</tbody></table>`:''}</fieldset>
+    <datalist id="fml">${MOTIFS_SEM.map(x=>`<option value="${esc(x)}">`).join('')}</datalist><datalist id="fmj">${MOTIFS_JOUR.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="actions"><button type="button" class="btn" onclick="fermerModal(true)">Terminé</button></div>`, true);
+  const plus=()=>[...sel].filter(l=>!avant.has(l)).sort(), moins=()=>[...avant].filter(l=>!sel.has(l)).sort();
+  const sync=()=>{ const a=plus().length, r=moins().length; document.querySelectorAll('.ferm-s').forEach(b=>{ const l=b.dataset.l; b.setAttribute('aria-pressed',sel.has(l)); b.classList.toggle('chg',sel.has(l)!==avant.has(l)); });
+    $('#fok').disabled=!a&&!r; $('#fdif').innerHTML = a||r ? `À enregistrer : <b>${[a?`${a} semaine${a>1?'s':''} à fermer`:'',r?`${r} semaine${r>1?'s':''} à rouvrir`:''].filter(Boolean).join(' · ')}</b>` : `${J.filter(j=>avant.has(lundiDe(j))).length} semaine(s) de fermeture sur la saison ${sais(y)}.`; };
+  const libre=async()=> (!plus().length&&!moins().length) || await confirmBox({titre:'Semaines non enregistrées', ok:'Continuer sans enregistrer', annuler:'Revenir', html:dlgP('Des semaines cochées ou décochées ne sont pas enregistrées.')});
+  gardeModal=libre;
+  document.querySelectorAll('.ferm-s').forEach(b=>b.onclick=()=>{ const l=b.dataset.l; sel.has(l)?sel.delete(l):sel.add(l); sync(); });
+  $('#fan').onchange=async e=>{ const v=+e.target.value; if(await libre()) formFermetures(v); else e.target.value=y; };
+  const signe={par:operateur()||'', le:t};
+  $('#fok').onclick=async()=>{ const motif=$('#fmot').value.trim();
+    if(await majFermetures(plus().map(l=>Object.assign({id:'S'+l,type:'semaine',du:l,au:addDays(l,6),motif},signe)), moins().map(sem))){ render(); formFermetures(y); } };
+  const info=()=>{ const j=$('#fexc').j.value; $('#fexi').textContent = !j ? '' : fermetureLe(j) ? 'Le club est déjà fermé ce jour-là.' : jourSem(j)!==Number(S.jourOuverture) ? `Ce n'est pas un jour de permanence (${JOURS[Number(S.jourOuverture)]}).` : ''; };
+  $('#fexc').oninput=info; info();
+  $('#fexc').onsubmit=async e=>{ e.preventDefault(); const d=Object.fromEntries(new FormData(e.target)), x=fermetureLe(d.j); if(x) return toast(`Déjà fermé ${plageTxt(x)}`, true);
+    if(!await libre()) return;
+    if(await majFermetures([Object.assign({id:'J'+d.j,type:'jour',du:d.j,au:d.j,motif:d.motif.trim()},signe)],[])){ render(); formFermetures(y); } };
+  document.querySelectorAll('[data-rouvre]').forEach(b=>b.onclick=async()=>{ const f=(db.fermetures||[]).find(x=>x.id===b.dataset.rouvre); if(!f||!await libre()) return; if(await majFermetures([],[f])){ render(); formFermetures(y); } });
+  sync();
+}
+function tileFermetures(){
+  const P=fermAVenir();
+  return `<button class="act-tile" style="grid-column:1/-1" onclick="formFermetures()">${P.length&&P[0].du<=today()?'<span class="act-badge orange">Fermé</span>':''}<span class="act-ic">📅</span><span class="act-tx"><b>Jours de fermeture</b><small>${P.length?`Prochaine : ${esc(plageTxt(P[0]))}${P.length>1?` · ${P.length-1} autre${P.length>2?'s':''} à venir`:''}`:'Semaines de vacances, fermeture exceptionnelle'}</small></span></button>`;
+}
+function panelFermetures(){
+  const P=fermAVenir();
+  return `<div class="panel"><h2>📅 Jours de fermeture</h2><p class="muted" style="margin-top:0">Semaines sans permanence, à définir une fois par saison et modifiables à tout moment, et fermetures exceptionnelles. Les retours prévus ces jours-là sont reportés à la prochaine ouverture.</p>
+    ${P.length?`<ul style="margin:0 0 12px 18px">${P.map(p=>`<li>${esc(plageTxt(p))}</li>`).join('')}</ul>`:'<p>Aucune fermeture à venir.</p>'}
+    <div class="actions-left"><button class="btn primary" onclick="formFermetures()">Gérer les fermetures</button></div></div>`;
+}
 function prochaineSeance(now){
   const S=db.settings, [h1,m1]=String(S.heureDebut||'12:30').split(':').map(Number), [h2,m2]=String(S.heureFin||'13:30').split(':').map(Number);
-  for(let d=0; d<=7; d++){
+  for(let d=0; d<=400; d++){
     const j=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d);
-    if(j.getDay()!==Number(S.jourOuverture)) continue;
+    if(j.getDay()!==Number(S.jourOuverture) || fermetureLe(iso(j))) continue;
     const start=new Date(j.getFullYear(),j.getMonth(),j.getDate(),h1||0,m1||0), end=new Date(j.getFullYear(),j.getMonth(),j.getDate(),h2||0,m2||0);
     if(end>now) return {start,end,today:d===0};
   }
@@ -5180,6 +5426,7 @@ function clockInfo(now){
   if(ses.today && to<=3600000) return {cls:'soon', head:`Ouverture dans ${fmtDur(to)}`, sub:`Aujourd'hui à ${hmTxt(start)}`, short:`Ouvre dans ${fmtDur(to)}`};
   if(ses.today) return {cls:'closed', head:`Ouverture à ${hmTxt(start)}`, sub:`Dans ${fmtDur(to)}`, short:`Ouvre à ${hmTxt(start)} · dans ${fmtDur(to)}`, shortTop:`Ouvre à ${hmTxt(start)}`};
   const jour=JOURS[start.getDay()], dd=`${pad2(start.getDate())}/${pad2(start.getMonth()+1)}`;
+  if(to>7*864e5) return {cls:'closed', head:`Prochaine ouverture : ${jour} ${dd}`, sub:`À ${hmTxt(start)} · dans ${fmtDur(to)}`, short:`Réouvre ${jour} ${dd}`, shortTop:`Réouvre ${jour} ${dd}`};
   return {cls:'closed', head:`Prochaine ouverture : ${jour} ${dd}`, sub:`À ${hmTxt(start)} · dans ${fmtDur(to)}`, short:`Prochaine : ${jour} ${hmTxt(start)}`, shortTop:`Ouvre ${jour} ${hmTxt(start)}`};
 }
 function updateClock(){
@@ -5190,11 +5437,11 @@ function updateClock(){
   if(typeof standUpdate==='function' && $('#stall')) standUpdate();
   const w=$('#clockw');
   if(w){
-    const j=JOURS[Number(S.jourOuverture)]||'';
+    const j=JOURS[Number(S.jourOuverture)]||'', an=permanenceAnnulee(now);
     w.className='clockw st-'+ci.cls;
     w.innerHTML=`<div class="cw-l"><div class="cw-big">${hm}<small>:${sec}</small></div><div class="cw-date">${now.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</div></div>
       <div class="cw-status"><div class="cw-head">${esc(ci.head)}</div><div class="cw-sub">${esc(ci.sub)}</div>${ci.pct!=null?`<div class="cw-bar"><i style="width:${ci.pct.toFixed(1)}%"></i></div>`:''}
-      <div class="cw-hours">Permanence : ${j} ${String(S.heureDebut||'').replace(':','h')} – ${String(S.heureFin||'').replace(':','h')}</div></div>`;
+      <div class="cw-hours">Permanence : ${j} ${String(S.heureDebut||'').replace(':','h')} – ${String(S.heureFin||'').replace(':','h')}</div>${an?`<div class="cw-ferm">🚫 Pas de permanence ${esc(fj(an.jour).slice(0,-5))}${an.f.motif?' · '+esc(an.f.motif):''}</div>`:''}</div>`;
   }
 }
 setInterval(updateClock, 1000);
@@ -5226,7 +5473,7 @@ function caisseAutoCheck(){
   try{
     if(!dbReady || !db || !db.settings || db.settings.caisseAuto===false || document.visibilityState!=='visible') return;
     if(mode==='serveur' && (saving||pending||serverDown)) return;
-    const now=nowSim(), S=db.settings; if(now.getDay()!==Number(S.jourOuverture)) return;
+    const now=nowSim(), S=db.settings; if(now.getDay()!==Number(S.jourOuverture) || fermetureLe(iso(now))) return;
     const [h1,m1]=String(S.heureDebut||'12:30').split(':').map(Number), [h2,m2]=String(S.heureFin||'13:30').split(':').map(Number);
     const start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h1||0,m1||0), end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h2||0,m2||0);
     if(now<start || now>=end) return;
@@ -5471,13 +5718,13 @@ function formPicker(kind){
     const q=$('#pq').value;
     const rows=db.locations.filter(l=> retour ? !l.retour : !l.paye).filter(l=>{
       const m=membre(l.membreId), it=item(l.itemId);
-      return match(q,l.id,l.membreId,m&&m.badge,m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme,l.itemId);
+      return match(q,l.id,numRech(m),m&&m.badge,m&&m.nom,m&&m.prenom,m&&(m.prenom+' '+m.nom),m&&(m.nom+' '+m.prenom),it&&it.nom,it&&it.plateforme,l.itemId);
     }).sort((a,b)=> retour ? a.finPrevue.localeCompare(b.finPrevue) : a.debut.localeCompare(b.debut));
     if(rows.length){ $('#plist').innerHTML=pickerRetours(rows, kind); return; }
     $('#plist').innerHTML = !rows.length ? `<p class="empty">${db.locations.some(l=>retour?!l.retour:!l.paye)?'Aucune location ne correspond.':(retour?'Aucune location en cours 👍':'Tout est payé 👍')}</p>` :
       `<table><thead><tr><th>Membre</th><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead><tbody>${rows.map(l=>{
         const m=membre(l.membreId), it=item(l.itemId);
-        return `<tr class="picker-row ${statutLoc(l)==='retard'?'row-red':''}"><td><b>${esc(nomM(m))}</b><br><span class="muted">carte n° ${esc(l.membreId)}</span></td><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td><td>${retour?eur(l.montant):`<b>${eur(reste(l))}</b><br><span class="muted">sur ${eur(l.montant)}</span>`}</td>
+        return `<tr class="picker-row ${statutLoc(l)==='retard'?'row-red':''}"><td><b>${esc(nomM(m))}</b><br><span class="muted">${esc(carteTxt(m))}</span></td><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td><td>${retour?eur(l.montant):`<b>${eur(reste(l))}</b><br><span class="muted">sur ${eur(l.montant)}</span>`}</td>
         <td class="act"><button class="btn sm ${retour?'primary':'green'}" onclick="currentFiche=()=>formPicker('${kind}');${retour?'retourLoc':'payerLoc'}('${l.id}')">${retour?'Retour':'Encaisser'}</button>${retour?`<button class="btn sm" onclick="currentFiche=()=>formPicker('retour');prolongerLoc('${l.id}')">⏩ Prolonger</button>${locsEnCours(l.membreId).length>1?`<button class="btn sm" title="Rendre plusieurs articles de ce membre en une fois" onclick="currentFiche=()=>formPicker('retour');retourMulti('${esc(l.membreId)}')">↩️ Tout (${locsEnCours(l.membreId).length})</button>`:''}`:''}</td></tr>`; }).join('')}</tbody></table>`;
   };
   $('#pq').oninput=draw; draw(); $('#pq').focus();
@@ -5489,7 +5736,7 @@ function pickerRetours(rows, kind){
   return `<table class="pk-retours"><thead><tr><th>Article</th><th>Début</th><th>Retour prévu</th><th>Statut</th><th>${retour?'Montant':'Reste dû'}</th><th></th></tr></thead>${grouperParMembre(rows).map(([mid,ls])=>{
     const m=membre(mid), M=esc(mid), tous=retour?locsEnCours(mid):db.locations.filter(l=>l.membreId===mid&&!l.paye), nr=tous.filter(l=>statutLoc(l)==='retard').length, du=tous.reduce((a,l)=>a+reste(l),0);
     const quoi=retour ? `${tous.length} article${tous.length>1?'s':''} en cours` : `${tous.length} location${tous.length>1?'s':''} à payer · reste dû <b>${eur(du)}</b>`;
-    return `<tbody class="pk-grp"><tr class="pk-gh${nr?' row-red':''}"><td colspan="5"><b>👤 ${esc(nomM(m))}</b> <span class="muted">· carte n° ${M} · ${quoi}</span>${nr?' '+badge(nr+' en retard','red'):''}${ls.length<tous.length?` <span class="muted">(${ls.length} affiché${ls.length>1?'s':''})</span>`:''}</td>
+    return `<tbody class="pk-grp"><tr class="pk-gh${nr?' row-red':''}"><td colspan="5"><b>👤 ${esc(nomM(m))}</b> <span class="muted">· ${esc(carteTxt(m))} · ${quoi}</span>${nr?' '+badge(nr+' en retard','red'):''}${ls.length<tous.length?` <span class="muted">(${ls.length} affiché${ls.length>1?'s':''})</span>`:''}</td>
       <td class="act">${retour&&tous.length>1?`<button class="btn sm primary" title="Rendre plusieurs articles de ce membre en une fois" onclick="${back}retourMulti('${M}')">↩️ Rendre les ${tous.length} articles</button>`:''}</td></tr>
       ${ls.map(l=>{ const it=item(l.itemId);
         return `<tr class="picker-row pk-it ${statutLoc(l)==='retard'?'row-red':''}"><td>${it?icon(it.type)+' '+esc(it.nom):'(supprimé)'}<br><span class="muted">${esc(it?it.plateforme||'':'')} · ${esc(l.itemId)}</span></td><td>${fd(l.debut)}</td><td>${fd(l.finPrevue)}</td><td>${badgeLoc(l)}<br>${badgePay(l)}</td>
@@ -5502,11 +5749,11 @@ function formTrouverMembre(){
   let res=[];
   const draw=()=>{
     const q=$('#fq').value.trim();
-    res = !q ? [] : db.membres.filter(m=>match(q,m.id,m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel)).sort(byNom);
+    res = !q ? [] : db.membres.filter(m=>match(q,numRech(m),m.badge,m.nom,m.prenom,m.prenom+' '+m.nom,m.nom+' '+m.prenom,m.tel)).sort(byNom);
     // un n° de carte ou de badge exact passe en premier
-    res.sort((a,b)=>((b.id===q||b.badge===q)?1:0)-((a.id===q||a.badge===q)?1:0));
+    const ex=m=>m.badge===q||carteDe(m)===q?2:numRech(m)===q?1:0; res.sort((a,b)=>ex(b)-ex(a));
     $('#flist').innerHTML = !q ? '' : !res.length ? '<p class="empty">Aucun membre trouvé.</p>' :
-      `<table><tbody>${res.slice(0,8).map(m=>`<tr class="picker-row"><td><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}<br><span class="muted">carte n° ${esc(m.id)} · badge ${esc(m.badge)||'—'}</span></td><td>${badgeCotis(m,'asso')} ${badgeCotis(m,'club')}</td><td class="act"><button class="btn sm primary" onclick="ficheMembre('${esc(m.id)}')">Fiche</button></td></tr>`).join('')}</tbody></table>${res.length>8?`<p class="muted">… et ${res.length-8} autre(s) : précisez la recherche.</p>`:''}`;
+      `<table><tbody>${res.slice(0,8).map(m=>`<tr class="picker-row"><td><b>${esc(m.nom.toUpperCase())}</b> ${esc(m.prenom)}<br><span class="muted">${esc(carteTxt(m))} · badge ${esc(m.badge)||'—'}</span></td><td>${badgeCotis(m,'asso')} ${badgeCotis(m,'club')}</td><td class="act"><button class="btn sm primary" onclick="ficheMembre('${esc(m.id)}')">Fiche</button></td></tr>`).join('')}</tbody></table>${res.length>8?`<p class="muted">… et ${res.length-8} autre(s) : précisez la recherche.</p>`:''}`;
   };
   $('#fq').oninput=draw;
   $('#fq').onkeydown=e=>{ if(e.key==='Enter' && res.length){ e.preventDefault(); ficheMembre(res[0].id); } };
@@ -6498,7 +6745,7 @@ function vBureau(){
     const ini = vac ? '?' : P.nom.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
     let h=0; for(const c of P.nom) h=(h*31+c.charCodeAt(0))%360;
     const bg = b.photo ? `background:url(${b.photo}) center/cover` : vac ? '' : `background:linear-gradient(135deg,hsl(${h} 65% 48%),hsl(${(h+40)%360} 70% 38%))`;
-    const meta = vac ? 'Poste à pourvoir' : P.m ? [`Carte n° ${esc(P.m.id)}`, P.m.tel?esc(P.m.tel):'', P.m.email?esc(P.m.email):''].filter(Boolean).join('<br>') : '';
+    const meta = vac ? 'Poste à pourvoir' : P.m ? [esc(carteTxt(P.m)).replace(/^./,c=>c.toUpperCase()), P.m.tel?esc(P.m.tel):'', P.m.email?esc(P.m.email):''].filter(Boolean).join('<br>') : '';
     const pal = names[(idx*7+h)%names.length];
     return `<div class="bur-card ${vac?'vacant':''}" style="--i:${idx}" onclick="burCard(event,'${b.id}')"><button class="bur-edit" onclick="event.stopPropagation();formBureau('${b.id}')" title="Modifier">✏️ Modifier</button>
       <div class="bur-pal" style="animation-delay:-${(idx*1.7)%6}s"><img alt="" src="${spriteUrl(pal,0)}"></div>
@@ -6521,7 +6768,7 @@ function vBureau(){
 }
 function formBureau(id){
   const b = id ? db.bureau.find(x=>x.id===id) : null;
-  const ms = db.membres.slice().sort(byNom).map(m=>[m.id, m.nom.toUpperCase()+' '+m.prenom+' (carte n° '+m.id+')']);
+  const ms = db.membres.slice().sort(byNom).map(m=>[m.id, m.nom.toUpperCase()+' '+m.prenom+' ('+carteTxt(m)+')']);
   openModal(b?'Modifier le poste':'Nouveau poste', `<form id="f">
     <label>Poste<input name="role" required list="roles" value="${esc(b?b.role:'')}" placeholder="Ex. Président, Trésorier…"></label>
     <datalist id="roles"><option>Président</option><option>Vice-président</option><option>Trésorier</option><option>Trésorier adjoint</option><option>Secrétaire</option><option>Secrétaire adjoint</option><option>Responsable matériel</option><option>Responsable événements</option></datalist>
@@ -6627,13 +6874,13 @@ function prolongerLoc(id){
   if(m){ if(S.exigerAsso&&!aJour(m,'asso')) warn.push(`cotisation association ${saisonCour()} non payée`); if(S.exigerClub&&!aJour(m,'club')) warn.push(`cotisation club JV ${saisonCour()} non payée`); }
   const unit=jours===7?'semaine(s)':`période(s) de ${jours} j`;
   openModal('⏩ Prolonger une location', `<form id="f">
-    <div class="fiche" style="margin-bottom:12px"><div><span>Membre</span>${esc(nomM(m))} (${esc(l.membreId)})</div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div><div><span>Retour prévu</span>${fd(l.finPrevue)} ${badgeLoc(l)}</div></div>
+    <div class="fiche" style="margin-bottom:12px"><div><span>Membre</span>${esc(nomM(m))} <span class="muted">· ${esc(carteTxt(m))}</span></div><div><span>Article</span>${it?icon(it.type)+' '+esc(it.nom):'—'}</div><div><span>Retour prévu</span>${fd(l.finPrevue)} ${badgeLoc(l)}</div></div>
     ${warn.length?`<p style="color:var(--orange);font-weight:600">⚠️ Attention : ${warn.join(' · ')}.</p>`:''}
     ${(l.prolongations||[]).length?`<p class="muted">Déjà prolongée ${l.prolongations.length} fois (retour initial : ${fd(l.prolongations[0].ancienneFin)}).</p>`:''}
     ${retard?`<fieldset><legend>Location en retard : compter la durée…</legend><div class="seg"><label><input type="radio" name="base" value="today" checked> à partir d'aujourd'hui (${fd(today())})</label><label><input type="radio" name="base" value="fin"> à partir du retour prévu (${fd(l.finPrevue)})</label></div></fieldset>`:''}
     <div class="grid3">
       <label>Durée en plus (${unit})<input type="number" id="pw" name="weeks" min="1" max="52" value="1" required></label>
-      <label>Nouvelle date de retour<input id="pfin" readonly></label>
+      <label>Nouvelle date de retour<input id="pfin" readonly><small id="finrep" class="fin-rep"></small></label>
       <label>Supplément total (€)<input type="number" step="0.01" min="0" id="psup" name="sup"></label>
     </div>
     ${autres.length?`<fieldset><legend>Autres articles du même lot encore en cours</legend>${autres.map(o=>{ const oi=item(o.itemId); return `<label class="chk"><input type="checkbox" name="oth" value="${esc(o.id)}"> Prolonger aussi ${oi?icon(oi.type)+' '+esc(oi.nom):esc(o.itemId)} (retour prévu ${fd(o.finPrevue)})</label>`; }).join('')}</fieldset>`:''}
@@ -6647,10 +6894,10 @@ function prolongerLoc(id){
   const W=()=>Math.min(52,Math.max(1,Math.round(num($('#pw').value))||1));
   const baseMode=()=>{ const r=document.querySelector('#f input[name=base]:checked'); return r?r.value:'fin'; };
   const cibles=()=>[l,...autres.filter(o=>{ const c=document.querySelector(`#f input[name=oth][value="${o.id}"]`); return c&&c.checked; })];
-  const nouvelleFin=t=>addDays(baseMode()==='today'?today():t.finPrevue, jours*W());
+  const nouvelleFin=t=>finClub(addDays(baseMode()==='today'?today():t.finPrevue, jours*W()));
   const calc=()=>{
     const raw=Math.round(cibles().reduce((a,t)=>a+tarif(t)*W(),0)*100)/100;
-    $('#pfin').value=fd(nouvelleFin(l));
+    { const x=nouvelleFin(l); $('#pfin').value=fd(x.fin); $('#finrep').textContent=x.report?`📅 ${reportTxt(x.report)}`:''; }
     if(!supTouched) $('#psup').value=raw;
     const sup=num($('#psup').value);
     if(!payTouched) $('#ppay').value=sup;
@@ -6670,15 +6917,15 @@ function prolongerLoc(id){
     let rest=sup;
     const parts=cs.map((t,i)=>{ if(i===cs.length-1) return rest; const p=Math.round((tr>0?sup*raws[i]/tr:sup/cs.length)*100)/100; rest=Math.round((rest-p)*100)/100; return p; });
     cs.forEach((t,i)=>{
-      const ancienne=t.finPrevue, nouvelle=nouvelleFin(t), p=parts[i];
-      t.finPrevue=nouvelle; t.semaines=(t.semaines||1)+w; t.montant=Math.round((num(t.montant)+p)*100)/100;
+      const ancienne=t.finPrevue, nf=nouvelleFin(t), nouvelle=nf.fin, p=parts[i];
+      t.finPrevue=nouvelle; if(nf.report) t.report=nf.report; else delete t.report; t.semaines=(t.semaines||1)+w; t.montant=Math.round((num(t.montant)+p)*100)/100;
       (t.prolongations=t.prolongations||[]).push({date:today(), semaines:w, ancienneFin:ancienne, nouvelleFin:nouvelle, montant:p, par:operateur()});
       const part=Math.min(pay,p); pay=Math.round((pay-part)*100)/100;
       setVerse(t, verse(t)+part, part>0?today():null, d.mode);
       if(d.rq.trim()) t.notes=(t.notes?t.notes+' | ':'')+'Prolongation : '+d.rq.trim();
     });
     save();
-    toast(`Location prolongée jusqu'au ${fd(l.finPrevue)}${cs.length>1?` (${cs.length} articles)`:''}${sup>0?` · supplément ${eur(sup)}`:''}`, false, 'location');
+    toast(`Location prolongée jusqu'au ${fd(l.finPrevue)}${l.report?` (reporté : club fermé le ${fd(l.report.de)})`:''}${cs.length>1?` (${cs.length} articles)`:''}${sup>0?` · supplément ${eur(sup)}`:''}`, false, 'location');
     finish();
   };
 }
@@ -6838,9 +7085,18 @@ function printCompta(){
 }
 
 /* ================= Version & nouveautés ================= */
-const APP_VERSION = '1.5';
+const APP_VERSION = '1.6';
 /* À chaque mise à jour : ajouter une entrée EN TÊTE de la liste et changer APP_VERSION (1.1, 1.2…). */
 const CHANGELOG = [
+  {v:'1.6', date:'2027-01-01', titre:'N° de carte par saison et jours de fermeture', items:[
+    'N° de carte par saison : il est proposé dans l\'ordre des inscriptions de l\'année (46e inscrit = n° 46) et un nouveau numéro est attribué au renouvellement. Un même numéro peut donc servir à une autre personne la saison suivante ; la fiche du membre garde ses numéros de chaque saison.',
+    'Fiche du membre : « 🪪 N° de carte » pour le modifier à la main, avec double vérification (confirmation puis numéro à retaper) ; l\'action est notée au journal.',
+    'Renouvellement : quand on ressaisit un membre déjà connu (« Nouveau membre » ou import), l\'appli le reconnaît et propose de renouveler sa cotisation sur sa fiche existante, pour garder son historique.',
+    'Deux fiches pour la même personne : « 🔗 Réunir les deux fiches » regroupe locations, achats, cotisations, portefeuille et cartes.',
+    'Cotisations : l\'association est obligatoire pour le club JV, et le n° de carte est attribué avec elle. Sans cotisation association cochée, le club JV et le n° de carte sont grisés ; à l\'import, l\'aperçu signale les lignes concernées.',
+    'Jours de fermeture (tableau de bord et Paramètres) : semaines de fermeture à choisir pour la saison, modifiables à tout moment, et fermeture exceptionnelle d\'un jour avec motif.',
+    'Un retour prévu un jour de fermeture est reporté à la prochaine ouverture, sans supplément : annoncé à la location et à la prolongation ; les locations en cours sont décalées après confirmation.',
+    'L\'horloge annonce les permanences annulées, et la caisse ne s\'ouvre plus automatiquement un jour de fermeture.']},
   {v:'1.5', date:'2026-12-14', titre:'Photos de l\'état et assistants par étapes', items:[
     'Photos de l\'état au départ et au retour, prises avec un téléphone en scannant un QR code (Autoriser-Photos-Telephone.bat une seule fois) ; « Pas de photo » possible avec une raison, notée sur la location et au journal.',
     'Comparaison des photos du départ et du retour côte à côte, historique des photos sur la fiche de chaque jeu / console ; les photos d\'une saisie annulée sont supprimées.',
@@ -6933,6 +7189,7 @@ function vParams(){
   </div>
   ${pinPanel()}
   ${logoPanel()}
+  ${panelFermetures()}
   <div class="panel"><h2>⚙️ Réglages</h2><form id="fs">
     <div class="grid3">
       <label>Nom de l'association / du club<input name="nomAsso" value="${esc(S.nomAsso)}" required></label>
@@ -7083,15 +7340,15 @@ function exportCSV(kind){
   const n=v=>String(num(v)).replace('.',',');
   let rows=[];
   if(kind==='membres'){ rows=[['N° carte','N° badge','Nom','Prénom','Téléphone','Email','Naissance','Inscription',`Asso ${saisonCour()}`,`Club JV ${saisonCour()}`,'Locations en cours','Notes']];
-    db.membres.slice().sort(byNom).forEach(m=>rows.push([m.id,m.badge,m.nom,m.prenom,m.tel,m.email,fd(m.naissance),fd(m.inscription),aJour(m,'asso')?'Oui':'Non',aJour(m,'club')?'Oui':'Non',locsDe(m.id).filter(l=>!l.retour).length,m.notes])); }
+    db.membres.slice().sort(byNom).forEach(m=>rows.push([carteDe(m),m.badge,m.nom,m.prenom,m.tel,m.email,fd(m.naissance),fd(m.inscription),aJour(m,'asso')?'Oui':'Non',aJour(m,'club')?'Oui':'Non',locsDe(m.id).filter(l=>!l.retour).length,m.notes])); }
   if(kind==='cotisations'){ rows=[['N° carte','Nom','Prénom','Type','Saison','Date','Montant','Mode']];
-    db.membres.forEach(m=>m.cotisations.forEach(c=>rows.push([m.id,m.nom,m.prenom,c.type==='asso'?'Association':'Club JV',c.saison,fd(c.date),n(c.montant),c.dispense?'Dispensée : '+(c.dispense.motif||'')+(c.dispense.par?' (par '+c.dispense.par+')':''):c.mode]))); }
+    db.membres.forEach(m=>m.cotisations.forEach(c=>rows.push([carteDe(m,c.saison),m.nom,m.prenom,c.type==='asso'?'Association':'Club JV',c.saison,fd(c.date),n(c.montant),c.dispense?'Dispensée : '+(c.dispense.motif||'')+(c.dispense.par?' (par '+c.dispense.par+')':''):c.mode]))); }
   if(kind==='catalogue'){ rows=[['Réf.','Type','Nom','Plateforme / modèle','État','Acquis le','Valeur','Statut','Loué à','Retour prévu','Notes']];
-    db.items.forEach(i=>{ const l=locActive(i.id); rows.push([i.id,typeLabel(i.type),i.nom,i.plateforme,i.etat,fd(i.dateAchat),i.valeur===''||i.valeur==null?'':n(i.valeur),i.vendu?'Vendu':i.archive?'Retiré':i.aVendre?'À vendre':l?'Loué':'Disponible',l?nomM(membre(l.membreId))+' ('+l.membreId+')':'',l?fd(l.finPrevue):'',i.notes]); }); }
+    db.items.forEach(i=>{ const l=locActive(i.id); rows.push([i.id,typeLabel(i.type),i.nom,i.plateforme,i.etat,fd(i.dateAchat),i.valeur===''||i.valeur==null?'':n(i.valeur),i.vendu?'Vendu':i.archive?'Retiré':i.aVendre?'À vendre':l?'Loué':'Disponible',l?nomM(membre(l.membreId))+' ('+carteTxt(membre(l.membreId))+')':'',l?fd(l.finPrevue):'',i.notes]); }); }
   if(kind==='locations'){ rows=[['N°','N° carte','Membre','Type','Article','Début','Retour prévu','Retour effectif','Statut','Montant','Versé','Payé','Date paiement','Mode','Notes','Caution','Caution : état','Caution reçue le','Caution rendue le','Caution retenue','Dispense de caution : motif','Offerte / paiement différé : motif']];
-    db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,l.membreId,nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes,l.caution?n(l.caution.montant):'',(l.cautionDispense&&cautionEtat(l)==='aucune'?'Dispensée':{aucune:'',attendue:'À verser',detenue:'Détenue',rendue:'Rendue'}[cautionEtat(l)]),l.caution&&l.caution.dateVerse?fd(l.caution.dateVerse):'',l.caution&&l.caution.dateRendu?fd(l.caution.dateRendu):'',l.caution&&l.caution.dateRendu?n(l.caution.retenue):'',l.cautionDispense?(l.cautionDispense.motif||'')+(l.cautionDispense.par?' (par '+l.cautionDispense.par+')':''):'',l.offerte?'Offerte ('+n(l.offerte.montant)+' €) : '+(l.offerte.motif||'')+(l.offerte.par?' (par '+l.offerte.par+')':''):l.paiementDiffere&&!l.paye?'À régler plus tard'+(l.paiementDiffere.note?' : '+l.paiementDiffere.note:''):'']); }); }
+    db.locations.forEach(l=>{ const m=membre(l.membreId), it=item(l.itemId); rows.push([l.id,carteDe(m,saisonOf(l.debut)),nomM(m),typeLabel(it?it.type:l.type),it?it.nom:'',fd(l.debut),fd(l.finPrevue),l.retour?fd(l.retour):'',{rendu:'Rendu',retard:'En retard',cours:'En cours'}[statutLoc(l)],n(l.montant),n(verse(l)),l.paye?'Oui':'Non',l.datePaiement?fd(l.datePaiement):'',l.mode||'',l.notes,l.caution?n(l.caution.montant):'',(l.cautionDispense&&cautionEtat(l)==='aucune'?'Dispensée':{aucune:'',attendue:'À verser',detenue:'Détenue',rendue:'Rendue'}[cautionEtat(l)]),l.caution&&l.caution.dateVerse?fd(l.caution.dateVerse):'',l.caution&&l.caution.dateRendu?fd(l.caution.dateRendu):'',l.caution&&l.caution.dateRendu?n(l.caution.retenue):'',l.cautionDispense?(l.cautionDispense.motif||'')+(l.cautionDispense.par?' (par '+l.cautionDispense.par+')':''):'',l.offerte?'Offerte ('+n(l.offerte.montant)+' €) : '+(l.offerte.motif||'')+(l.offerte.par?' (par '+l.offerte.par+')':''):l.paiementDiffere&&!l.paye?'À régler plus tard'+(l.paiementDiffere.note?' : '+l.paiementDiffere.note:''):'']); }); }
   if(kind==='ventes'){ rows=[['N°','Date','Jeu','Plateforme','Réf.','Acheteur','Type acheteur','N° carte','Montant','Mode','Notes']];
-    db.ventes.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).forEach(v=>{ const it=item(v.itemId); rows.push([v.id,fd(v.date),it?it.nom:v.itemNom,it?it.plateforme:v.plateforme,v.itemId,acheteur(v),v.membreId?'Membre':'Extérieur',v.membreId||'',n(v.montant),v.mode||'',v.notes]); }); }
+    db.ventes.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).forEach(v=>{ const it=item(v.itemId); rows.push([v.id,fd(v.date),it?it.nom:v.itemNom,it?it.plateforme:v.plateforme,v.itemId,acheteur(v),v.membreId?'Membre':'Extérieur',v.membreId?carteDe(membre(v.membreId),saisonOf(v.date)):'',n(v.montant),v.mode||'',v.notes]); }); }
   if(kind==='compta'){ rows=[['Date','Saison','Sens','Catégorie','Libellé','Mode','Recette','Dépense','Saisi par','Notes']];
     comptaRows(true).slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([fd(x.date),x.saison,x.sens==='recette'?'Recette':'Dépense',x.cat,x.lib,x.mode,x.sens==='recette'?n(x.montant):'',x.sens==='depense'?n(x.montant):'',x.par,x.notes||''])); }
   download(`${kind==='compta'?'comptabilite-'+(ui.cpS||saisonCour()):kind}-${today()}.csv`, '﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
@@ -7105,7 +7362,7 @@ async function resetAll(){
 function demo(){
   const s=saisonCour(), t=today();
   const P=[['Martin','Lucas','Gamertag : Luk4s'],['Bernard','Emma','Gamertag : EmmaPlays'],['Dubois','Hugo',''],['Thomas','Léa','Gamertag : LeaGG'],['Robert','Nathan',''],['Petit','Chloé','']];
-  P.forEach(([nom,prenom,notes],k)=>{ const m={id:nextMemberId(),badge:String(482100+k*137),nom,prenom,tel:'06 12 34 56 7'+k,email:'',naissance:'',inscription:addDays(t,-60+k),notes,cotisations:[]};
+  P.forEach(([nom,prenom,notes],k)=>{ const m={id:nouvelIdMembre(),cartes:{[s]:prochaineCarte(s)},badge:String(482100+k*137),nom,prenom,tel:'06 12 34 56 7'+k,email:'',naissance:'',inscription:addDays(t,-60+k),notes,cotisations:[]};
     if(k!==5) m.cotisations.push({type:'asso',saison:s,date:m.inscription,montant:db.settings.cotisAsso,mode:'Espèces'});
     if(k<4) m.cotisations.push({type:'club',saison:s,date:m.inscription,montant:db.settings.cotisClub,mode:'Espèces'});
     db.membres.push(m); });
@@ -7245,7 +7502,7 @@ function pinPanel(){
 }
 
 /* Les actions qui modifient les données sont bloquées tant qu'aucun profil n'est choisi */
-['setRawgKey','setComparateur','formCredit','formRembourser','formCotisation','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
+['setRawgKey','setComparateur','formCredit','formRembourser','formCotisation','ideeAjout','ideeEcarter','ideeRetablir','ideeVote','ideeAchete','ideeRetirer','formMembre','changerCarte','fusionMembres','formFermetures','majFermetures','supprCotis','supprMembre','formItem','archiver','supprItem','formLocation','payerLoc','retourLoc','formCaution','prolongerLoc','formVente','formVenteEdit','toggleVente','prixItem','formMiseEnVente','setLogo','uploadLogo','formBureau','formCompta','formTreso','importJSON','resetAll','demo','ficheMembre','ficheItem','formTrouverMembre','formPicker','formCloture','printMembre','printCompta','viderJournal','exportJournal','formChiffrer','formMigrer','formChangerMdp','formNouveauCode','formDechiffrer','encPurgeOffer','impFile','impRun','impModele','impFichePapier','formOuvrirCaisse','formFermerCaisse','formCaisse','corrigerFond','exportCSV','exportJSON','openMouv'].forEach(n=>{
   const f=window[n]; if(typeof f!=='function'){ console.warn('garde: fonction introuvable',n); return; }
   window[n]=function(...a){ if(estVerrouille()){ lockMsg(); return; } return f.apply(this,a); };
 });
